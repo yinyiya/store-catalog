@@ -68,6 +68,33 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .st{white-space:nowrap;font-weight:700;font-size:15px;border-radius:8px;padding:3px 9px}
 .st.no{color:var(--no);background:var(--nobg)}.st.wait{color:var(--mute);font-weight:400;font-size:13px}
 .empty{padding:30px 10px;text-align:center;color:var(--mute)}
+/* 我的清單：客人勾選品項給門市人員看，不能結帳 */
+.sp{flex-wrap:wrap}
+.add{flex-basis:100%;display:flex;justify-content:flex-end;margin-top:2px}
+.btn-add{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--wood2);background:transparent;color:var(--wood2);font-weight:700;font-size:15px;cursor:pointer}
+.step{display:inline-flex;align-items:center;border-radius:20px;background:var(--wood2);color:#fff;overflow:hidden}
+.step button{width:44px;height:40px;border:0;background:transparent;color:#fff;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.step b{min-width:30px;text-align:center;font-size:17px}
+:root{--wood2txt:light-dark(#5b3a26,#e8d6bb)}
+.btn-add{color:var(--wood2txt);border-color:var(--wood2txt)}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--wood);color:#f6ede3;box-shadow:0 -2px 10px #0003}
+.cartbar[hidden],.cart[hidden]{display:none}
+.cartbar .sum{font-size:16px}.cartbar .sum b{font-size:19px;color:#f2c98a}
+.cartbar button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#e8b86a;color:#2a1a11;font-weight:700;font-size:17px;cursor:pointer}
+.cart{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column}
+.cart header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cart header h2{font:700 24px/1.2 "Noto Serif TC",serif;color:#f6ede3;margin:0}
+.cart header button{min-height:44px;padding:0 16px;border:1px solid #ffffff60;border-radius:12px;background:transparent;color:#f6ede3;font-size:16px;cursor:pointer}
+.cart .body{flex:1;overflow:auto;padding:12px max(4vw,16px) 20px;max-width:800px;width:100%;margin:0 auto}
+.cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.cl .nm{flex:1 1 60%;font-size:18px;font-weight:700;line-height:1.35}
+.cl .nm small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.cl .lt{font-weight:700;color:var(--price);font-size:18px;white-space:nowrap}
+.cart .tot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;padding:12px 4px;border-top:2px solid var(--line);margin-top:6px}
+.cart .tot b{font-size:24px;color:var(--price)}
+.cart .hint{font-size:14px;color:var(--mute);margin:6px 4px 16px}
+.cart .clear{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--no);background:transparent;color:var(--no);font-size:15px;cursor:pointer}
+body.has-cart main{padding-bottom:110px}
 .recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .recent button{min-height:36px;border:1px solid #ffffff40;background:transparent;color:#f6ede3;border-radius:18px;padding:0 12px;font-size:14px;cursor:pointer}
 .note{font-size:13px;color:var(--mute);margin-top:24px}
@@ -81,7 +108,7 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .qrv p{margin:0;font-size:17px;color:#5b4a3e}
 #qrbox{width:min(72vw,360px);height:min(72vw,360px)}
 #qrbox img,#qrbox canvas{width:100%!important;height:100%!important}
-@media(prefers-reduced-motion:no-preference){.tag{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:no-preference){.list.fresh .tag{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.go{padding:0 14px}}
 </style>
 </head>
@@ -102,6 +129,14 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
   <div class="list" id="list"></div>
   <p class="note">價格為門市售價。缺貨狀態每 30 分鐘更新一次，實際以門市現場為準。</p>
 </main>
+<div class="cartbar" id="cartbar" hidden>
+  <span class="sum" id="cartsum"></span>
+  <button type="button" id="cartopen">查看我的清單</button>
+</div>
+<div class="cart" id="cart" hidden role="dialog" aria-labelledby="cartT">
+  <header><h2 id="cartT">我的清單</h2><button type="button" id="cartclose">繼續選購</button></header>
+  <div class="body" id="cartbody"></div>
+</div>
 <div class="lock" id="lock" hidden role="alertdialog" aria-labelledby="lockT">
   <h2 id="lockT">已自動登出</h2>
   <p>超過 15 分鐘沒有使用。<br>請重新掃描門市櫃台的 QR code。</p>
@@ -182,7 +217,7 @@ async function loadStock(){
     OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
     $("wh").textContent = stockTime ? `庫存更新：${stockTime.slice(5)}` : "庫存：彰化倉";
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
-  render();
+  render(); renderCart();
 }
 const avail = sku => OUT ? !OUT.has(sku) : null;
 // 暢流售價（試算表「價格」分頁，排程每小時更新）；沒有的話用 data.json 裡的官網價格
@@ -195,7 +230,7 @@ async function loadPrices(){
       const c = line.split(","); const sku = (c[0] || "").replace(/"/g, "").trim(); const p = Number((c[1] || "").replace(/[",]/g, ""));
       if (sku && p > 0) PRICE.set(sku, p);
     }
-    render();
+    render(); renderCart();
   } catch {}
 }
 const priceOf = s => PRICE.get(s.s) || s.p;
@@ -203,7 +238,8 @@ const priceOf = s => PRICE.get(s.s) || s.p;
 const OPEN = new Set();   // 使用者點開的商品，重新整理庫存/價格時保持展開
 function show(items, text){
   shown = items; label = text; OPEN.clear();
-  render();
+  $("list").classList.add("fresh"); render();
+  setTimeout(() => $("list").classList.remove("fresh"), 400);
   status(items.length ? `「${text}」${items.length} 項` : "");
 }
 
@@ -215,6 +251,31 @@ function search(q){
   show(DATA.filter(it => ks.every(k => (it.n + " " + it.s).toLowerCase().includes(k))), q);
 }
 
+// 我的清單：{條碼: 數量}，存在這支手機；只給門市人員看，不能結帳
+let CART = store.get("cart", {});
+const qtyOf = sku => CART[sku] || 0;
+function stepper(sku){
+  const q = qtyOf(sku);
+  return q ? `<span class="step"><button type="button" data-dec="${esc(sku)}" aria-label="減少">−</button><b>${q}</b><button type="button" data-inc="${esc(sku)}" aria-label="增加">＋</button></span>`
+           : `<button type="button" class="btn-add" data-inc="${esc(sku)}">＋ 加入清單</button>`;
+}
+function setQty(sku, q){ if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); render(); renderCart(); }
+function renderCart(){
+  const BY = new Map(DATA.map(it => [it.s, it]));
+  const lines = Object.entries(CART).filter(([s]) => BY.has(s)).map(([s, q]) => ({ it: BY.get(s), q }));
+  const kinds = lines.length, pcs = lines.reduce((a, l) => a + l.q, 0);
+  const total = lines.reduce((a, l) => a + (priceOf(l.it) || 0) * l.q, 0);
+  document.body.classList.toggle("has-cart", kinds > 0);
+  $("cartbar").hidden = kinds === 0;
+  $("cartsum").innerHTML = `${kinds} 項・${pcs} 件${total ? `・<b>${money(total)}</b>` : ""}`;
+  $("cartbody").innerHTML = kinds ? lines.map(({ it, q }) => { const p = split(it.n), pr = priceOf(it);
+    return `<div class="cl"><span class="nm">${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small></span>
+      ${stepper(it.s)}<span class="lt">${pr ? money(pr * q) : ""}</span></div>`; }).join("") +
+      `<div class="tot"><span>共 ${kinds} 項、${pcs} 件</span>${total ? `<b>${money(total)}</b>` : ""}</div>
+       <p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額為單價加總，多量優惠與實際金額以門市結帳為準。</p>
+       <button type="button" class="clear" id="cartclear">清空清單</button>`
+    : `<div class="empty">清單是空的。點商品規格旁的「＋ 加入清單」就會加進來。</div>`;
+}
 function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</span>` : ""; }
 
 function render(){
@@ -243,7 +304,7 @@ function render(){
       </span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
-    <div class="specs">${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span></div>`).join("")}</div>
+    <div class="specs">${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
@@ -253,6 +314,15 @@ $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value
 $("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), k); });
 $("recent").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("q").value = b.dataset.r; search(b.dataset.r); });
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
+for (const el of [$("list"), $("cartbody")]) el.addEventListener("click", e => {
+  const b = e.target.closest("[data-inc],[data-dec]"); if (!b) return;
+  e.preventDefault();
+  const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
+  if (b.dataset.inc) setQty(b.dataset.inc, qtyOf(b.dataset.inc) + 1); else setQty(b.dataset.dec, qtyOf(b.dataset.dec) - 1);
+});
+$("cartbody").addEventListener("click", e => { if (e.target.id === "cartclear" && confirm("確定要清空清單嗎？")) { CART = {}; store.set("cart", CART); render(); renderCart(); } });
+$("cartopen").addEventListener("click", () => { renderCart(); $("cart").hidden = false; });
+$("cartclose").addEventListener("click", () => { $("cart").hidden = true; });
 $("tStock").addEventListener("click", () => { onlyStock = !onlyStock; store.set("onlyStock", onlyStock); $("tStock").setAttribute("aria-pressed", onlyStock); render(); });
 recent();
 
@@ -262,6 +332,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const cats = [...MAIN.filter(k => cnt[k]), ...(cnt["其他"] ? ["其他"] : [])];
   $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${DATA.length} 項零售品。點分類，或輸入品名查詢。`);
+  renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
 loadStock(); loadPrices();
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
