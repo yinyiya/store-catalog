@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>門市商品查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+/* VOICE: calm shop-counter tool, big and legible for staff and customers at the counter
+   IDEA: the wooden shelf label - each product is a tag, each spec a line with its price and stock stamp
+   PICTURE: the working list itself; category shelf on top, product tags below
+   COLOUR and TYPE: deep agarwood brown band, warm white ground, red out-of-stock stamp; Noto Serif TC title, Noto Sans TC body
+   LAYOUT: sticky search band, category grid, filter row, stacked tags; one column on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#17120f);--card:light-dark(#ffffff,#221b17);--ink:light-dark(#22170f,#f1e9e1);--mute:light-dark(#6f6157,#b7a99d);
+--line:light-dark(#e6ded5,#3a2f28);--wood:light-dark(#3d2619,#2a1a11);--wood2:light-dark(#5b3a26,#3d2619);--sand:light-dark(#e8d6bb,#5a4430);
+--price:light-dark(#7a3d12,#f2b981);--deal:light-dark(#1d6b3f,#7fd6a3);--dealbg:light-dark(#e6f4eb,#173323);
+--no:light-dark(#c0262d,#ff7b7b);--nobg:light-dark(#fde5e5,#3d1719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6ede3;padding:12px max(4vw,16px) 14px;box-shadow:0 2px 10px #0003}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(22px,5vw,30px)/1.1 "Noto Serif TC",serif;margin:0}
+.wh{font-size:14px;color:#e8d6bb}
+form{display:flex;gap:8px;margin-top:10px}
+#q{flex:1;height:52px;border-radius:12px;border:0;padding:0 14px;font-size:18px;background:#fff;color:#22170f}
+#q:focus-visible,button:focus-visible{outline:3px solid #f2b356;outline-offset:2px}
+.go{height:52px;padding:0 20px;border:0;border-radius:12px;background:#e8b86a;color:#2a1a11;font-weight:700;cursor:pointer}
+main{padding:14px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
+h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.cat{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;font-weight:700;font-size:17px;cursor:pointer;line-height:1.2}
+.cat small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.cat[aria-pressed=true]{background:var(--wood2);color:#fff;border-color:var(--wood2)}
+.cat[aria-pressed=true] small{color:#e8d6bb}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}
+.tg{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.tg[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#2a1a11;font-weight:700}
+#status{font-size:15px;color:var(--mute);margin:8px 0}
+#status.err{color:var(--no);font-weight:700}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
+.tag.out{opacity:.72}
+.tag h3{margin:0 0 2px;font-size:19px;line-height:1.3}
+.all-out{display:inline-block;font-size:13px;font-weight:700;color:var(--no);background:var(--nobg);border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.sp{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px dashed var(--line);padding:9px 0}
+.sp:first-of-type{border-top:0}
+.sp b{font-weight:500;font-size:17px}
+.right{display:flex;align-items:center;gap:8px;flex:none}
+.pr{font-weight:700;font-size:18px;color:var(--price);white-space:nowrap}
+.deal{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.deal span{font-size:14px;color:var(--deal);background:var(--dealbg);border-radius:6px;padding:1px 8px;white-space:nowrap}
+.st{white-space:nowrap;font-weight:700;font-size:15px;border-radius:8px;padding:3px 9px}
+.st.no{color:var(--no);background:var(--nobg)}.st.wait{color:var(--mute);font-weight:400;font-size:13px}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.recent button{min-height:36px;border:1px solid #ffffff40;background:transparent;color:#f6ede3;border-radius:18px;padding:0 12px;font-size:14px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+.note a{color:inherit}
+.lock{position:fixed;inset:0;z-index:20;background:var(--wood);color:#f6ede3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.lock[hidden],.qrv[hidden]{display:none}
+.lock h2{font:700 28px/1.2 "Noto Serif TC",serif;color:#f6ede3;margin:0 0 12px}
+.lock p{margin:0;font-size:18px;color:#e8d6bb;max-width:22em}
+.qrv{position:fixed;inset:0;z-index:30;background:#fff;color:#22170f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.qrv h2{font:700 30px/1.2 "Noto Serif TC",serif;color:#22170f;margin:0}
+.qrv p{margin:0;font-size:17px;color:#5b4a3e}
+#qrbox{width:min(72vw,360px);height:min(72vw,360px)}
+#qrbox img,#qrbox canvas{width:100%!important;height:100%!important}
+@media(prefers-reduced-motion:no-preference){.tag{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+@media(max-width:600px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.go{padding:0 14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh">庫存載入中…</span></div>
+  <form id="f" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search" placeholder="輸入品名，例：西澳 立香" aria-label="搜尋商品">
+    <button class="go" type="submit">查詢</button>
+  </form>
+  <div class="recent" id="recent"></div>
+</header>
+<main>
+  <h2>選分類</h2>
+  <div class="cats" id="cats"></div>
+  <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
+  <div id="status">商品清單載入中…</div>
+  <div class="list" id="list"></div>
+  <p class="note">價格為門市售價。缺貨狀態每 30 分鐘更新一次，實際以門市現場為準。</p>
+</main>
+<div class="lock" id="lock" hidden role="alertdialog" aria-labelledby="lockT">
+  <h2 id="lockT">已自動登出</h2>
+  <p>超過 15 分鐘沒有使用。<br>請重新掃描門市櫃台的 QR code。</p>
+</div>
+<div class="qrv" id="qrv" hidden>
+  <h2>掃描查詢商品</h2>
+  <div id="qrbox"></div>
+  <p>用手機相機掃描，查看商品、價格與有沒有缺貨</p>
+</div>
+<script>
+{
+// 閒置自動登出：掃 QR code（網址帶 #store）進來才解鎖；IDLE_MIN 分鐘沒操作就鎖住
+const IDLE_MIN = 15, ENTRY = "#store", QR_VIEW = "#qr-code";
+const PAGE_URL = "https://yinyiya.github.io/store-catalog/";
+const mem = {};
+const ls = { get(k){ try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch { mem[k] = v; } } };
+const lockEl = document.getElementById("lock");
+const now = () => Date.now();
+function lock(){ ls.set("ymsLocked", "1"); lockEl.hidden = false; }
+function touch(){ if (lockEl.hidden) ls.set("ymsLast", String(now())); }
+function check(){ const last = +ls.get("ymsLast") || 0; if (ls.get("ymsLocked") === "1" || now() - last > IDLE_MIN * 60000) lock(); }
+function entry(){
+  if (location.hash === QR_VIEW) { showQR(); return; }
+  if (location.hash === ENTRY) {
+    ls.set("ymsLocked", "0"); ls.set("ymsLast", String(now())); lockEl.hidden = true;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  } else check();
+}
+function showQR(){
+  const v = document.getElementById("qrv"); v.hidden = false;
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  s.onload = () => { new QRCode(document.getElementById("qrbox"), { text: PAGE_URL + ENTRY, width: 720, height: 720, correctLevel: QRCode.CorrectLevel.M }); };
+  s.onerror = () => { document.getElementById("qrbox").textContent = PAGE_URL + ENTRY; };
+  document.head.appendChild(s);
+}
+let t = 0;
+for (const ev of ["pointerdown","keydown","scroll","touchstart","input"]) addEventListener(ev, () => { if (now() - t > 5000) { t = now(); touch(); } }, { passive: true });
+addEventListener("hashchange", entry);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && location.hash !== QR_VIEW) check(); });
+setInterval(() => { if (location.hash !== QR_VIEW) check(); }, 30000);
+entry();
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Number(n).toLocaleString("en-US");
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+const MAIN = ["立香","臥香","無黏香","小盤香","微盤香","香環","貢香","元寶香","倒流香","蓮花香","香篆","蚊香","香粉","精油","佛珠","手排","香具","原木藝品","佛牌","茶具","茶葉","樹脂","原料"];
+
+let DATA = [], onlyStock = store.get("onlyStock", false), stock = {}, shown = [], runId = 0, label = "";
+$("tStock").setAttribute("aria-pressed", onlyStock);
+
+const isSpec = t => /\d/.test(t) || /^(一尺|二尺|尺[一二三四五六八])$/.test(t) || /(款|色|裝)$/.test(t);
+function split(name){
+  const t = name.split(" "), kind = t.length > 1 ? t.shift() : "";
+  const base = t.filter(x => !isSpec(x)), spec = t.filter(isSpec);
+  return { kind, base: base.join(" ") || name, spec: spec.join(" ") || "單一規格" };
+}
+const catOf = it => { const k = it.n.split(" ")[0]; return MAIN.includes(k) ? k : "其他"; };
+
+function status(msg, err){ const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
+function recent(){ $("recent").innerHTML = store.get("recent", []).map(t => `<button data-r="${esc(t)}">${esc(t)}</button>`).join(""); }
+
+// 缺貨快照：排程每 30 分鐘把彰化倉缺貨條碼寫進公開 Google 試算表；第一列 [更新時間, 時間, 缺貨數]，之後每列一個缺貨條碼
+const STOCK_URL = "https://docs.google.com/spreadsheets/d/16XfCYwG1fat48HlIgIc6LI61oGZbQcj_0AY1vfcyYro/export?format=csv";
+let OUT = null, stockTime = "";
+function csvCell(line){ const m = line.match(/^"((?:[^"]|"")*)"|^([^,]*)/); return (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim(); }
+async function loadStock(){
+  try {
+    const t = await (await fetch(STOCK_URL, { cache: "no-store" })).text();
+    const lines = t.split(/\r?\n/).filter(Boolean);
+    if (!lines.length || csvCell(lines[0]) !== "更新時間") throw 0;
+    const head = lines[0].split(",");
+    stockTime = (head[1] || "").replace(/"/g, "").trim();
+    OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
+    $("wh").textContent = stockTime ? `庫存更新：${stockTime.slice(5)}` : "庫存：彰化倉";
+  } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
+  render();
+}
+const avail = sku => OUT ? !OUT.has(sku) : null;
+
+function show(items, text){
+  shown = items; label = text;
+  render();
+  status(items.length ? `「${text}」${items.length} 項` : "");
+}
+
+function search(q){
+  q = q.trim(); if (!q) return;
+  const ks = q.toLowerCase().split(/\s+/);
+  const r = store.get("recent", []).filter(x => x !== q); r.unshift(q); store.set("recent", r.slice(0,6)); recent();
+  setCat(null);
+  show(DATA.filter(it => ks.every(k => (it.n + " " + it.s).toLowerCase().includes(k))), q);
+}
+
+function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</span>` : ""; }
+
+function render(){
+  const groups = new Map();
+  for (const it of shown) {
+    if (onlyStock && avail(it.s) === false) continue;
+    const p = split(it.n), key = p.kind + "|" + p.base;
+    if (!groups.has(key)) groups.set(key, { base: p.base, specs: [] });
+    groups.get(key).specs.push({ ...it, spec: p.spec });
+  }
+  const gs = [...groups.values()].map(g => {
+    g.specs.sort((a,b) => a.spec.localeCompare(b.spec, "zh-Hant"));
+    g.out = g.specs.every(s => avail(s.s) === false);
+    return g;
+  }).sort((a,b) => a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  $("list").innerHTML = gs.length ? gs.map(g => `<article class="tag${g.out ? " out" : ""}">
+    ${g.out ? `<span class="all-out">全部缺貨</span>` : ""}<h3>${esc(g.base)}</h3>
+    ${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${s.p ? `<span class="pr">${money(s.p)}</span>` : ""}${pill(s.s)}</span></div>`).join("")}
+  </article>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
+}
+
+function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
+
+$("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
+$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), k); });
+$("recent").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("q").value = b.dataset.r; search(b.dataset.r); });
+$("tStock").addEventListener("click", () => { onlyStock = !onlyStock; store.set("onlyStock", onlyStock); $("tStock").setAttribute("aria-pressed", onlyStock); render(); });
+recent();
+
+fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
+  DATA = d;
+  const cnt = {}; for (const it of DATA) { const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
+  const cats = [...MAIN.filter(k => cnt[k]), ...(cnt["其他"] ? ["其他"] : [])];
+  $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
+  status(`共 ${DATA.length} 項零售品。點分類，或輸入品名查詢。`);
+}).catch(() => status("商品清單載入失敗，請重新整理。", true));
+loadStock();
+setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
+}
+</script>
+</body>
+</html>
