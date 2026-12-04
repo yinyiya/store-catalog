@@ -42,10 +42,22 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 #status{font-size:15px;color:var(--mute);margin:8px 0}
 #status.err{color:var(--no);font-weight:700}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
-.tag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-self:start}
 .tag.out{opacity:.72}
-.tag h3{margin:0 0 2px;font-size:19px;line-height:1.3}
-.all-out{display:inline-block;font-size:13px;font-weight:700;color:var(--no);background:var(--nobg);border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.tag summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;min-height:96px}
+.tag summary::-webkit-details-marker{display:none}
+.tag summary:focus-visible{outline:3px solid #f2b356;outline-offset:-3px}
+.ph{flex:none;width:84px;height:84px;border-radius:10px;background:var(--sand) center/cover no-repeat;display:grid;place-items:center;font:700 15px/1.2 "Noto Serif TC",serif;color:#5b3a26;text-align:center;padding:4px}
+.sm{flex:1;display:flex;flex-direction:column;gap:3px}
+.kd{font-size:13px;color:var(--mute)}
+.tag h3{margin:0;font-size:19px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.cnt{font-size:14px;color:var(--mute)}
+.chev{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--mute);transition:transform .2s}
+.chev::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
+.tag[open] .chev{transform:rotate(180deg)}
+.specs{padding:0 14px 6px;border-top:1px solid var(--line)}
+.all-out,.some-out{display:inline-block;font-size:13px;font-weight:700;color:var(--no);background:var(--nobg);border-radius:6px;padding:1px 8px}
 .sp{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px dashed var(--line);padding:9px 0}
 .sp:first-of-type{border-top:0}
 .sp b{font-weight:500;font-size:17px}
@@ -188,8 +200,9 @@ async function loadPrices(){
 }
 const priceOf = s => PRICE.get(s.s) || s.p;
 
+const OPEN = new Set();   // 使用者點開的商品，重新整理庫存/價格時保持展開
 function show(items, text){
-  shown = items; label = text;
+  shown = items; label = text; OPEN.clear();
   render();
   status(items.length ? `「${text}」${items.length} 項` : "");
 }
@@ -209,18 +222,29 @@ function render(){
   for (const it of shown) {
     if (onlyStock && avail(it.s) === false) continue;
     const p = split(it.n), key = p.kind + "|" + p.base;
-    if (!groups.has(key)) groups.set(key, { base: p.base, specs: [] });
+    if (!groups.has(key)) groups.set(key, { key, kind: p.kind, base: p.base, specs: [] });
     groups.get(key).specs.push({ ...it, spec: p.spec });
   }
   const gs = [...groups.values()].map(g => {
-    g.specs.sort((a,b) => a.spec.localeCompare(b.spec, "zh-Hant"));
-    g.out = g.specs.every(s => avail(s.s) === false);
+    g.specs.sort((a,b) => a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
+    g.nOut = g.specs.filter(s => avail(s.s) === false).length;
+    g.out = g.nOut === g.specs.length;
+    g.img = (g.specs.find(s => s.i) || {}).i || "";
+    const ps = g.specs.map(priceOf).filter(Boolean);
+    g.lo = ps.length ? Math.min(...ps) : 0; g.hi = ps.length ? Math.max(...ps) : 0;
     return g;
   }).sort((a,b) => a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
-  $("list").innerHTML = gs.length ? gs.map(g => `<article class="tag${g.out ? " out" : ""}">
-    ${g.out ? `<span class="all-out">全部缺貨</span>` : ""}<h3>${esc(g.base)}</h3>
-    ${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span></div>`).join("")}
-  </article>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
+  const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
+  $("list").innerHTML = gs.length ? gs.map(g => `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
+    <summary>
+      <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
+      <span class="sm"><span class="kd">${esc(g.kind)}</span><h3>${esc(g.base)}</h3>
+        <span class="meta">${range(g)}<span class="cnt">${g.specs.length > 1 ? g.specs.length + " 種規格" : esc(g.specs[0].spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : g.nOut ? `<span class="some-out">${g.nOut} 項缺貨</span>` : ""}</span>
+      </span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
+    <div class="specs">${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span></div>`).join("")}</div>
+  </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
@@ -228,6 +252,7 @@ function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttr
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
 $("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), k); });
 $("recent").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("q").value = b.dataset.r; search(b.dataset.r); });
+$("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
 $("tStock").addEventListener("click", () => { onlyStock = !onlyStock; store.set("onlyStock", onlyStock); $("tStock").setAttribute("aria-pressed", onlyStock); render(); });
 recent();
 
