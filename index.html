@@ -173,6 +173,20 @@ async function loadStock(){
   render();
 }
 const avail = sku => OUT ? !OUT.has(sku) : null;
+// 暢流售價（試算表「價格」分頁，排程每小時更新）；沒有的話用 data.json 裡的官網價格
+const PRICE_URL = STOCK_URL + "&gid=777";
+const PRICE = new Map();
+async function loadPrices(){
+  try {
+    const t = await (await fetch(PRICE_URL, { cache: "no-store" })).text();
+    for (const line of t.split(/\r?\n/).slice(1)) {
+      const c = line.split(","); const sku = (c[0] || "").replace(/"/g, "").trim(); const p = Number((c[1] || "").replace(/[",]/g, ""));
+      if (sku && p > 0) PRICE.set(sku, p);
+    }
+    render();
+  } catch {}
+}
+const priceOf = s => PRICE.get(s.s) || s.p;
 
 function show(items, text){
   shown = items; label = text;
@@ -205,7 +219,7 @@ function render(){
   }).sort((a,b) => a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   $("list").innerHTML = gs.length ? gs.map(g => `<article class="tag${g.out ? " out" : ""}">
     ${g.out ? `<span class="all-out">全部缺貨</span>` : ""}<h3>${esc(g.base)}</h3>
-    ${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${s.p ? `<span class="pr">${money(s.p)}</span>` : ""}${pill(s.s)}</span></div>`).join("")}
+    ${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span></div>`).join("")}
   </article>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
@@ -224,7 +238,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${DATA.length} 項零售品。點分類，或輸入品名查詢。`);
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
-loadStock();
+loadStock(); loadPrices();
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
 }
