@@ -279,7 +279,7 @@ function renderCart(){
 function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</span>` : ""; }
 
 // 這些分類的卡片依價格由低到高排列
-const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香"]);
+const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香"]);
 function render(){
   const groups = new Map();
   for (const it of shown) {
@@ -289,7 +289,9 @@ function render(){
     groups.get(key).specs.push({ ...it, spec: p.spec });
   }
   const gs = [...groups.values()].map(g => {
-    g.specs.sort((a,b) => a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
+    // 規格依價格由低到高；「補充盒」固定排在一般盒下面
+    const refill = s => /補充盒/.test(s.spec) ? 1 : 0;
+    g.specs.sort((a,b) => refill(a) - refill(b) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
     g.out = g.nOut === g.specs.length;
     g.img = (g.specs.find(s => s.i) || {}).i || "";
