@@ -333,7 +333,7 @@ function render(){
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
     g.hr = Math.max(0, ...g.specs.map(s => +((s.spec.match(/(\d+(?:\.\d+)?)H/) || [])[1] || 0)));
     return g;
-  }).sort((a,b) => (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  }).sort((a,b) => (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
   $("list").innerHTML = gs.length ? gs.map(g => `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
