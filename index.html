@@ -279,7 +279,7 @@ function renderCart(){
 function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</span>` : ""; }
 
 // 這些分類的卡片依價格由低到高排列
-const PRICE_SORT = new Set(["香環"]);
+const PRICE_SORT = new Set(["香環", "立香"]);
 function render(){
   const groups = new Map();
   for (const it of shown) {
