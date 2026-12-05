@@ -279,7 +279,7 @@ function renderCart(){
 function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</span>` : ""; }
 
 // 這些分類的卡片依價格由低到高排列
-const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香", "香篆", "蚊香", "香粉"]);
+const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香", "香篆", "蚊香", "香粉", "精油"]);
 // 指定位置（覆蓋價格排序用的數字）：竹節瓶接在 $50 工具後面、一體式香篆爐放最後
 const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9 };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
