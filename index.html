@@ -304,7 +304,9 @@ function render(){
       g.specs.forEach(s => { const v = variant(s), p = priceOf(s) || 1e9; vMin.set(v, Math.min(vMin.get(v) ?? 1e9, p)); });
       g.specs.sort((a,b) => {
         const va = variant(a), vb = variant(b);
-        if (va !== vb) return vMin.get(va) - vMin.get(vb) || va.localeCompare(vb, "zh-Hant");
+        // 小葉紫檀固定順序：無星 → 多星 → 爆星 → 超爆星
+        const V_ORDER = { "無星款": 1, "多星款": 2, "爆星款": 3, "超爆星款": 4 };
+        if (va !== vb) return (V_ORDER[va] && V_ORDER[vb] ? V_ORDER[va] - V_ORDER[vb] : 0) || vMin.get(va) - vMin.get(vb) || va.localeCompare(vb, "zh-Hant");
         if (flat(a) !== flat(b)) return flat(a) - flat(b);
         const na = nums(a), nb = nums(b);
         for (let i = 0; i < Math.max(na.length, nb.length); i++) { const d = (na[i] ?? 0) - (nb[i] ?? 0); if (d) return d; }
