@@ -289,7 +289,7 @@ const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串�
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
-["長壽柏", "黃肉肖楠"].forEach((b, i) => SORT_AT["佛珠|" + b] = 1e12 + i);
+["長壽柏", "黃肉肖楠", "創意手串"].forEach((b, i) => SORT_AT["佛珠|" + b] = 1e12 + i);
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 function render(){
   const groups = new Map();
