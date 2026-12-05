@@ -288,7 +288,7 @@ const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9 };
 const SPEC_FIRST = { "香具|防火棉燃燒網": /^防火棉/ };
 const specFirst = (key, s) => SPEC_FIRST[key] && SPEC_FIRST[key].test(s.spec) ? 1 : 0;
 // 指定卡片封面圖（展開後各規格另外顯示自己的圖 si）
-const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg" };
+const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "香具|倒流香座": "img/xj/shanhai.jpg" };
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
