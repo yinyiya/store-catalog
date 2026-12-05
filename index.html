@@ -294,6 +294,23 @@ function render(){
   const gs = [...groups.values()].map(g => {
     // 規格依價格由低到高；「補充盒」固定排在一般盒下面
     const refill = s => /補充盒/.test(s.spec) ? 1 : 0;
+    if (g.kind === "佛珠") {
+      // 佛珠：先分款式（款式依最低價排），同款式再照 mm 由小到大
+      const tk = s => s.spec.split(" ");
+      const variant = s => tk(s).filter(t => !/\d/.test(t)).join(" ");
+      const flat = s => /片珠/.test(s.spec) ? 1 : 0;   // 同款式裡，片珠排在圓珠後面
+      const nums = s => (s.spec.match(/\d+(\.\d+)?/g) || []).map(Number);
+      const vMin = new Map();
+      g.specs.forEach(s => { const v = variant(s), p = priceOf(s) || 1e9; vMin.set(v, Math.min(vMin.get(v) ?? 1e9, p)); });
+      g.specs.sort((a,b) => {
+        const va = variant(a), vb = variant(b);
+        if (va !== vb) return vMin.get(va) - vMin.get(vb) || va.localeCompare(vb, "zh-Hant");
+        if (flat(a) !== flat(b)) return flat(a) - flat(b);
+        const na = nums(a), nb = nums(b);
+        for (let i = 0; i < Math.max(na.length, nb.length); i++) { const d = (na[i] ?? 0) - (nb[i] ?? 0); if (d) return d; }
+        return 0;
+      });
+    } else
     g.specs.sort((a,b) => refill(a) - refill(b) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
     g.out = g.nOut === g.specs.length;
