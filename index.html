@@ -282,6 +282,10 @@ function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</s
 const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香", "香篆", "蚊香", "香粉", "精油", "佛珠", "保養用品"]);
 // 指定位置（覆蓋價格排序用的數字）：竹節瓶接在 $50 工具後面、一體式香篆爐放最後
 const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9 };
+// 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
+["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
+  .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
+["長壽柏", "黃肉肖楠"].forEach((b, i) => SORT_AT["佛珠|" + b] = 1e12 + i);
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 function render(){
   const groups = new Map();
