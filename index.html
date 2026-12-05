@@ -280,6 +280,9 @@ function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</s
 
 // 這些分類的卡片依價格由低到高排列
 const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香", "香篆"]);
+// 指定位置（覆蓋價格排序用的數字）：竹節瓶接在 $50 工具後面、一體式香篆爐放最後
+const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9 };
+const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 function render(){
   const groups = new Map();
   for (const it of shown) {
@@ -300,7 +303,7 @@ function render(){
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
     g.hr = Math.max(0, ...g.specs.map(s => +((s.spec.match(/(\d+(?:\.\d+)?)H/) || [])[1] || 0)));
     return g;
-  }).sort((a,b) => (PRICE_SORT.has(a.kind) && a.kind === b.kind ? a.lo - b.lo : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  }).sort((a,b) => (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
   $("list").innerHTML = gs.length ? gs.map(g => `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
