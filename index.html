@@ -61,6 +61,8 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .sp{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px dashed var(--line);padding:9px 0}
 .sp:first-of-type{border-top:0}
 .sp b{font-weight:500;font-size:17px}
+.spi{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#f3efe8}
+.spi + .spn{flex:1}
 .right{display:flex;align-items:center;gap:8px;flex:none}
 .pr{font-weight:700;font-size:18px;color:var(--price);white-space:nowrap}
 .deal{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -282,6 +284,8 @@ function pill(sku){ return avail(sku) === false ? `<span class="st no">缺貨</s
 const PRICE_SORT = new Set(["香環", "立香", "無黏香", "貢香", "元寶香", "倒流香", "蓮花香", "香篆", "蚊香", "香粉", "精油", "佛珠", "保養用品"]);
 // 指定位置（覆蓋價格排序用的數字）：竹節瓶接在 $50 工具後面、一體式香篆爐放最後
 const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9 };
+// 指定卡片封面圖（展開後各規格另外顯示自己的圖 si）
+const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg" };
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
@@ -309,7 +313,7 @@ function render(){
       g.specs.sort((a,b) => {
         const va = variant(a), vb = variant(b);
         // 小葉紫檀固定順序：無星 → 多星 → 爆星 → 超爆星
-        const V_ORDER = { "無星款": 1, "多星款": 2, "爆星款": 3, "超爆星款": 4 };
+        const V_ORDER = { "無星款": 1, "多星款": 2, "爆星款": 3, "超爆星款": 4, "B小花款": 11, "C幸運草款": 12, "D方塊花款": 13, "肖楠陰沉木貔貅款": 14 };
         if (va !== vb) return (V_ORDER[va] && V_ORDER[vb] ? V_ORDER[va] - V_ORDER[vb] : 0) || vMin.get(va) - vMin.get(vb) || va.localeCompare(vb, "zh-Hant");
         if (flat(a) !== flat(b)) return flat(a) - flat(b);
         const na = nums(a), nb = nums(b);
@@ -320,7 +324,7 @@ function render(){
     g.specs.sort((a,b) => refill(a) - refill(b) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
     g.out = g.nOut === g.specs.length;
-    g.img = (g.specs.find(s => s.i) || {}).i || "";
+    g.img = COVER[g.key] || (g.specs.find(s => s.i) || {}).i || "";
     const ps = g.specs.map(priceOf).filter(Boolean);
     g.lo = ps.length ? Math.min(...ps) : 0; g.hi = ps.length ? Math.max(...ps) : 0;
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
@@ -336,7 +340,7 @@ function render(){
       </span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
-    <div class="specs">${g.specs.map(s => `<div class="sp"><span><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
+    <div class="specs">${g.specs.map(s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
