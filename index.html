@@ -289,6 +289,9 @@ const SPEC_FIRST = { "香具|防火棉燃燒網": /^防火棉/ };
 const specFirst = (key, s) => SPEC_FIRST[key] && SPEC_FIRST[key].test(s.spec) ? 1 : 0;
 // 指定卡片封面圖（展開後各規格另外顯示自己的圖 si）
 const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
+// 原木藝品：卡片封面用官網商品的封面圖
+[["Q版小媽祖", "53/53f93abbe875e6afdb3935da98aa549c"], ["Q版西遊記", "a8/a805a988e6e6b87c0565555a271ee771"], ["九尾狐牌", "2f/2fd2edcdeb6487695f1347e61838661c"], ["百年崖柏", "bb/bbcf108f9f15b49354515b2258b1b75e"], ["百年香柏", "71/713b5345cbdff173cbf81318ab1e6b70"], ["黃肉肖楠", "e5/e54fe692a69b16fda40f571c8f8b29c3"], ["三國志", "9b/9b1633d9296949dddcde671ca417933b"], ["檀香迷你公仔", "e3/e3db4fe30a2d4f829e5b8f99986041ce"]]
+  .forEach(([b, f]) => COVER["原木藝品|" + b] = "https://img.cloudimg.in/uploads/shops/6398/products/" + f + ".jpg");
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
