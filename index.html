@@ -189,7 +189,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + Number(n).toLocaleString("en-US");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
-const MAIN = ["臥香","立香","貢香","盤香","香環","無黏香","元寶香","蓮花香","倒流香","蚊香","香篆","香粉","精油","佛珠","保養用品","香具","原木藝品","佛牌","茶具","茶葉","樹脂","原料"];
+const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉","精油","佛珠","香具","原木藝品","蚊香","元寶香","蓮花香","倒流香","香篆","佛牌","保養用品","茶具","茶葉","樹脂","原料","其他"];
 
 let DATA = [], onlyStock = store.get("onlyStock", false), stock = {}, shown = [], runId = 0, label = "";
 $("tStock").setAttribute("aria-pressed", onlyStock);
@@ -388,7 +388,7 @@ recent();
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   DATA = d;
   const cnt = {}; for (const it of DATA) { const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
-  const cats = [...MAIN.filter(k => cnt[k]), ...(cnt["其他"] ? ["其他"] : [])];
+  const cats = MAIN.filter(k => cnt[k]);
   $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
