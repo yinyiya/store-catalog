@@ -295,6 +295,11 @@ const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串�
 // 佛牌：卡片封面用官網商品的封面圖
 [["雪梨老山檀香", "36/362239593ad28d0b7a91e0d042458e6b"], ["時來運轉", "5f/5fc3c000f91d5d3e431dc466bdcdc483"], ["尼泊爾金星紫檀", "04/047f4db10d453b5f42492587b77e5772"], ["百年香柏", "a6/a6453936b5a9dcc53ef205b7313c3257"], ["黃肉肖楠", "bd/bd30b8d21906b1988d0c119337e375f2"], ["九尾狐牌", "2f/2fd2edcdeb6487695f1347e61838661c"], ["黑龍江琥珀木", "84/84bb18f46e254b2215ecaf8a13e14edf"]]
   .forEach(([b, f]) => COVER["佛牌|" + b] = "https://img.cloudimg.in/uploads/shops/6398/products/" + f + ".jpg");
+// 精油、保養用品：補官網封面圖
+[["精油|百年香柏", "d3/d374ef34ca0fd27a6075301efadd3b5f"], ["精油|有機完全依蘭", "9b/9b00f98618e3fb5f39c28e4d5509c97a"], ["精油|寧靜時刻", "56/56d3c772759f108569f6012004028cba"],
+ ["精油|海南黃花梨", "8b/8b22fdc36e738d20b3b2ae13326441bd"], ["精油|小葉紫檀", "8b/8b22fdc36e738d20b3b2ae13326441bd"], ["精油|斯里蘭卡檀香", "8b/8b22fdc36e738d20b3b2ae13326441bd"], ["精油|老東加檀香", "8b/8b22fdc36e738d20b3b2ae13326441bd"],
+ ["保養用品|盤珠棉手套", "28/28f152316191be9ddaa83ed2e20f62ca"], ["保養用品|精萃荷荷巴護木油", "ec/ec20cf3728a0b27115b4022091982cbd"], ["保養用品|天然超細分子蜂蠟護木油", "0f/0f67c09e07fe6d147ccf4d43e40fd111"], ["保養用品|台灣扁柏護木油", "93/93db3ee0c756817f04a4f243c171d470"]]
+  .forEach(([k, f]) => COVER[k] = "https://img.cloudimg.in/uploads/shops/6398/products/" + f + ".jpg");
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
@@ -342,7 +347,7 @@ function render(){
     g.specs.sort((a,b) => refill(a) - refill(b) || specFirst(g.key, b) - specFirst(g.key, a) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
     g.out = g.nOut === g.specs.length;
-    g.img = COVER[g.key] || (g.specs.find(s => s.i) || {}).i || "";
+    g.img = COVER[g.key] || (g.specs.find(s => s.i) || {}).i || (g.specs.find(s => s.si) || {}).si || "";   // 沒有封面就用第一個規格小圖
     const ps = g.specs.map(priceOf).filter(Boolean);
     g.lo = ps.length ? Math.min(...ps) : 0; g.hi = ps.length ? Math.max(...ps) : 0;
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
