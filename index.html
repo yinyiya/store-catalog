@@ -296,6 +296,9 @@ const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串�
 ["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
 ["長壽柏", "黃肉肖楠", "創意手串"].forEach((b, i) => SORT_AT["佛珠|" + b] = 1e12 + i);
+const FIXED_SPEC_ORDER = {
+  "原木藝品|招財掛件": ["古崖柏招財福袋款", "古崖柏招財龍龜款", "古崖柏富甲天下款", "綠檀招財福袋款", "綠檀招財龍龜款", "綠檀富甲天下款"]
+};
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 function render(){
   const groups = new Map();
@@ -326,6 +329,10 @@ function render(){
         for (let i = 0; i < Math.max(na.length, nb.length); i++) { const d = (na[i] ?? 0) - (nb[i] ?? 0); if (d) return d; }
         return 0;
       });
+    } else if (FIXED_SPEC_ORDER[g.key]) {
+      // 指定順序（不照價格）
+      const ord = FIXED_SPEC_ORDER[g.key], at = s => { const i = ord.indexOf(s.spec); return i < 0 ? 999 : i; };
+      g.specs.sort((a,b) => at(a) - at(b));
     } else
     g.specs.sort((a,b) => refill(a) - refill(b) || specFirst(g.key, b) - specFirst(g.key, a) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
