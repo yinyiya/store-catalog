@@ -189,7 +189,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + Number(n).toLocaleString("en-US");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
-const MAIN = ["立香","臥香","無黏香","盤香","香環","貢香","元寶香","倒流香","蓮花香","香篆","蚊香","香粉","精油","佛珠","保養用品","手排","香具","原木藝品","佛牌","茶具","茶葉","樹脂","原料"];
+const MAIN = ["立香","臥香","無黏香","盤香","香環","貢香","元寶香","倒流香","蓮花香","香篆","蚊香","香粉","精油","佛珠","保養用品","香具","原木藝品","佛牌","茶具","茶葉","樹脂","原料"];
 
 let DATA = [], onlyStock = store.get("onlyStock", false), stock = {}, shown = [], runId = 0, label = "";
 $("tStock").setAttribute("aria-pressed", onlyStock);
