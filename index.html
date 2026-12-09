@@ -49,6 +49,13 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .tag .hd{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:96px}
 .tag .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 10px}
 .tag .ft .deal{margin-top:0}
+.scent{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--dealbg);color:var(--ink,inherit);font-size:15px;line-height:1.6}
+.scent b{display:block;font-size:13px;color:var(--deal);margin-bottom:2px}
+.scent1{margin:0 12px 8px}
+.tag .scent1 summary{display:inline-block;min-height:0;cursor:pointer;font-size:14px;font-weight:700;color:var(--deal);padding:4px 0}
+.tag .ft .btn-add,.tag .ft .step{white-space:nowrap;flex:none}
+.scent1 summary::after{content:" ▾"}.scent1[open] summary::after{content:" ▴"}
+.scent1 .scent{margin-top:4px}
 .tag summary:focus-visible{outline:3px solid #f2b356;outline-offset:-3px}
 .ph{flex:none;width:84px;height:84px;border-radius:10px;background:var(--sand) center/cover no-repeat;display:grid;place-items:center;font:700 15px/1.2 "Noto Serif TC",serif;color:#5b3a26;text-align:center;padding:4px}
 .sm{flex:1;display:flex;flex-direction:column;gap:3px}
@@ -350,6 +357,22 @@ const SORT_AT = { "香篆|竹節瓶": 50.5, "香篆|一體式香篆爐": 1e9, "�
 const SPEC_FIRST = { "香具|防火棉燃燒網": /^防火棉/ };
 const specFirst = (key, s) => SPEC_FIRST[key] && SPEC_FIRST[key].test(s.spec) ? 1 : 0;
 // 指定卡片封面圖（展開後各規格另外顯示自己的圖 si）
+// 香品的香味介紹：同一種香材的立香、臥香、盤香、香粉…共用同一段
+const SCENT_CATS = new Set(["立香","香環","貢香","盤香","臥香","無黏香","香粉","元寶香","蓮花香","倒流香"]);
+const SCENT = {
+  "越南肖楠": "木質香沉穩厚重，尾韻帶甜潤感，適合喜歡濃郁木香的人。",
+  "百年香柏": "淡雅的木香混著淡淡果香，像老木椅和剛削好的蘋果。適合放鬆、靜心、閱讀，天天點也不膩。",
+  "印尼沉水降真": "帶有些許「小茴香」與「可可」的香氣，尾韻帶有一股順滑的奶香甜味。",
+  "古崖柏": "微帶清涼感的木質香，清新舒暢，像置身山林瀑布旁。適合忙完一天、睡前放鬆時點。",
+  "台灣檜木": "濃郁的檜木香，彷彿置身阿里山森林，喜歡檜木味的人一定要試。",
+  "巴拉圭綠檀": "非常清幽、乾淨，尾韻甚至還帶一點蘭花香。聞起來有一點梅子味，又有淡淡堅果香。",
+  "寮國香杉": "木頭本身就帶涼味的木香，清涼通透之中夾帶甘草的氣息，清爽舒適、不刺鼻。",
+  "野生惠安沉香": "像蓮花蜜的蜜香，帶哈密瓜般的甜韻，香氣濃郁但不刺鼻。",
+  "東非老山頭檀香": "溫潤木質香，柔和細緻，多層次堆疊的甜香，溫暖沉穩。",
+  "野生西澳新山檀香": "呈現類似「柑橘類水果酸甜」的氣味，很清新的果香香氣。",
+  "官庄新山檀香": "淡淡的輕甜奶香，香氣較輕柔，適合第一次接觸檀香的人。"
+};
+const scentOf = g => SCENT_CATS.has(g.kind) ? SCENT[g.base] || "" : "";
 const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
 // 原木藝品：卡片封面用官網商品的封面圖
 [["Q版小媽祖", "53/53f93abbe875e6afdb3935da98aa549c"], ["Q版西遊記", "a8/a805a988e6e6b87c0565555a271ee771"], ["百年崖柏", "bb/bbcf108f9f15b49354515b2258b1b75e"], ["百年香柏", "71/713b5345cbdff173cbf81318ab1e6b70"], ["黃肉肖楠", "e5/e54fe692a69b16fda40f571c8f8b29c3"], ["三國志", "9b/9b1633d9296949dddcde671ca417933b"], ["檀香迷你公仔", "e3/e3db4fe30a2d4f829e5b8f99986041ce"]]
@@ -425,6 +448,7 @@ function render(){
         <span class="meta">${range(g)}<span class="cnt">${esc(s.spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : ""}</span>
       </span>
     </div>
+    ${scentOf(g) ? `<details class="scent1"><summary>香味介紹</summary><div class="scent">${esc(scentOf(g))}</div></details>` : ""}
     <div class="ft">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : "<span></span>"}${stepper(s.s)}</div>
   </div>`; };
   $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
@@ -435,7 +459,7 @@ function render(){
       </span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
-    <div class="specs">${g.specs.map(s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
+    <div class="specs">${scentOf(g) ? `<div class="scent"><b>香味介紹</b>${esc(scentOf(g))}</div>` : ""}${g.specs.map(s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
