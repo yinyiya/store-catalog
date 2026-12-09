@@ -115,6 +115,9 @@ body.has-cart main{padding-bottom:110px}
 .lock[hidden],.qrv[hidden]{display:none}
 .lock h2{font:700 28px/1.2 "Noto Serif TC",serif;color:#f6ede3;margin:0 0 12px}
 .lock p{margin:0;font-size:18px;color:#e8d6bb;max-width:22em}
+.totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:7;width:52px;height:52px;border-radius:50%;border:0;background:var(--wood2);color:#fff;font-size:26px;font-weight:700;line-height:1;box-shadow:0 3px 10px #0004;cursor:pointer}
+.totop[hidden]{display:none}
+body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .lock{cursor:pointer;overflow:auto}
 .lock .lk{display:flex;flex-direction:column;gap:10px;width:min(100%,340px);margin-top:16px}
 .lock .lk a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none}
@@ -172,6 +175,7 @@ body.has-cart main{padding-bottom:110px}
   <div class="list" id="list"></div>
   <p class="note">價格為門市售價。缺貨狀態每 30 分鐘更新一次，實際以門市現場為準。</p>
 </main>
+<button type="button" class="totop" id="totop" aria-label="回到最上面" hidden>↑</button>
 <div class="cartbar" id="cartbar" hidden>
   <span class="sum" id="cartsum"></span>
   <button type="button" id="cartopen">查看我的清單</button>
@@ -505,6 +509,10 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
+// 往下滑超過一個畫面就在右下角顯示「↑」，點了回到最上面
+const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
+addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
+$("totop").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
   $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true;
