@@ -222,7 +222,7 @@ async function loadStock(){
   render(); renderCart();
 }
 const avail = sku => OUT ? !OUT.has(sku) : null;
-// 暢流售價（試算表「價格」分頁，排程每小時更新）；沒有的話用 data.json 裡的官網價格
+// （已停用）暢流售價覆蓋：試算表「價格」分頁沒有在更新，價格改為一律用 data.json
 const PRICE_URL = STOCK_URL + "&gid=777";
 const PRICE = new Map();
 async function loadPrices(){
@@ -388,7 +388,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   status(`共 ${DATA.length} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
-loadStock(); loadPrices();
+loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
 }
