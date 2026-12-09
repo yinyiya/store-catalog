@@ -113,6 +113,20 @@ body.has-cart main{padding-bottom:110px}
 .qrv p{margin:0;font-size:17px;color:#5b4a3e}
 #qrbox{width:min(72vw,360px);height:min(72vw,360px)}
 #qrbox img,#qrbox canvas{width:100%!important;height:100%!important}
+/* 營業時間提醒（台灣時間） */
+.hours{margin:8px 0 10px;border-radius:10px;background:#ffffff14;color:#f6ede3}
+.hours summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hours summary::-webkit-details-marker{display:none}
+.hours summary::after{content:"全部時間 ▾";font-size:13px;opacity:.75;white-space:nowrap}
+.hours[open] summary::after{content:"收起 ▴"}
+.hours table{width:100%;border-collapse:collapse;font-size:14px;padding:0 12px 8px;display:block}
+.hours th{text-align:left;font-weight:400;padding:2px 12px 2px 0;color:#e8d6bb;white-space:nowrap}
+.hours td{padding:2px 0}
+.hours.closed{background:#00000040}
+.hours.soon{background:#f2b356;color:#2a1a11}
+.hours.soon summary{font-size:17px;font-weight:700;padding:10px 12px}
+.hours.soon th{color:#5b3a26}
+@media(prefers-reduced-motion:no-preference){.hours.soon{animation:soon 1.6s ease-in-out infinite}@keyframes soon{50%{background:#ffd08a}}}
 @media(prefers-reduced-motion:no-preference){.list.fresh .tag{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.go{padding:0 14px}}
 </style>
@@ -120,6 +134,9 @@ body.has-cart main{padding-bottom:110px}
 <body>
 <header>
   <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh">庫存載入中…</span></div>
+  <details class="hours" id="hours"><summary id="hoursNow">營業時間</summary>
+    <table><tr><th>星期一～五</th><td>09:00–12:00、13:00–17:00</td></tr><tr><th>星期六</th><td>09:00–17:00</td></tr><tr><th>星期日</th><td>休息</td></tr></table>
+  </details>
   <form id="f" autocomplete="off">
     <input id="q" type="search" enterkeyhint="search" placeholder="輸入品名，例：西澳 立香" aria-label="搜尋商品">
     <button class="go" type="submit">查詢</button>
@@ -151,6 +168,36 @@ body.has-cart main{padding-bottom:110px}
   <div id="qrbox"></div>
   <p>用手機相機掃描，查看商品、價格與有沒有缺貨</p>
 </div>
+<script>
+{
+// 營業時間提醒：一律用台灣時間；結束營業（含午休）前 30 分鐘改成醒目的橘色提醒
+const HOURS = { 1: [[540,720],[780,1020]], 2: [[540,720],[780,1020]], 3: [[540,720],[780,1020]], 4: [[540,720],[780,1020]], 5: [[540,720],[780,1020]], 6: [[540,1020]], 0: [] };
+const WD = ["日","一","二","三","四","五","六"];
+const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const twNow = () => { const d = window.TEST_NOW ? new Date(window.TEST_NOW) : new Date();
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
+  return { wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday), min: +p.hour * 60 + +p.minute }; };
+const nextOpen = (wd, min) => { for (let i = 0; i < 8; i++) { const d = (wd + i) % 7, s = HOURS[d].find(r => i > 0 || r[0] > min); if (s) return (i === 0 ? "今天" : i === 1 ? "明天" : "星期" + WD[d]) + " " + hm(s[0]); } return ""; };
+function updateHours(){
+  const el = document.getElementById("hours"), txt = document.getElementById("hoursNow"); if (!el) return;
+  const { wd, min } = twNow(), today = HOURS[wd], cur = today.find(r => min >= r[0] && min < r[1]);
+  let msg, cls = "";
+  if (cur) {
+    const left = cur[1] - min, last = cur === today[today.length - 1];
+    if (left <= 30) { cls = "soon"; msg = last ? `即將打烊！${hm(cur[1])} 結束營業，剩 ${left} 分鐘，請盡快到櫃台結帳` : `${hm(cur[1])} 午休，剩 ${left} 分鐘，請盡快到櫃台結帳`; }
+    else msg = `營業中・今天 ${today.map(r => hm(r[0]) + "–" + hm(r[1])).join("、")}`;
+  } else {
+    cls = "closed";
+    const brk = today.length > 1 && min >= today[0][1] && min < today[1][0];
+    msg = brk ? `午休中・${hm(today[1][0])} 繼續營業` : `目前休息中・${nextOpen(wd, min)} 開始營業`;
+  }
+  el.className = "hours" + (cls ? " " + cls : ""); txt.textContent = msg;
+}
+updateHours(); setInterval(updateHours, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updateHours(); });
+window.updateHours = updateHours;
+}
+</script>
 <script>
 {
 // 閒置自動登出：掃 QR code（網址帶 #store）進來才解鎖；IDLE_MIN 分鐘沒操作就鎖住
