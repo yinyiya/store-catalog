@@ -390,7 +390,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const cnt = {}; for (const it of DATA) { const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
   const cats = [...MAIN.filter(k => cnt[k]), ...(cnt["其他"] ? ["其他"] : [])];
   $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
-  status(`共 ${DATA.length} 項零售品。點分類，或輸入品名查詢。`);
+  status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
 loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
