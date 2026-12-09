@@ -51,11 +51,11 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .tag .ft .deal{margin-top:0}
 .scent{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--dealbg);color:var(--ink,inherit);font-size:15px;line-height:1.6}
 .scent b{display:block;font-size:13px;color:var(--deal);margin-bottom:2px}
-.scent1{margin:0 12px 8px}
-.tag .scent1 summary{display:inline-block;min-height:0;cursor:pointer;font-size:14px;font-weight:700;color:var(--deal);padding:4px 0}
+.tag .scent1{margin:0 12px 10px}
+.scent1[hidden]{display:none}
+.ftl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.sbtn{border:0;background:transparent;padding:2px 0;cursor:pointer;font-size:14px;font-weight:700;color:var(--deal)}
 .tag .ft .btn-add,.tag .ft .step{white-space:nowrap;flex:none}
-.scent1 summary::after{content:" ▾"}.scent1[open] summary::after{content:" ▴"}
-.scent1 .scent{margin-top:4px}
 .tag summary:focus-visible{outline:3px solid #f2b356;outline-offset:-3px}
 .ph{flex:none;width:84px;height:84px;border-radius:10px;background:var(--sand) center/cover no-repeat;display:grid;place-items:center;font:700 15px/1.2 "Noto Serif TC",serif;color:#5b3a26;text-align:center;padding:4px}
 .sm{flex:1;display:flex;flex-direction:column;gap:3px}
@@ -468,8 +468,8 @@ function render(){
         <span class="meta">${range(g)}<span class="cnt">${esc(s.spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : ""}</span>
       </span>
     </div>
-    ${scentOf(g) ? `<details class="scent1"><summary>香味介紹</summary><div class="scent">${esc(scentOf(g))}</div></details>` : ""}
-    <div class="ft">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : "<span></span>"}${stepper(s.s)}</div>
+    <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="false">香味介紹 ▾</button>` : ""}</span>${stepper(s.s)}</div>
+    ${scentOf(g) ? `<div class="scent scent1" hidden>${esc(scentOf(g))}</div>` : ""}
   </div>`; };
   $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
@@ -509,6 +509,10 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
+// 單一規格卡片的「香味介紹」展開／收起
+$("list").addEventListener("click", e => { const b = e.target.closest(".sbtn"); if (!b) return;
+  const box = b.closest(".tag").querySelector(".scent1"); box.hidden = !box.hidden;
+  b.setAttribute("aria-expanded", !box.hidden); b.textContent = box.hidden ? "香味介紹 ▾" : "香味介紹 ▴"; });
 // 往下滑超過一個畫面就在右下角顯示「↑」，點了回到最上面
 const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
