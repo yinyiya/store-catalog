@@ -108,6 +108,15 @@ body.has-cart main{padding-bottom:110px}
 .lock[hidden],.qrv[hidden]{display:none}
 .lock h2{font:700 28px/1.2 "Noto Serif TC",serif;color:#f6ede3;margin:0 0 12px}
 .lock p{margin:0;font-size:18px;color:#e8d6bb;max-width:22em}
+.lh{margin-top:32px;width:min(100%,340px);background:#ffffff12;border:1px solid #ffffff26;border-radius:16px;padding:16px 18px 10px}
+.lh h3{margin:0 0 10px;font:700 18px/1.2 "Noto Serif TC",serif;color:#f6ede3;letter-spacing:.1em}
+.lh table{width:100%;border-collapse:collapse;font-size:15px}
+.lh tr{border-top:1px solid #ffffff1a}
+.lh tr:first-child{border-top:0}
+.lh th{text-align:left;font-weight:400;color:#cdb89c;padding:7px 0;white-space:nowrap;width:5.5em}
+.lh td{text-align:right;color:#f6ede3;padding:7px 0;line-height:1.4}
+.lh tr.today th,.lh tr.today td{color:#f2b356;font-weight:700}
+.lh tr.off td{color:#cdb89c}
 .qrv{position:fixed;inset:0;z-index:30;background:#fff;color:#22170f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
 .qrv h2{font:700 30px/1.2 "Noto Serif TC",serif;color:#22170f;margin:0}
 .qrv p{margin:0;font-size:17px;color:#5b4a3e}
@@ -154,7 +163,8 @@ body.has-cart main{padding-bottom:110px}
 </div>
 <div class="lock" id="lock" hidden role="alertdialog" aria-labelledby="lockT">
   <h2 id="lockT">已自動登出</h2>
-  <p>超過 15 分鐘沒有使用。<br>請重新掃描門市櫃台的 QR code。</p>
+  <p>超過 30 分鐘沒有使用。<br>請重新掃描門市櫃台的 QR code。</p>
+  <div class="lh"><h3>營業時間</h3><table id="lockHours"></table></div>
 </div>
 <div class="qrv" id="qrv" hidden>
   <h2>掃描查詢商品</h2>
@@ -190,6 +200,10 @@ function updateHours(){
     else { head = `${date} 已打烊`; msg = `${nextOpen(wd, min)} 開始營業`; }
   }
   el.className = "hours" + (cls ? " " + cls : ""); day.textContent = head; txt.textContent = msg;
+  // 登出畫面：從今天開始列一週營業時間，今天標亮
+  const lh = document.getElementById("lockHours");
+  if (lh) lh.innerHTML = [0,1,2,3,4,5,6].map(i => { const d = (wd + i) % 7, r = HOURS[d];
+    return `<tr class="${i === 0 ? "today" : ""}${r.length ? "" : " off"}"><th>星期${WD[d]}${i === 0 ? "（今天）" : ""}</th><td>${r.length ? r.map(x => hm(x[0]) + "–" + hm(x[1])).join("<br>") : "休息"}</td></tr>`; }).join("");
 }
 updateHours(); setInterval(updateHours, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) updateHours(); });
@@ -199,7 +213,7 @@ window.updateHours = updateHours;
 <script>
 {
 // 閒置自動登出：掃 QR code（網址帶 #store）進來才解鎖；IDLE_MIN 分鐘沒操作就鎖住
-const IDLE_MIN = 15, ENTRY = "#store", QR_VIEW = "#qr-code";
+const IDLE_MIN = 30, ENTRY = "#store", QR_VIEW = "#qr-code";
 const PAGE_URL = "https://yinyiya.github.io/store-catalog/";
 const mem = {};
 const ls = { get(k){ try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch { mem[k] = v; } } };
