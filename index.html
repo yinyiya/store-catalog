@@ -115,7 +115,18 @@ body.has-cart main{padding-bottom:110px}
 .lock[hidden],.qrv[hidden]{display:none}
 .lock h2{font:700 28px/1.2 "Noto Serif TC",serif;color:#f6ede3;margin:0 0 12px}
 .lock p{margin:0;font-size:18px;color:#e8d6bb;max-width:22em}
-.lh{margin-top:32px;width:min(100%,340px);background:#ffffff12;border:1px solid #ffffff26;border-radius:16px;padding:16px 18px 10px}
+.lock{cursor:pointer;overflow:auto}
+.lock .lk{display:flex;flex-direction:column;gap:10px;width:min(100%,340px);margin-top:16px}
+.lock .lk a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none}
+.lock .tel{background:#f6ede3;color:#3d2619}
+.lock .line{background:#06C755;color:#fff}
+.lock .tap{margin-top:22px;font-size:15px;color:#cdb89c}
+.linebar{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:#06C755;color:#fff;text-decoration:none}
+.linebar .lg{flex:none;background:#fff;color:#06C755;font:900 13px/1 Arial,sans-serif;border-radius:8px;padding:8px 6px}
+.linebar b{display:block;font-size:16px}
+.linebar small{font-size:13px;opacity:.9}
+.linebar .go2{margin-left:auto;flex:none;font-weight:700;font-size:14px;white-space:nowrap}
+.lh{margin-top:20px;width:min(100%,340px);background:#ffffff12;border:1px solid #ffffff26;border-radius:16px;padding:16px 18px 10px}
 .lh h3{margin:0 0 10px;font:700 18px/1.2 "Noto Serif TC",serif;color:#f6ede3;letter-spacing:.1em}
 .lh table{width:100%;border-collapse:collapse;font-size:15px}
 .lh tr{border-top:1px solid #ffffff1a}
@@ -153,6 +164,7 @@ body.has-cart main{padding-bottom:110px}
   <div class="recent" id="recent"></div>
 </header>
 <main>
+  <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><span class="lg">LINE</span><span><b>加入原木香官方 LINE 好友</b><small>商品問題、優惠消息都能直接問</small></span><span class="go2">加好友 ›</span></a>
   <h2>選分類</h2>
   <div class="cats" id="cats"></div>
   <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
@@ -168,10 +180,14 @@ body.has-cart main{padding-bottom:110px}
   <header><h2 id="cartT">我的清單</h2><button type="button" id="cartclose">繼續選購</button></header>
   <div class="body" id="cartbody"></div>
 </div>
-<div class="lock" id="lock" hidden role="alertdialog" aria-labelledby="lockT">
-  <h2 id="lockT">已自動登出</h2>
-  <p>超過 30 分鐘沒有使用。<br>請重新掃描門市櫃台的 QR code。</p>
+<div class="lock" id="lock" hidden role="dialog" aria-labelledby="lockT">
+  <h2 id="lockT">原木香</h2>
   <div class="lh"><h3>營業時間</h3><table id="lockHours"></table></div>
+  <div class="lk">
+    <a class="tel" href="tel:0986180050">撥打電話 0986 180 050</a>
+    <a class="line" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener">加入官方 LINE 好友</a>
+  </div>
+  <p class="tap">點一下畫面，繼續查詢商品</p>
 </div>
 <div class="qrv" id="qrv" hidden>
   <h2>掃描查詢商品</h2>
@@ -219,22 +235,21 @@ window.updateHours = updateHours;
 </script>
 <script>
 {
-// 閒置自動登出：掃 QR code（網址帶 #store）進來才解鎖；IDLE_MIN 分鐘沒操作就鎖住
-const IDLE_MIN = 30, ENTRY = "#store", QR_VIEW = "#qr-code";
+// 待機畫面：IDLE_MIN 分鐘沒操作就顯示營業時間、電話、LINE；點一下回到分類選單（不會登出）
+const IDLE_MIN = 5, ENTRY = "#store", QR_VIEW = "#qr-code";
 const PAGE_URL = "https://yinyiya.github.io/store-catalog/";
-const mem = {};
-const ls = { get(k){ try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch { mem[k] = v; } } };
 const lockEl = document.getElementById("lock");
 const now = () => Date.now();
-function lock(){ ls.set("ymsLocked", "1"); lockEl.hidden = false; }
-function touch(){ if (lockEl.hidden) ls.set("ymsLast", String(now())); }
-function check(){ const last = +ls.get("ymsLast") || 0; if (ls.get("ymsLocked") === "1" || now() - last > IDLE_MIN * 60000) lock(); }
+let last = now();
+function lock(){ lockEl.hidden = false; }
+function touch(){ if (lockEl.hidden) last = now(); }
+function check(){ if (lockEl.hidden && now() - last > IDLE_MIN * 60000) lock(); }
+function wake(){ lockEl.hidden = true; last = now(); if (window.goHome) window.goHome(); }
+lockEl.addEventListener("click", e => { if (e.target.closest("a")) return; wake(); });
 function entry(){
   if (location.hash === QR_VIEW) { showQR(); return; }
-  if (location.hash === ENTRY) {
-    ls.set("ymsLocked", "0"); ls.set("ymsLast", String(now())); lockEl.hidden = true;
-    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-  } else check();
+  if (location.hash === ENTRY) { try { history.replaceState(null, "", location.pathname + location.search); } catch {} }
+  last = now();
 }
 function showQR(){
   const v = document.getElementById("qrv"); v.hidden = false;
@@ -245,10 +260,11 @@ function showQR(){
   document.head.appendChild(s);
 }
 let t = 0;
-for (const ev of ["pointerdown","keydown","scroll","touchstart","input"]) addEventListener(ev, () => { if (now() - t > 5000) { t = now(); touch(); } }, { passive: true });
+for (const ev of ["pointerdown","keydown","scroll","touchstart","input"]) addEventListener(ev, () => { if (now() - t > 2000) { t = now(); touch(); } }, { passive: true });
 addEventListener("hashchange", entry);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && location.hash !== QR_VIEW) check(); });
-setInterval(() => { if (location.hash !== QR_VIEW) check(); }, 30000);
+setInterval(() => { if (location.hash !== QR_VIEW) check(); }, 15000);
+window.TEST_IDLE = () => { last = 0; check(); };
 entry();
 }
 </script>
@@ -489,6 +505,12 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
+// 待機畫面點掉後回到分類選單（清單保留）
+window.goHome = () => {
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true;
+  if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
+  scrollTo(0, 0);
+};
 loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
