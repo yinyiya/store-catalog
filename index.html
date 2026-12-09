@@ -46,6 +46,9 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .tag.out{opacity:.72}
 .tag summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;min-height:96px}
 .tag summary::-webkit-details-marker{display:none}
+.tag .hd{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:96px}
+.tag .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 10px}
+.tag .ft .deal{margin-top:0}
 .tag summary:focus-visible{outline:3px solid #f2b356;outline-offset:-3px}
 .ph{flex:none;width:84px;height:84px;border-radius:10px;background:var(--sand) center/cover no-repeat;display:grid;place-items:center;font:700 15px/1.2 "Noto Serif TC",serif;color:#5b3a26;text-align:center;padding:4px}
 .sm{flex:1;display:flex;flex-direction:column;gap:3px}
@@ -355,7 +358,17 @@ function render(){
     return g;
   }).sort((a,b) => (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
-  $("list").innerHTML = gs.length ? gs.map(g => `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
+  // 只有一個品項：不做下拉，直接在卡片上顯示優惠與「加入清單」
+  const one = g => { const s = g.specs[0]; return `<div class="tag one${g.out ? " out" : ""}" data-k="${esc(g.key)}">
+    <div class="hd">
+      <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
+      <span class="sm"><span class="kd">${esc(g.kind)}</span><h3>${esc(g.base)}</h3>
+        <span class="meta">${range(g)}<span class="cnt">${esc(s.spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : ""}</span>
+      </span>
+    </div>
+    <div class="ft">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : "<span></span>"}${stepper(s.s)}</div>
+  </div>`; };
+  $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
       <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
       <span class="sm"><span class="kd">${esc(g.kind)}</span><h3>${esc(g.base)}</h3>
