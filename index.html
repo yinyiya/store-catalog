@@ -307,6 +307,20 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .bbtn button.go{background:#e8b75f;color:#3d2619}
 .bbtn button[hidden]{display:none}
 .burn button:focus-visible,.burnin:focus-visible{outline:3px solid #f2b356;outline-offset:2px}
+/* 擲筊（#toss）：立體原木筊，搖手機或按按鈕 */
+#tScene{cursor:default;touch-action:manipulation;background:radial-gradient(75% 55% at 50% 56%,#8a4a24 0,#4a2413 52%,#1d110a 100%)}
+#tScene canvas{pointer-events:none}#tScene canvas[hidden]{display:none}
+.tres{position:absolute;z-index:1;left:50%;top:14px;margin:0;padding:5px 24px 7px;border:2px solid #e8b75f;border-radius:10px;background:#7a1512;color:#f8e3c0;font:700 22px/1.4 "Noto Serif TC",serif;letter-spacing:.12em;text-indent:.12em;white-space:nowrap;transform:translateX(-50%);box-shadow:0 4px 14px #0007}
+.tres:not(.wait){font-size:34px;padding:4px 30px 8px;animation:tres .45s cubic-bezier(.2,1.5,.4,1)}
+.tres.yes{background:#b3211a;color:#ffe9b0}.tres.no{background:#3a2417}
+@keyframes tres{from{opacity:0;transform:translateX(-50%) scale(.5)}}
+@media(prefers-reduced-motion:reduce){.tres:not(.wait){animation:none}}
+.twood{display:flex;gap:8px;margin-bottom:10px}
+.twood button{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px;border:1px solid #ffffff3d;border-radius:12px;background:transparent;color:#f6ede3;font:inherit;font-size:16px;white-space:nowrap;cursor:pointer}
+.twood i{flex:none;width:18px;height:18px;border-radius:50%}
+.twood button[aria-pressed=true]{border-color:#e8b75f;background:#e8b75f2e;color:#ffe9b0;font-weight:700}
+#tossPage .bpanel p{text-align:center}.bbtn button:disabled{opacity:.55}
+@media(max-width:350px){.twood{gap:5px}.twood button{font-size:14px;gap:4px}.twood i{width:13px;height:13px}}
 .pickbg{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;background:#0009}
 .pickbg[hidden]{display:none}
 .pick1{display:flex;flex-direction:column;width:100%;max-width:640px;height:84vh;height:84dvh;margin:0 auto;border-radius:18px 18px 0 0;background:#fbf7f1;color:#3d2619;overflow:hidden}
@@ -451,6 +465,14 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
         <div class="fam" id="fam"></div><div class="slist" id="slist"></div>
       </div></div>
     </div>
+    <div class="burn" id="tossPage" hidden>
+      <div class="scene" id="tScene"><canvas id="tCv" aria-hidden="true"></canvas><p class="tres wait" id="tRes" role="status"></p></div>
+      <div class="bpanel"><div>
+        <div class="twood" id="tWood" role="group" aria-label="選原木筊"></div>
+        <p id="tTip"></p>
+        <div class="bbtn"><button type="button" id="tAsk" hidden>開啟搖一搖</button><button type="button" class="go" id="tGo">擲筊</button></div>
+      </div></div>
+    </div>
     <div class="gbody" id="classPage">
     <h2>你想了解什麼？</h2>
     <details name="lesson"><summary>新手找香</summary><div class="ls">
@@ -522,6 +544,7 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
       <div class="lgo"><button type="button" data-cat="保養用品">找保養用品</button><button type="button" data-cat="佛珠">找佛珠</button></div>
     </div></details>
     <button type="button" class="burnin" id="burnBtn"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 22V8M20 22V5M26 22V8" stroke="#a8743f" stroke-width="2" stroke-linecap="round"/><g fill="#e2541b"><circle cx="14" cy="8" r="1.8"/><circle cx="20" cy="5" r="1.8"/><circle cx="26" cy="8" r="1.8"/></g><path d="M7 22H33L31 26Q33 35 20 35T9 26Z" fill="#c98d5a" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 34l-2 4M27 34l2 4" stroke="#5b3a26" stroke-width="2" stroke-linecap="round"/></svg><span><b>插一支香</b><small>選喜歡的香味，插進香爐拜一拜</small></span></button>
+    <button type="button" class="burnin" id="tossBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M17 5C5 8 3 29 16 34C13 25 13 14 17 5Z" fill="#c98a4b"/><path d="M21 4C33 8 35 29 22 33C25 24 25 13 21 4Z" fill="#8d4a25"/><path d="M26 11C29 16 29 22 27 26" fill="none" stroke="#e0a066" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>擲筊</b><small>心裡想好要問的事，搖一搖手機</small></span></button>
     </div>
   </section>
 <button type="button" class="totop" id="totop" aria-label="回到最上面" hidden>↑</button>
@@ -1015,11 +1038,11 @@ try { history.scrollRestoration = "manual"; } catch {}
 function openGuide(on){
   const was = !$("guide").hidden; if (on === was) return;
   if (!on) classY = scrollY;
-  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN);
+  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN, on && location.hash === TOSS); tossShow(on && location.hash === TOSS);
   scrollTo(0, on ? classY : mainY); toTop();
 }
 // 小教室的下一頁（#worship 拜拜用、#incense 薰香用）：每個用途各自的下拉
-const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || !!subOf(); let subUse = null;
+const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || location.hash === TOSS || !!subOf(); let subUse = null;
 // 下拉選單前面的小圖案（自己畫的，有表情）：名稱對應 groups 的 name，沒有對應的就不顯示
 const FACE = (y, zz) => `<g fill="none" stroke="#5b3a26" stroke-width="1.7" stroke-linecap="round">${zz ? `<path d="M13.5 ${y}q1.8 1.8 3.6 0M22.9 ${y}q1.8 1.8 3.6 0"/>` : `<path d="M15.5 ${y}v.6M24.5 ${y}v.6" stroke-width="2.8"/>`}<path d="M18 ${y + 3}q2 2 4 0"/></g><g fill="#f08f86" opacity=".65"><circle cx="11.8" cy="${y + 3}" r="1.8"/><circle cx="28.2" cy="${y + 3}" r="1.8"/></g>`;
 const SHAPE = (d, fill) => `<path d="${d}" fill="${fill}" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/>`;
@@ -1053,7 +1076,7 @@ function fillSub(){
   });
 }
 // ── 插一支香（#burn）：選香味 → 拖到或點在香爐上 → 冒煙、慢慢燒短。一次一支，可以一直加 ──
-const BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
+const TOSS = "#toss", BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
 const FAMS = [   // 由上往下比對，先符合的先算；col 是香枝顏色
   { name: "降真香", re: /降/, col: "#8a4a2c" }, { name: "沉香", re: /沉|棋楠|惠安/, col: "#6f4a2b" }, { name: "檀香", re: /檀香/, col: "#c08a4e" },
   { name: "肖楠", re: /肖楠/, col: "#a8743f" }, { name: "花香", re: /花|茉莉|玉蘭/, col: "#cfa257" }, { name: "檜木・柏・杉", re: /檜|柏|杉/, col: "#b98349" }, { name: "草木・其他", re: /./, col: "#9a7a48" }
@@ -1202,7 +1225,7 @@ document.addEventListener("visibilitychange", burnGo);
 function burnFit(){ const v = window.visualViewport; if (v && v.scale < 1.05 && document.activeElement !== $("gName")) $("guide").style.setProperty("--see", Math.round(v.height) + "px"); }
 if (window.visualViewport) visualViewport.addEventListener("resize", burnFit);
 $("gName").addEventListener("blur", () => setTimeout(burnFit, 400));
-function burnShow(on){ if (on) burnFit();  $("burnPage").hidden = !on; document.body.classList.toggle("burning", on); if (on) { burnText(); burnGo(); netOpen(); } else { $("pickbg").hidden = true; netClose(); } }
+function burnShow(on, other){ const full = on || !!other; if (full) burnFit(); $("burnPage").hidden = !on; document.body.classList.toggle("burning", full); if (on) { burnText(); burnGo(); netOpen(); } else { $("pickbg").hidden = true; netClose(); } }
 function pickDraw(){
   $("fam").innerHTML = FAM_SHOW.filter(f => bScents().some(n => famOf(n).name === f)).map(f => `<button type="button" data-f="${esc(f)}" aria-pressed="${f === bFam}">${esc(f)}</button>`).join("");
   $("slist").innerHTML = bScents().filter(n => famOf(n).name === bFam).map(n => `<button type="button" data-n="${esc(n)}"><b>${esc(n)}</b><small>${esc(SCENT[n])}</small></button>`).join("") || `<p>香味載入中…</p>`;
@@ -1227,8 +1250,173 @@ $("slist").addEventListener("click", e => { const b = e.target.closest("button")
   sc.addEventListener("pointerup", () => { if (drag) { drag = false; plant(); } });
   sc.addEventListener("pointercancel", () => { drag = false; });
 }
+// ── 擲筊（#toss）：搖手機或按按鈕，兩塊原木筊立體落地；每塊平面、凸面各一半機會 ──
+const BLOCKS = [   // a 亮處、b 木紋深色（照三款實品照片調的），k 木紋明顯程度
+  { n: "百年香柏", a: [.93, .50, .29], b: [.60, .19, .09], k: .8 },
+  { n: "綠檀", a: [.60, .43, .20], b: [.17, .10, .04], k: 1.1 },
+  { n: "黃肉肖楠", a: [.97, .73, .40], b: [.72, .41, .13], k: .75 }];
+const SAY = {
+  wait: ["誠心請示", ""],
+  yes: ["聖杯", "一平一凸，答案是可以。"],
+  smile: ["笑杯", "兩個平面都朝上，還沒有答案，想清楚再問。"],
+  no: ["陰杯", "兩個凸面都朝上，這次不合適，換個想法再問。"] };
+let tPick = 0, tSaid = "wait", tAnim = null, tRaf = 0, tGl = null, tMove = "", tQuiet = 0, tHits = [], tArmed = true;
+const rest = () => [{ x: -.68, z: 0, yaw: .1, roll: Math.PI, pitch: 0, h: 0 }, { x: .68, z: 0, yaw: -.1, roll: 0, pitch: 0, h: 0 }];
+let tPose = rest();
+$("tWood").innerHTML = BLOCKS.map((b, i) => { const c = v => `rgb(${v.map(x => Math.round(x * 255)).join()})`; return `<button type="button" data-i="${i}"><i style="background:linear-gradient(100deg,${c(b.a)} 30%,${c(b.b)} 46%,${c(b.a)} 60%)"></i>${b.n}</button>`; }).join("");
+function tossText(){
+  const [t, p] = SAY[tSaid]; $("tRes").textContent = t; $("tRes").className = "tres " + tSaid;
+  $("tTip").textContent = tAnim ? "擲筊中…" : p || (tMove === "on" ? "先在心裡想好要問的事，再搖一搖手機。" : tMove === "ask" ? "按「開啟搖一搖」，就能搖手機擲筊。" : tMove === "ok" ? "先在心裡想好要問的事，再搖一搖手機。" : tMove === "no" ? "搖一搖沒有開啟，按「擲筊」也可以。" : "先在心裡想好要問的事，再按「擲筊」。");
+  $("tAsk").hidden = tMove !== "ask"; $("tGo").textContent = tSaid === "wait" ? "擲筊" : "再擲一次"; $("tGo").disabled = !!tAnim;
+  for (const b of $("tWood").children) { b.setAttribute("aria-pressed", +b.dataset.i === tPick); b.disabled = !!tAnim; }
+}
+// 筊的形狀：底是平的彎月，上面是凸的
+function tossMesh(){
+  const M = 44, N = 18, v = [], ix = [], pt = (i, j) => { const f = (i / M - .5) * Math.PI * .995, c = Math.cos(f), t = (j / N - .5) * Math.PI, o = .82 * c, n = .2 * c * c, m = (o + n) / 2, w = (o - n) / 2; return [m + w * Math.sin(t) - .34, .4 * Math.pow(c, .8) * Math.cos(t) - .13, Math.sin(f)]; };
+  const sub = (a, b) => a.map((x, k) => x - b[k]), nor = (a, b) => { const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1; return n.map(x => x / l); };
+  for (let i = 0; i <= M; i++) for (let j = 0; j <= N; j++) { const e = .02, n = nor(sub(pt(i + e, j), pt(i - e, j)), sub(pt(i, j + e), pt(i, j - e))); v.push(...pt(i, j), ...n, 0); }
+  for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const s = v.length / 7;
+  for (let i = 0; i <= M; i++) for (const j of [0, N]) v.push(...pt(i, j), 0, -1, 0, 1);
+  for (let i = 0; i < M; i++) { const a = s + i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const hull = []; for (let k = 0; k < v.length; k += 7 * 2) hull.push([v[k], v[k + 1], v[k + 2]]);
+  return { v: new Float32Array(v), ix: new Uint16Array(ix), hull };
+}
+const MESH = tossMesh(), TS = 1.16;
+function model(p){   // 轉好方向後，算出最低點剛好碰到盤面的高度，不會穿過去
+  const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), cx = Math.cos(p.pitch), sx = Math.sin(p.pitch), cz = Math.cos(p.roll), sz = Math.sin(p.roll);
+  const r = [cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz, 0, -cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz, 0, sy * cx, -sx, cy * cx, 0].map(x => x * TS);
+  let lo = 9; for (const [x, y, z] of MESH.hull) lo = Math.min(lo, r[1] * x + r[5] * y + r[9] * z);
+  return [...r, p.x, p.h - lo, p.z, 1];
+}
+function tossInit(){
+  const cv = $("tCv"), gl = cv.getContext("webgl", { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true }); if (!gl) return null;
+  const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "n"); gl.bindAttribLocation(p, 2, "f"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || "shader"); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+  const H = "precision highp float;";
+  const wood = prog(H + `attribute vec3 p,n;attribute float f;uniform mat4 V,M;varying vec3 o,w,q;varying float g;void main(){o=p;g=f;q=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;vec4 a=M*vec4(p,1.);w=a.xyz;gl_Position=V*a;}`,
+    H + `varying vec3 o,w,q;varying float g;uniform vec3 A,B,E;uniform float K,S;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}
+float no(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 N=normalize(q),L=normalize(vec3(-.35,1.,.35)),D=normalize(E-w);
+float r=length(vec2(o.x+.13*sin(o.z*1.5+S)+.06*no(vec3(o.xy*2.,o.z*1.6+S)),o.y*.9+.75+.1*S));
+float a=sin(r*52.+2.6*no(vec3(o.x*3.,o.y*3.,o.z*1.2+S*3.)))*.5+.5;
+float ring=pow(a,2.2),fib=no(vec3(o.x*46.,o.y*46.,o.z*2.5+S));
+float band=no(vec3(r*5.,S*7.,o.z*.5));
+vec3 c=mix(A,B,clamp(K*(ring*.75+band*.35)+(fib-.5)*.22,0.,1.));
+c=mix(c,c*1.06+.02,g);
+float d=max(dot(N,L),0.),sk=N.y*.5+.5;
+vec3 R=reflect(-L,N);float sp=pow(max(dot(R,D),0.),g>.5?12.:38.)*(g>.5?.06:.42);
+float ao=mix(.62,1.,smoothstep(0.,.3,w.y));
+c*=(.36+.2*sk+.62*d)*ao;c+=vec3(1.,.95,.86)*sp;
+c+=A*.1*pow(1.-max(dot(N,D),0.),3.);
+gl_FragColor=vec4(c,1.);}`);
+  const shad = prog(H + `attribute vec3 p;uniform mat4 V,M;uniform vec2 J;void main(){vec4 a=M*vec4(p,1.);float y=max(a.y,0.),s=min(y,.7);gl_Position=V*vec4(a.x+y*.35+s*J.x,.004,a.z-y*.3+s*J.y,1.);}`, H + `uniform float a;void main(){gl_FragColor=vec4(.17*a,.08*a,.03*a,a);}`);
+  const tray = prog(H + `attribute vec3 p;uniform mat4 V;uniform float Y;varying vec2 q;void main(){q=p.xz*3.05;gl_Position=V*vec4(q.x,Y,q.y,1.);}`,
+    H + `varying vec2 q;uniform float Y,P;
+float b(float r,float a,float c){return smoothstep(a-P,a+P,r)*(1.-smoothstep(c-P,c+P,r));}
+void main(){float r=length(q),t=atan(q.y,q.x);if(r>3.02)discard;
+vec3 gold=mix(vec3(.62,.39,.12),vec3(1.,.86,.5),.5+.5*sin(t*2.-1.1));
+vec3 c;
+if(Y<-.01){c=mix(vec3(.3,.16,.05),vec3(.72,.46,.16),.5+.5*sin(t*2.-1.1));}
+else{
+ c=mix(vec3(.985,.95,.875),vec3(.90,.825,.70),smoothstep(.2,2.2,r));
+ float s=fract(t*24./6.28318)-.5;vec2 m=vec2(s*r*6.28318/24.,r-2.47);
+ vec3 red=mix(vec3(.60,.075,.065),vec3(.42,.03,.04),smoothstep(2.2,2.8,r));
+ float dia=abs(m.x)*1.25+abs(m.y);
+ red=mix(red,gold,(1.-smoothstep(.105-P,.105+P,dia))*smoothstep(.06-P,.06+P,dia));
+ red=mix(red,gold,1.-smoothstep(.028-P,.028+P,dia));
+ float s2=fract(t*24./6.28318+.5)-.5;vec2 m2=vec2(s2*r*6.28318/24.,r-2.47);
+ red=mix(red,gold,1.-smoothstep(.035-P,.035+P,length(m2)));
+ c=mix(c,red,smoothstep(2.17-P,2.17+P,r));
+ c=mix(c,gold,b(r,2.13,2.2));c=mix(c,gold,b(r,2.02,2.04)*.7);c=mix(c,gold,smoothstep(2.74-P,2.74+P,r));
+ c=mix(c,gold*.62,b(r,2.79,2.81));
+ c*=1.-.22*smoothstep(.6,3.,length(q-vec2(-.9,-1.2))-.6);
+}
+float e=1.-smoothstep(3.02-P*2.,3.02,r);gl_FragColor=vec4(c*e,e);}`);
+  const buf = (t, d) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
+  const vb = buf(gl.ARRAY_BUFFER, MESH.v), ib = buf(gl.ELEMENT_ARRAY_BUFFER, MESH.ix), qb = buf(gl.ARRAY_BUFFER, new Float32Array([-1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, 1]));
+  return { gl, wood, shad, tray, vb, ib, qb };
+}
+function tossDraw(){
+  const cv = $("tCv"), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (tGl === null) { try { tGl = tossInit() || false; } catch (e) { console.warn(e); tGl = false; } cv.hidden = !tGl; }
+  if (!tGl) return;
+  const { gl, wood, shad, tray, vb, ib, qb } = tGl, dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const E = [0, 9, 5.6], l = Math.hypot(E[1], E[2]), s = E[1] / l, c = E[2] / l, f = Math.min(W / H * l / 3.3, l / 3.05), k = f * H / W, far = 30, near = 1, A = -(far + near) / (far - near), B = -2 * far * near / (far - near), up = -.11;
+  // 相機從前上方往下看盤子中心
+  const V = [k, 0, 0, 0, 0, f * c - up * s, A * s, -s, 0, -f * s - up * c, A * c, -c, 0, up * l, -A * l + B, l];
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const ms = tPose.map(model), bind = full => { gl.bindBuffer(gl.ARRAY_BUFFER, full ? vb : qb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, full ? 28 : 0, 0); for (const a of [1, 2]) if (full) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, a === 1 ? 3 : 1, gl.FLOAT, false, 28, a === 1 ? 12 : 24); } else gl.disableVertexAttribArray(a); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); };
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(tray.p); bind(false); gl.uniformMatrix4fv(tray.u.V, false, V); gl.uniform1f(tray.u.P, 1.1 * l / (f * H * dpr / 2) );
+  for (const y of [-.16, -.12, -.08, -.04, 0]) { gl.uniform1f(tray.u.Y, y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  gl.useProgram(shad.p); bind(true); gl.uniformMatrix4fv(shad.u.V, false, V); gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+  for (let i = 0; i < 20; i++) {   // 很多層淡影子疊起來，邊緣才會柔
+    const a = i * 2.4, r = .34 * Math.sqrt((i + .5) / 20); gl.stencilFunc(gl.NOTEQUAL, i + 1, 255); gl.uniform2f(shad.u.J, r * Math.cos(a), r * Math.sin(a)); gl.uniform1f(shad.u.a, .046);
+    for (const m of ms) { gl.uniformMatrix4fv(shad.u.M, false, m); gl.drawElements(gl.TRIANGLES, MESH.ix.length, gl.UNSIGNED_SHORT, 0); }
+  }
+  gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(wood.p); const b = BLOCKS[tPick];
+  gl.uniformMatrix4fv(wood.u.V, false, V); gl.uniform3fv(wood.u.A, b.a); gl.uniform3fv(wood.u.B, b.b); gl.uniform3fv(wood.u.E, E); gl.uniform1f(wood.u.K, b.k);
+  ms.forEach((m, i) => { gl.uniform1f(wood.u.S, 1.3 + i * 1.9 + tPick); gl.uniformMatrix4fv(wood.u.M, false, m); gl.drawElements(gl.TRIANGLES, MESH.ix.length, gl.UNSIGNED_SHORT, 0); });
+}
+const LIFT = .38, FALL = .46, B1 = .4, B2 = .24, SPIN = FALL + B1 + B2, TOSS_MS = (LIFT + SPIN + .75) * 1000;
+function tossPose(a, t){   // a：這一塊從哪裡來、要停在哪裡；t：秒
+  const { from: o, to: d, spin, turn } = a, mix = (x, y, k) => x + (y - x) * k;
+  if (t < LIFT) { const k = t / LIFT, e = k * k * (3 - 2 * k); return { x: mix(o.x, a.side * .5, e), z: mix(o.z, .5, e), yaw: mix(o.yaw, d.yaw - turn, e), roll: mix(o.roll, d.roll - spin, e), pitch: mix(o.pitch, 0, e), h: mix(0, 2.3, e) }; }
+  const u = t - LIFT, k = Math.min(1, u / SPIN), e = 1 - (1 - k) * (1 - k), hop = (s, len, top) => { const q = (u - s) / len; return q > 0 && q < 1 ? 4 * top * q * (1 - q) : 0; };
+  const v = u - SPIN, wob = v > 0 ? Math.exp(-5 * v) * Math.sin(13 * v) * (a.flat ? .2 : .05) : 0;
+  return { x: mix(a.side * .5, d.x, e), z: mix(.5, d.z, e), yaw: mix(d.yaw - turn, d.yaw, e), roll: d.roll - spin * (1 - e) + wob, pitch: wob * .6, h: u < FALL ? 2.3 * (1 - (u / FALL) ** 2) : hop(FALL, B1, .62) + hop(FALL + B1, B2, .16) };
+}
+function tossFrame(now){
+  tRaf = 0; if ($("tossPage").hidden) return;
+  if (tAnim) {
+    const t = now - tAnim.t0; tPose = tAnim.parts.map(a => tossPose(a, Math.min(t, TOSS_MS) / 1000));
+    if (!tAnim.hit && t > (LIFT + FALL) * 1000) { tAnim.hit = true; if (navigator.vibrate) try { navigator.vibrate([25, 330, 15]); } catch {} }
+    if (t >= TOSS_MS) tossEnd(); else tRaf = requestAnimationFrame(tossFrame);
+  }
+  tossDraw();
+}
+const tossGo = () => { if (!tRaf) tRaf = requestAnimationFrame(tossFrame); };
+function toss(){
+  if (tAnim || $("tossPage").hidden) return;
+  const [r] = crypto.getRandomValues(new Uint8Array(1)), flat = [!!(r & 1), !!(r & 2)], rnd = (a, b) => a + Math.random() * (b - a);   // 兩塊各自決定：平面朝上或凸面朝上
+  const parts = tPose.map((p, i) => { const side = i ? 1 : -1, turn = rnd(.8, 2.2) * (Math.random() < .5 ? -1 : 1), tau = Math.PI * 2, from = { ...p, roll: p.roll % tau, yaw: p.yaw % tau };
+    return { side, flat: flat[i], turn, spin: tau * 2 * (Math.random() < .5 ? -1 : 1), from, to: { x: side * rnd(.88, 1), z: rnd(-.22, .3), yaw: rnd(-.6, .6) + (Math.random() < .5 ? Math.PI : 0), roll: flat[i] ? Math.PI : 0 } }; });
+  tSaid = "wait"; tAnim = { t0: performance.now() - (calm.matches ? TOSS_MS : 0), parts, r: flat[0] !== flat[1] ? "yes" : flat[0] ? "smile" : "no" };
+  tossText(); $("tRes").textContent = "…"; tossGo(); dispatchEvent(new Event("touchstart"));   // 搖手機也算有人在用，不會跳待機畫面
+}
+function tossEnd(){ tSaid = tAnim.r; tAnim = null; tArmed = false; tQuiet = performance.now(); tossText(); }
+// 搖手機：一秒內用力搖兩下才算；擲完要先停下來，才能再搖下一次
+function onMotion(e){
+  const a = e.acceleration, g = e.accelerationIncludingGravity; let m;
+  if (a && a.x !== null) m = Math.hypot(a.x, a.y, a.z); else if (g && g.x !== null) m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.8); else return;
+  if (tMove !== "on") { tMove = "on"; tossText(); }
+  const now = performance.now(); if (tAnim) return;
+  if (!tArmed) { if (m > 4) tQuiet = now; else if (now - tQuiet > 450) { tArmed = true; tHits = []; } return; }
+  if (m < 11) return; tHits = tHits.filter(t => now - t < 1000); if (!tHits.length || now - tHits[tHits.length - 1] > 110) tHits.push(now);
+  if (tHits.length >= 2) { tHits = []; toss(); }
+}
+const needAsk = () => typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+async function askMotion(){   // iPhone 要客人按「允許」才能感應搖動，而且一定要在點按鈕的當下問
+  if (!needAsk() || tMove === "on" || tMove === "ok") return;
+  let r; try { r = await DeviceMotionEvent.requestPermission(); } catch { r = "ask"; }
+  tMove = r === "granted" ? "ok" : r === "denied" ? "no" : "ask"; if (tMove === "ok") { removeEventListener("devicemotion", onMotion); if (!$("tossPage").hidden) addEventListener("devicemotion", onMotion); } tossText();
+}
+function tossShow(on){
+  const was = !$("tossPage").hidden; $("tossPage").hidden = !on; if (on === was) return;
+  if (on) { if (!tMove && needAsk()) tMove = "ask"; tHits = []; tArmed = false; tQuiet = performance.now(); addEventListener("devicemotion", onMotion); tossText(); tossGo(); }
+  else { removeEventListener("devicemotion", onMotion); if (tAnim) { tPose = rest(); tAnim = null; } }
+}
+function tossReset(){ tPick = 0; tSaid = "wait"; tAnim = null; tPose = rest(); tossText(); }
+$("tossBtn").addEventListener("click", () => { askMotion(); history.pushState({ v: "class" }, "", TOSS); setSub(null); scrollTo(0, 0); });
+$("tGo").addEventListener("click", toss); $("tAsk").addEventListener("click", askMotion);
+$("tWood").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || tAnim) return; tPick = +b.dataset.i; if (tSaid !== "wait") { tSaid = "wait"; tPose = rest(); } tossText(); tossGo(); });
+$("tCv").addEventListener("webglcontextlost", e => { e.preventDefault(); tGl = false; }); $("tCv").addEventListener("webglcontextrestored", () => { tGl = null; tossGo(); });
+if (window.ResizeObserver) new ResizeObserver(tossGo).observe($("tScene"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { tArmed = false; tQuiet = performance.now(); tossGo(); } });
 function setSub(u){
-  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN; burnShow(bn); $("classPage").hidden = !!u || bn; $("guideT").textContent = u ? u.name : bn ? "插一支香" : "原木香小教室";
+  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN, tn = location.hash === TOSS; burnShow(bn, tn); tossShow(tn); $("classPage").hidden = !!u || bn || tn; $("guideT").textContent = u ? u.name : bn ? "插一支香" : tn ? "擲筊" : "原木香小教室";
   if (u) fillSub();
 }
 function syncGuide(){ const was = !$("guide").hidden; if (inClass()) setSub(subOf()); openGuide(inClass()); if (was && inClass()) scrollTo(0, 0); }
@@ -1296,7 +1484,7 @@ $("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else 
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
