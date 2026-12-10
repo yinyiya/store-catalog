@@ -40,6 +40,14 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .tg{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
 .tg[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#2a1a11;font-weight:700}
 #status{font-size:15px;color:var(--mute);margin:8px 0}
+#status:empty{display:none}
+.ttl{display:flex;align-items:baseline;gap:10px;margin:22px 0 0;padding:12px 0 0;border-top:2px solid var(--wood2)}
+.ttl[hidden]{display:none}
+.ttl h2{margin:0;font-size:24px;font-weight:800;color:var(--wood);overflow-wrap:anywhere}
+.ttl span{flex:none;font-size:15px;color:var(--mute)}
+.ttl button{flex:none;margin-left:auto;min-height:40px;padding:0 14px;border:1px solid var(--wood2);border-radius:99px;background:#fff;color:var(--wood2);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.ttl+.bar{margin-top:12px}
+main.picked{min-height:calc(100vh + var(--pick,0px))}
 #status.err{color:var(--no);font-weight:700}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
 .tag{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;align-self:start}
@@ -174,6 +182,7 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
   <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><span class="lg">LINE</span><span><b>加入原木香官方 LINE 好友</b><small>商品問題、優惠消息都能直接問</small></span><span class="go2">加好友 ›</span></a>
   <h2>選分類</h2>
   <div class="cats" id="cats"></div>
+  <div class="ttl" id="ttl" hidden><h2 id="ttlName"></h2><span id="ttlCnt"></span><button type="button" id="ttlBack">換分類 ↑</button></div>
   <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
   <div id="status">商品清單載入中…</div>
   <div class="list" id="list"></div>
@@ -335,7 +344,17 @@ function show(items, text){
   shown = items; label = text; OPEN.clear();
   $("list").classList.add("fresh"); render();
   setTimeout(() => $("list").classList.remove("fresh"), 400);
-  status(items.length ? `「${text}」${items.length} 項` : "");
+  status(""); $("ttlName").textContent = text; $("ttlCnt").textContent = items.length + " 項"; $("ttl").hidden = false;
+  toItems();
+}
+
+// 點分類或查詢後，自動滑到商品標題（貼在上方深色區塊下面）；商品很少時補高度，標題才上得去
+const glide = y => scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+function toItems(){
+  const m = document.querySelector("main"), h = document.querySelector("header").offsetHeight;
+  const y = Math.max(0, Math.round($("ttl").getBoundingClientRect().top + scrollY - h));
+  m.style.setProperty("--pick", (y - h) + "px"); m.classList.add("picked");
+  glide(y);
 }
 
 function search(q){
@@ -553,10 +572,11 @@ $("list").addEventListener("click", e => {
 // 往下滑超過一個畫面就在右下角顯示「↑」，點了回到最上面
 const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
-$("totop").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+$("totop").addEventListener("click", () => glide(0));
+$("ttlBack").addEventListener("click", () => glide(0));
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true;
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true; $("ttl").hidden = true; document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
 };
