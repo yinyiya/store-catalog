@@ -1108,7 +1108,7 @@ function addStick({ n, x, y, r }, el, age, who){   // who：其他信眾的編�
   if (bSticks.length > BURN_MAX) { const old = bSticks.find(o => o.out) || bSticks[0]; old.el.remove(); bSticks = bSticks.filter(o => o !== old); }
 }
 // ── 香爐前的信眾：自己站中間，其他人站旁邊，只看得到人和名字，沒有對話 ──
-const ROOM_URL = "";   // 連線中心網址（wss://…/room）；空的時候就只有自己一個人
+const ROOM_URL = "wss://incense-room.qwe871126.workers.dev/room";   // 連線中心網址；空的時候就只有自己一個人
 const VH = 600, SPOTS = [[16, 592], [84, 592], [13, 494], [87, 494], [16, 404], [84, 404]];   // 其他人站的位置 [左右 %, 腳的高度]
 const ROBE = ["#8d5a3b", "#5f7f74", "#a0522d", "#6b6a8c", "#b98a3e", "#7b4a58"], HAIR = [
   `<path d="M12 29C9 4 51 4 48 29C43 19 36 17 30 17S17 19 12 29Z" fill="#3b2a22"/>`,
@@ -1136,7 +1136,7 @@ function otherIn(p){ const spot = SPOTS.find(s => ![...folk.values()].some(f => 
 function otherStick(id, s, age){ const el = stickEl(s.n); place(el, s.x, s.y - 70, 0); addStick(s, el, age, id); }
 function netOpen(){
   if (bNet || !bMe || $("burnPage").hidden || document.hidden) return;
-  clearTimeout(bTimer); let n; try { n = ROOM_URL ? new WebSocket(ROOM_URL) : window.TEST_ROOM ? window.TEST_ROOM() : null; } catch { n = null; }
+  clearTimeout(bTimer); let n; try { n = window.TEST_ROOM ? window.TEST_ROOM() : ROOM_URL ? new WebSocket(ROOM_URL) : null; } catch { n = null; }
   if (!n) return; bNet = n; crowd("連線中…");
   n.onopen = () => { say({ t: "hello", ...bMe }); bPing = setInterval(() => { if (n.readyState === 1) n.send("ping"); }, 30000); };
   n.onmessage = e => {
