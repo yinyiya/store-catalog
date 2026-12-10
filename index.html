@@ -22,6 +22,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6ede3;padding:12px max(4vw,16px) 14px;box-shadow:0 2px 10px #0003}
+#head{transition:transform .22s ease-out}
+@media(prefers-reduced-motion:reduce){#head{transition:none}}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 h1{font:700 clamp(22px,5vw,30px)/1.1 "Noto Serif TC",serif;margin:0}
 .wh{font-size:14px;color:#e8d6bb}
@@ -33,6 +35,7 @@ main{padding:14px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
 h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .cat{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;font-weight:700;font-size:17px;cursor:pointer;line-height:1.2}
+.cat.long{font-size:min(15px,4.2vw);padding-inline:2px;white-space:nowrap}
 .cat small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
 .cat[aria-pressed=true]{background:var(--wood2);color:#fff;border-color:var(--wood2)}
 .cat[aria-pressed=true] small{color:#e8d6bb}
@@ -94,6 +97,17 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .empty{padding:30px 10px;text-align:center;color:var(--mute)}
 /* 我的清單：客人勾選品項給門市人員看，不能結帳 */
 .sp{flex-wrap:wrap}
+.sech{margin:12px 0 2px;font-size:16px;font-weight:700;color:var(--wood2)}
+.sech small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+.sech + .sp{border-top:0}
+.sp.set{align-items:flex-start}
+.sp.set .spn{flex:1;min-width:0}
+.setc{display:block;font-size:15px;margin-top:2px}
+.oils{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.oils span{font-size:14px;background:#f3efe8;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.oils .no{color:#b3261e;background:#fbe9e7}
+.oils .pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:none;padding:0;flex-basis:100%}
+.oils i{font-style:normal;font-size:14px;color:var(--mute)}
 .add{flex-basis:100%;display:flex;justify-content:flex-end;margin-top:2px}
 .btn-add{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--wood2);background:transparent;color:var(--wood2);font-weight:700;font-size:15px;cursor:pointer}
 .step{display:inline-flex;align-items:center;border-radius:20px;background:var(--wood2);color:#fff;overflow:hidden}
@@ -258,7 +272,7 @@ body.inclass>header,body.inclass>main{display:none}
 </style>
 </head>
 <body>
-<header>
+<header id="head">
   <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh"></span></div>
   <div class="hours" id="hours"><b id="hoursDay">營業時間</b><span id="hoursNow"></span></div>
   <form id="f" autocomplete="off">
@@ -480,7 +494,8 @@ function split(name){
   const base = t.filter(x => !isSpec(x)), spec = t.filter(isSpec);
   return { kind, base: base.join(" ") || name, spec: spec.join(" ") || "單一規格" };
 }
-const catOf = it => { const k = it.n.split(" ")[0]; return MAIN.includes(k) ? k : "其他"; };
+const CAT_NAME = { "精油": "精油、擴香機" };   // 分類顯示的名稱（沒列的照原名）
+const catOf = it => { let k = it.n.split(" ")[0]; if (k === "擴香機") k = "精油"; return MAIN.includes(k) ? k : "其他"; };
 
 function status(msg, err){ const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
 function recent(){ $("recent").innerHTML = store.get("recent", []).map(t => `<button data-r="${esc(t)}">${esc(t)}</button>`).join(""); }
@@ -499,7 +514,9 @@ async function loadStock(){
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
   redraw = true; redrawIdle();
 }
-const avail = sku => OUT ? !OUT.has(sku) : null;
+// 套組（data.json 的 k）：每一組裡至少一個條碼有貨，整套才算有貨；w 是套組內含的精油名稱
+const NEED = new Map();
+const avail = sku => !OUT ? null : NEED.has(sku) ? NEED.get(sku).every(g => g.some(s => !OUT.has(s))) : !OUT.has(sku);
 // （已停用）暢流售價覆蓋：試算表「價格」分頁沒有在更新，價格改為一律用 data.json
 const PRICE_URL = STOCK_URL + "&gid=777";
 const PRICE = new Map();
@@ -552,11 +569,30 @@ function show(items, text, use = null){
 
 // 點分類或查詢後，自動滑到商品標題（貼在上方深色區塊下面）；商品很少時補高度，標題才上得去
 const glide = y => scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+// 上方深色區塊：往下看商品時收起來，往回滑就出現。
+// 有「即將打烊／午休」提醒時整塊出現；平常只出現搜尋列，滑回最上面才看得到標題和營業時間。
+let headY = 0, headOff = false, headWait = 0;
+function headDraw(){
+  const el = $("head"), soon = $("hours").classList.contains("soon"), y = Math.max(0, scrollY);
+  const up = headOff ? el.offsetHeight + 14 : soon ? 0 : $("f").offsetTop - el.clientTop - 12;
+  el.style.transform = y && up > 0 ? `translateY(${-Math.min(up, y)}px)` : "";
+}
+function headHold(){ headOff = true; headWait = Date.now() + 1500; headDraw(); }   // 自動滑到商品標題時先收著
+function headScroll(){
+  if (inClass()) return;
+  const y = Math.min(Math.max(0, scrollY), document.documentElement.scrollHeight - innerHeight), d = y - headY;   // 去掉手機上下回彈
+  if (Date.now() < headWait) headY = y;
+  else if (Math.abs(d) >= 6) { headOff = d > 0 && document.activeElement !== $("q"); headY = y; }
+  headDraw();
+}
+addEventListener("scroll", headScroll, { passive: true });
+for (const ev of ["touchstart", "wheel"]) addEventListener(ev, () => { headWait = 0; }, { passive: true });   // 客人自己滑就馬上照手勢 addEventListener("resize", headDraw);
+$("q").addEventListener("focus", () => { headOff = false; headDraw(); });
 function toItems(){
-  const m = document.querySelector("main"), h = document.querySelector("header").offsetHeight;
-  const y = Math.max(0, Math.round($("ttl").getBoundingClientRect().top + scrollY - h));
+  const m = document.querySelector("main"), h = $("head").offsetHeight;
+  const y = Math.max(0, Math.round($("ttl").getBoundingClientRect().top + scrollY - 6));   // 上方深色區塊會收起來，標題直接到最上面
   m.style.setProperty("--pick", (y - h) + "px"); m.classList.add("picked");
-  glide(y);
+  headHold(); glide(y);
 }
 
 function search(q){
@@ -731,8 +767,18 @@ const FIXED_SPEC_ORDER = {
   "樹脂|安息香": ["爪哇島款 20g/袋", "爪哇島款 100g/袋", "香草款 20g/袋", "香草款 100g/袋", "蘇門答臘款 20g/袋", "蘇門答臘款 100g/袋"],
   "原木藝品|招財掛件": ["古崖柏招財福袋款", "古崖柏招財龍龜款", "古崖柏富甲天下款", "綠檀招財福袋款", "綠檀招財龍龜款", "綠檀富甲天下款"]
 };
+const LAST = new Set(["臥香|臥香體驗包", "擴香機|無水擴香機"]);   // 固定排在最下面的卡片
 const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
+// 有套組的卡片：先列「只買機器」，再依 h（套組類別）分段。w 是內容物：[名稱, 條碼]；多個 [名稱, 條碼] 包成一組代表「選 1 款」
+const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"] };
+const oil = o => `<span${avail(o[1]) === false ? ` class="no"` : ""}>${esc(o[0])}${avail(o[1]) === false ? "（缺貨）" : ""}</span>`;
+const oils = w => w.map(o => Array.isArray(o[0]) ? `<span class="pick">${o.map(oil).join("<i>或</i>")}<i>選 1 款</i></span>` : oil(o)).join("");
+const setRow = s => `<div class="sp set"><span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
+const specRows = ss => { const a = ss.filter(s => !s.w);
+  if (a.length === ss.length) return a.map(specRow).join("");
+  return (a.length ? `<h4 class="sech">只買機器</h4>${a.map(specRow).join("")}` : "") + Object.keys(SETH).map(h => { const b = ss.filter(s => s.h === h);
+    return b.length ? `<h4 class="sech">${SETH[h][0]}<small>${SETH[h][1]}</small></h4>${b.map(setRow).join("")}` : ""; }).join(""); };
 const specRow = s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 function render(){
   const groups = new Map();
@@ -777,7 +823,7 @@ function render(){
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
     g.hr = Math.max(0, ...g.specs.map(s => +((s.spec.match(/(\d+(?:\.\d+)?)H/) || [])[1] || 0)));
     return g;
-  }).sort((a,b) => guideRank(a) - guideRank(b) || (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  }).sort((a,b) => guideRank(a) - guideRank(b) || LAST.has(a.key) - LAST.has(b.key) || (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
   // 只有一個品項：不做下拉，直接在卡片上顯示優惠與「加入清單」
   const one = g => { const s = g.specs[0]; return `<div class="tag one${g.out ? " out" : ""}" data-k="${esc(g.key)}">
@@ -790,7 +836,7 @@ function render(){
     <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">香味介紹 ${isReco(g) ? "▴" : "▾"}</button>` : ""}</span>${stepper(s.s)}</div>
     ${scentOf(g) ? `<div class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</div>` : ""}
   </div>`; };
-  $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
+  $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 && !g.specs[0].w ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
       <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
       <span class="sm"><span class="kd">${esc(g.kind)}${isReco(g) ? `<span class="reco">店家推薦</span>` : ""}</span><h3>${esc(g.base)}</h3>
@@ -800,14 +846,14 @@ function render(){
       <span class="chev" aria-hidden="true"></span>
       ${scentOf(g) ? `<span class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</span>` : ""}
     </summary>
-    <div class="specs">${g.specs.map(specRow).join("")}</div>
+    <div class="specs">${specRows(g.specs)}</div>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
 
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
-$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), k); });
+$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), CAT_NAME[k] || k); });
 $("guideUses").innerHTML = GUIDE.map(u => `<button type="button" data-u="${esc(u.name)}" aria-pressed="false">${esc(u.name)}</button>`).join("");
 // 小教室是獨立的一頁（#class）：畫面上的返回鍵和手機的返回鍵都能回來
 const CLASS = "#class", plain = () => location.pathname + location.search;
@@ -901,10 +947,10 @@ $("tStock").addEventListener("click", () => { onlyStock = !onlyStock; store.set(
 recent();
 
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
-  DATA = d;
+  DATA = d; for (const it of DATA) if (it.k) NEED.set(it.s, it.k);
   const cnt = {}; for (const it of DATA) { const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
   const cats = MAIN.filter(k => cnt[k]);
-  $("cats").innerHTML = cats.map(k => `<button class="cat" data-k="${esc(k)}" aria-pressed="false">${esc(k)}<small>${cnt[k]} 項</small></button>`).join("");
+  $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
