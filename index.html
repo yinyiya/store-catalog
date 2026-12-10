@@ -103,7 +103,7 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .btn-add{color:var(--wood2txt);border-color:var(--wood2txt)}
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--wood);color:#f6ede3;box-shadow:0 -2px 10px #0003}
 .cartbar[hidden],.cart[hidden]{display:none}
-.cartbar .sum{font-size:16px}.cartbar .sum b{font-size:19px;color:#f2c98a}
+.cartbar .sum{font-size:16px;line-height:1.3}.cartbar .sum small,.cartbar .sum span{display:block;white-space:nowrap}.cartbar .sum small{font-size:14px}.cartbar .sum b{font-size:22px;color:#f2c98a}
 .cartbar button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#e8b86a;color:#2a1a11;font-weight:700;font-size:17px;cursor:pointer}
 .cart{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column}
 .cart header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -113,9 +113,11 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .cl .nm{flex:1 1 60%;font-size:18px;font-weight:700;line-height:1.35}
 .cl .nm small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.cl .lt s{font-size:15px;font-weight:400;color:var(--mute)}.cart small.sv{color:#1d7a46!important;font-weight:700!important}
 .cl .lt{font-weight:700;color:var(--price);font-size:18px;white-space:nowrap}
-.cart .tot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;padding:12px 4px;border-top:2px solid var(--line);margin-top:6px}
-.cart .tot b{font-size:24px;color:var(--price)}
+.cart .tot{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;padding:12px max(4vw,20px) calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--card);box-shadow:0 -2px 10px #0002}
+.cart .tot[hidden]{display:none}.cart .tot small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.cart .tot b{font-size:30px;color:var(--price)}
 .cart .hint{font-size:14px;color:var(--mute);margin:6px 4px 16px}
 .cart .clear{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--no);background:transparent;color:var(--no);font-size:15px;cursor:pointer}
 body.has-cart main{padding-bottom:110px}
@@ -136,11 +138,87 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .lock .tel{background:#f6ede3;color:#3d2619}
 .lock .line{background:#06C755;color:#fff}
 .lock .tap{margin-top:22px;font-size:15px;color:#cdb89c}
-.linebar{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:#06C755;color:#fff;text-decoration:none}
-.linebar .lg{flex:none;background:#fff;color:#06C755;font:900 13px/1 Arial,sans-serif;border-radius:8px;padding:8px 6px}
-.linebar b{display:block;font-size:16px}
-.linebar small{font-size:13px;opacity:.9}
-.linebar .go2{margin-left:auto;flex:none;font-weight:700;font-size:14px;white-space:nowrap}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.linebar{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:84px;padding:12px 14px;border:0;border-radius:14px;background:#06C755;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.linebar b{font-size:16px;line-height:1.35}
+.linebar small{font-size:13px}
+.gbtn{background:#e8b75f;color:#3d2619}
+.guide{min-height:100vh;background:#f6ede3}
+body.inclass>header,body.inclass>main{display:none}
+.gtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px max(4vw,16px);background:var(--wood);color:#f6ede3;box-shadow:0 2px 10px #0003}
+.gtop h1{margin:0;font-size:20px}
+.gtop button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#e8b75f;color:#3d2619;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.gbody{max-width:720px;margin:0 auto;padding:18px max(4vw,16px) 100px}
+.guide[hidden]{display:none}
+.guide h2{margin:0 0 10px;font-size:18px;font-weight:800;color:var(--wood)}
+.guide details{border:1px solid #d9c4a8;border-radius:12px;background:#fff;overflow:hidden}
+.guide details+details{margin-top:8px}
+.guide summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;color:var(--wood);font-size:16px;font-weight:700;line-height:1.4;cursor:pointer}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"▾";margin-left:auto;color:var(--wood2)}
+.guide details[open]>summary::after{content:"▴"}
+.guide summary:focus-visible{outline:3px solid #f2b356;outline-offset:-3px}
+.ls{padding:0 14px 14px;font-size:16px;line-height:1.6;color:#3d2619}
+.ls p,.ls ul{margin:0 0 12px}
+.ls ul{padding-left:1.2em}
+.ls .ox{padding:0;list-style:none}
+.ox li{position:relative;padding:3px 0 3px 30px}
+.ox li::before,.ox li::after{content:"";position:absolute;left:2px;top:7px;width:18px;height:18px;box-sizing:border-box}
+.ox .x::before,.ox .x::after{left:9px;width:4px;height:20px;top:6px;border-radius:2px;background:#d3222a;transform:rotate(45deg)}
+.ox .x::after{transform:rotate(-45deg)}
+.ox .o::before{border:4px solid #d3222a;border-radius:50%}
+.ls h3{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--wood)}
+.ls table{width:100%;margin:0 0 12px;border-collapse:collapse;font-size:15px}
+.ls th,.ls td{padding:8px 6px;border-bottom:1px solid #eadfce;text-align:left;vertical-align:top}
+.ls tbody th{white-space:nowrap}
+.ls .warn{padding:10px 12px;border-radius:10px;background:#fdf0d5}
+.ls .warn b{display:block}
+.ls .cmp{table-layout:fixed;width:calc(100% + 28px);margin:0 -14px 14px;border:0}
+.ls .cmp th,.ls .cmp td{padding:9px 4px;border:1px solid #eadfce;text-align:center;vertical-align:middle;line-height:1.5}
+.ls .cmp thead th{padding:6px 4px 8px;background:var(--wood);color:#fff;font-size:16px;vertical-align:bottom}
+.cmp th:last-child img{object-fit:contain}
+.cmp img{display:block;width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:6px;background:#fff}
+.ls .cmp.two img{height:132px;object-fit:cover}
+.ls .cmp.two tbody tr:last-child td{font-size:inherit}
+.ls .cmp .bars:not(.sz){padding:10px}
+.ls .cmp .tx td:not(.sz){padding:10px 12px;text-align:left;vertical-align:top}
+.bars div{display:flex;align-items:center;gap:6px;min-height:34px;white-space:nowrap}
+.bars span{flex:none;width:48px;text-align:left}
+.bars i{flex:none;height:16px;border-radius:8px;background:#c98a3c}
+.bars div+div i{background:var(--wood2)}
+.ls .cmp .lb th{padding:5px;background:#f6ede3;color:var(--wood);font-size:14px}
+.cmp .hot{color:#14603a}
+.ls .cmp .big td{white-space:nowrap;font-size:17px;font-weight:700}
+.ls .cmp tr>:first-child{border-left:0}.ls .cmp tr>:last-child{border-right:0}
+.ls .cmp .sz{padding:0}
+.sz div{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:4px 8px;font-size:14px;white-space:nowrap}
+.ls .cmp tbody td:not(.sz){padding:9px 2px}.ls .cmp tbody tr:last-child td{font-size:14px}
+.sz div+div{border-top:1px solid #eadfce}
+.len3 thead th{white-space:nowrap;vertical-align:bottom}
+.ls .len3 td{white-space:nowrap;vertical-align:middle}.ls .len3 tbody th{vertical-align:middle}
+.ls .len3 .len{width:56%;padding-right:0}
+.len div{padding:4px 0 2px}
+.len i{display:block;height:8px;background:linear-gradient(#e2541b,#e2541b) right/6px 8px no-repeat,linear-gradient(#8a5a33,#8a5a33) right/75% 8px no-repeat,linear-gradient(#d3a869,#d3a869) left/30% 2px no-repeat;border-radius:0 3px 3px 0}
+.len b{display:flex;align-items:center;gap:4px;margin-top:5px;border:solid var(--wood2);border-width:0 1px;font-size:14px;line-height:16px;font-weight:700;color:var(--wood2)}
+.len b::before,.len b::after{content:"";flex:1;height:1px;background:var(--wood2)}
+.gbody[hidden]{display:none}
+.subp{margin:-4px 0 12px;font-size:16px;color:#3d2619}
+.ls .todo{margin:0;padding:10px 12px;border:1px dashed var(--wood2);border-radius:10px;color:var(--wood2)}
+.gi{flex:none;width:30px;height:30px}
+.guide .wi+.wi{margin-top:8px}
+.guide .wi>summary{gap:10px;padding:10px 12px;font-weight:400;font-size:16px}
+.wi>summary>.wph{position:relative;flex:none;align-self:flex-start;width:72px;height:72px;border-radius:10px;background:var(--sand) center/cover no-repeat;display:grid;place-items:center;font-size:14px;font-weight:700;color:#5b3a26}
+.wph>i{position:absolute;left:-6px;top:-6px;box-shadow:0 0 0 2px #fff;font-size:16px;width:28px;height:28px;border-radius:50%;background:#e8b75f;color:#3d2619;font-style:normal;font-weight:800;line-height:28px;text-align:center}
+.wi>summary>span{flex:1}.wi>summary small{display:block}.wi>summary b{font-size:17px}.wi>summary small{margin-top:2px;font-size:14px;line-height:1.5;color:#3d2619}
+.wi>summary b{margin-right:10px}.wi>summary em{font-style:normal;font-weight:700;white-space:nowrap;color:var(--price)}.wi>summary em span{margin-left:8px}
+.ls .lgo{display:flex;flex-wrap:wrap;gap:8px}
+.lgo button,#guideUses button{flex:1;min-height:48px;padding:8px 12px;border:1px solid var(--wood2);border-radius:12px;background:#fff;color:var(--wood);font:inherit;font-weight:700;cursor:pointer}
+.ls #guideUses{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ls #guideUses button{padding:8px 4px}
+.ls #guideUses button[aria-pressed=true]{background:var(--wood2);color:#fff}
+.ttlnote{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#f6ede3;color:var(--wood);font-size:16px;line-height:1.6}
+.ttlnote[hidden]{display:none}
+.reco{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e8b75f;color:#3d2619;font-size:13px;font-weight:700}
 .lh{margin-top:20px;width:min(100%,340px);background:#ffffff12;border:1px solid #ffffff26;border-radius:16px;padding:16px 18px 10px}
 .lh h3{margin:0 0 10px;font:700 18px/1.2 "Noto Serif TC",serif;color:#f6ede3;letter-spacing:.1em}
 .lh table{width:100%;border-collapse:collapse;font-size:15px}
@@ -170,7 +248,7 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 </head>
 <body>
 <header>
-  <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh">庫存載入中…</span></div>
+  <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh"></span></div>
   <div class="hours" id="hours"><b id="hoursDay">營業時間</b><span id="hoursNow"></span></div>
   <form id="f" autocomplete="off">
     <input id="q" type="search" enterkeyhint="search" placeholder="輸入品名，例：西澳 立香" aria-label="搜尋商品">
@@ -179,15 +257,96 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
   <div class="recent" id="recent"></div>
 </header>
 <main>
-  <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><span class="lg">LINE</span><span><b>加入原木香官方 LINE 好友</b><small>商品問題、優惠消息都能直接問</small></span><span class="go2">加好友 ›</span></a>
+  <div class="duo">
+    <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><b>加入原木香<br>官方 LINE 好友</b><small>有問題直接問 ›</small></a>
+    <button type="button" class="linebar gbtn" id="guideBtn"><b>原木香<br>小教室</b><small>選香、保養看這裡 ›</small></button>
+  </div>
   <h2>選分類</h2>
   <div class="cats" id="cats"></div>
   <div class="ttl" id="ttl" hidden><h2 id="ttlName"></h2><span id="ttlCnt"></span><button type="button" id="ttlBack">換分類 ↑</button></div>
+  <p class="ttlnote" id="ttlNote" hidden></p>
   <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
   <div id="status">商品清單載入中…</div>
   <div class="list" id="list"></div>
   <p class="note">價格為門市售價。缺貨狀態每 30 分鐘更新一次，實際以門市現場為準。</p>
 </main>
+  <section class="guide" id="guide" hidden aria-labelledby="guideT">
+    <div class="gtop"><button type="button" id="guideBack">‹ 返回</button><h1 id="guideT">原木香小教室</h1></div>
+    <div class="gbody" id="subPage" hidden>
+      <h2>想找哪一種？</h2>
+      <p class="subp">點開品項，就能選規格、加入清單。</p>
+      <div id="subList"></div>
+    </div>
+    <div class="gbody" id="classPage">
+    <h2>你想了解什麼？</h2>
+    <details name="lesson"><summary>新手找香</summary><div class="ls">
+      <p>買香要做什麼用？點一個就帶你看適合的商品。</p>
+      <div id="guideUses"></div>
+    </div></details>
+    <details name="lesson"><summary>拜拜用香的尺寸參考</summary><div class="ls">
+      <table class="len3"><thead><tr><th>尺寸</th><th>大約燒多久</th><th>長度比一比</th></tr></thead><tbody>
+        <tr><th>一尺</th><td>1 小時</td><td class="len"><div style="width:62.5%"><i></i><b>30 公分</b></div></td></tr>
+        <tr><th>尺三</th><td>1.5 小時</td><td class="len"><div style="width:81.25%"><i></i><b>39 公分</b></div></td></tr>
+        <tr><th>尺六</th><td>2 小時</td><td class="len"><div style="width:100%"><i></i><b>48 公分</b></div></td></tr>
+      </tbody></table>
+      <p>一般來說，一尺較常為一貫道信眾使用；尺三祖先神明通用，尺六用於供奉神明。</p>
+      <div class="lgo"><button type="button" data-cat="立香">找立香商品</button></div>
+    </div></details>
+    <details name="lesson"><summary>艾草蚊香大比較</summary><div class="ls">
+      <table class="cmp">
+        <thead><tr>
+          <th scope="col"><img src="img/class/huan.jpg" alt="" loading="lazy">艾草檜木</th>
+          <th scope="col"><img src="img/class/xun.jpg" alt="" loading="lazy">艾草薰香</th>
+          <th scope="col"><img src="img/class/bang.jpg" alt="" loading="lazy">艾草蚊香棒</th>
+        </tr></thead>
+        <tbody>
+          <tr class="lb"><th colspan="3">防小黑蚊</th></tr>
+          <tr><td><b class="hot">✓ 效果更好</b></td><td>一般</td><td><b class="hot">✓ 效果更好</b></td></tr>
+          <tr class="lb"><th colspan="3">適合哪裡用</th></tr>
+          <tr><td>室內、室外<br>都可用</td><td>室內、室外<br>都可用</td><td>開放空間、<br>戶外、陽台</td></tr>
+          <tr class="lb"><th colspan="3">一次點多久</th></tr>
+          <tr class="big"><td>6-8 小時</td><td>8 小時</td><td>2.5-6.5 小時</td></tr>
+          <tr class="lb"><th colspan="3">數量</th></tr>
+          <tr><td>1 盒 20 片</td><td>1 盒 30 片</td><td class="sz"><div><span>2.5 小時</span><b>35 支</b></div><div><span>3 小時</span><b>40 支</b></div><div><span>6.5 小時</span><b>10 支</b></div></td></tr>
+          <tr class="lb"><th colspan="3">成份</th></tr>
+          <tr><td>台灣艾草<br>台灣檜木<br>檸檬香茅精油<br>天然楠樹皮粉</td><td>台灣艾草<br>越南檜木<br>香茅<br>香茅精油<br>天然楠樹皮粉</td><td>台灣艾草<br>台灣檜木<br>楠樹皮粉</td></tr>
+        </tbody>
+      </table>
+      <div class="lgo"><button type="button" data-cat="蚊香">找蚊香商品</button></div>
+    </div></details>
+    <details name="lesson"><summary>無黏香跟臥香的差異</summary><div class="ls">
+      <table class="cmp two">
+        <thead><tr>
+          <th scope="col"><img src="img/class/wunian.jpg" alt="" loading="lazy">無黏香</th>
+          <th scope="col"><img src="img/class/wo.webp" alt="" loading="lazy">臥香</th>
+        </tr></thead>
+        <tbody>
+          <tr class="lb"><th colspan="2">一支大約燒多久</th></tr>
+          <tr><td colspan="2" class="bars">
+            <div><span>無黏香</span><i style="width:23%"></i><b>約 20-30 分鐘</b></div>
+            <div><span>臥香</span><i style="width:55%"></i><b>約 1 小時</b></div>
+          </td></tr>
+          <tr class="lb"><th colspan="2">做法</th></tr>
+          <tr class="tx"><td>使用 15 倍的壓力將香粉壓製而成</td><td>用最少比例的黏粉與天然香粉製作而成</td></tr>
+          <tr class="lb"><th colspan="2">香氣</th></tr>
+          <tr class="tx"><td>濃郁集中，香氣較具有爆發力</td><td>香氣較穩定，慢慢散發開來空間裡</td></tr>
+          <tr class="lb"><th colspan="2">整體感受</th></tr>
+          <tr class="tx"><td>更接近於原材料點出來的香氣</td><td>相較於無黏香，味道會較為輕柔，適合喜歡空間氣味穩定的香友</td></tr>
+        </tbody>
+      </table>
+      <p>想短時間讓空間充滿香氣，選無黏香；想慢慢點、天天點，選臥香。</p>
+      <div class="lgo"><button type="button" data-cat="無黏香">找無黏香</button><button type="button" data-cat="臥香">找臥香</button></div>
+    </div></details>
+    <details name="lesson"><summary>佛珠平常要怎麼保養？</summary><div class="ls">
+      <h3>平常配戴</h3>
+      <ul class="ox"><li class="x">不要長時間碰水，也不要放在潮濕的地方</li><li class="x">不要特地拿去長時間曬太陽</li><li class="x">不要碰到香水和化學溶劑</li><li class="o">定期用乾布擦一擦</li></ul>
+      <h3>上護木油</h3>
+      <ul><li>用乾淨棉布沾一點點護木油，均勻塗在表面</li><li>蜂蠟護木油塗完等 10 分鐘，再把多餘的擦掉，放 2 到 3 天讓它乾</li></ul>
+      <p class="warn"><b>綠棋楠沉香佛珠不一樣</b>質地比較軟，不建議盤玩，也不要用凡士林或蜂蠟，請改用沉香精油、餘料保養。</p>
+      <div class="lgo"><button type="button" data-cat="保養用品">找保養用品</button><button type="button" data-cat="佛珠">找佛珠</button></div>
+    </div></details>
+    </div>
+  </section>
 <button type="button" class="totop" id="totop" aria-label="回到最上面" hidden>↑</button>
 <div class="cartbar" id="cartbar" hidden>
   <span class="sum" id="cartsum"></span>
@@ -196,6 +355,7 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 <div class="cart" id="cart" hidden role="dialog" aria-labelledby="cartT">
   <header><h2 id="cartT">我的清單</h2><button type="button" id="cartclose">繼續選購</button></header>
   <div class="body" id="cartbody"></div>
+  <div class="tot" id="carttot" hidden></div>
 </div>
 <div class="lock" id="lock" hidden role="dialog" aria-labelledby="lockT">
   <h2 id="lockT">原木香</h2>
@@ -309,17 +469,15 @@ function recent(){ $("recent").innerHTML = store.get("recent", []).map(t => `<bu
 
 // 缺貨快照：排程每 30 分鐘把彰化倉缺貨條碼寫進公開 Google 試算表；第一列 [更新時間, 時間, 缺貨數]，之後每列一個缺貨條碼
 const STOCK_URL = "https://docs.google.com/spreadsheets/d/16XfCYwG1fat48HlIgIc6LI61oGZbQcj_0AY1vfcyYro/export?format=csv";
-let OUT = null, stockTime = "";
+let OUT = null;
 function csvCell(line){ const m = line.match(/^"((?:[^"]|"")*)"|^([^,]*)/); return (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim(); }
 async function loadStock(){
   try {
     const t = await (await fetch(STOCK_URL, { cache: "no-store" })).text();
     const lines = t.split(/\r?\n/).filter(Boolean);
     if (!lines.length || csvCell(lines[0]) !== "更新時間") throw 0;
-    const head = lines[0].split(",");
-    stockTime = (head[1] || "").replace(/"/g, "").trim();
     OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
-    $("wh").textContent = stockTime ? `庫存更新：${stockTime.slice(5)}` : "庫存：彰化倉";
+    $("wh").textContent = "";   // 不顯示庫存更新時間；只有讀不到庫存時才提示
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
   render(); renderCart();
 }
@@ -339,9 +497,35 @@ async function loadPrices(){
 }
 const priceOf = s => PRICE.get(s.s) || s.p;
 
+// 原木香小教室「新手找香」：用途、說明文字、帶客人看的分類；reco 是店家推薦（"分類|品名"），由使用者指定
+const GUIDE = [
+  // 點進去是下一頁（hash），groups 各是一個下拉；items 填 "分類|品名"，順序就是顯示順序（rank 會加上名次），由使用者指定；kinds 會在品名前標出分類
+  { name: "拜拜用", hash: "#worship", groups: [
+    { name: "捐香用", items: ["立香|越南肖楠", "立香|百年香柏", "立香|台灣檜木"] },
+    { name: "清香系列", items: ["立香|百年香柏", "立香|寮國香杉", "立香|古崖柏", "立香|台灣檜木", "立香|澳洲檜木"] },
+    { name: "濃郁系列", items: ["立香|印尼沉水降真", "立香|台灣肖楠", "立香|東非老山頭檀香", "立香|特級甜土沉", "立香|野生安汶沉香", "立香|頂級惠安沉香"] },
+    { name: "排行推薦", items: ["立香|降香紫玉髓", "立香|百年香柏", "立香|寮國香杉", "立香|暖楓肖楠"], rank: true }
+  ] },
+  { name: "薰香用", hash: "#incense", kinds: true, groups: [
+    { name: "清香系列", items: ["臥香|百年香柏", "臥香|寮國香杉", "臥香|古崖柏", "臥香|巴拉圭綠檀", "臥香|晚風茉莉", "臥香|官庄新山檀香"] },
+    { name: "濃郁系列", items: ["臥香|台灣肖楠", "臥香|老東加檀香 破天香", "臥香|特級甜土沉", "臥香|東非老山頭檀香", "臥香|野生惠安沉香"] },
+    { name: "花香系列", items: ["臥香|玉蘭花", "臥香|晚風茉莉", "無黏香|黃金桂花", "無黏香|茉莉花"] },
+    { name: "放鬆系列", items: ["臥香|降香紫玉髓", "臥香|宣和內府降真香", "臥香|頂級惠安沉香", "臥香|澳洲老山檀香"] },
+    { name: "淨化系列", items: ["臥香|白色鼠尾草", "臥香|秘魯聖木", "臥香|印尼沉水降真", "臥香|宣和內府降真香", "臥香|降香紫玉髓"] },
+    { name: "招財系列", items: ["臥香|印度老山檀香根", "臥香|野生西澳新山檀香", "臥香|西澳新山老樹頭檀香", "臥香|澳洲老山檀香", "臥香|老東加檀香 破天香", "臥香|頂級惠安沉香"] },
+    { name: "排行推薦", items: ["臥香|降香紫玉髓", "臥香|頂級惠安沉香", "臥香|寮國香杉", "臥香|印度老山檀香根", "臥香|玉蘭花", "臥香|澳洲老山檀香"], rank: true }
+  ] }
+];
+let guideUse = null;
+const isReco = g => !!guideUse && guideUse.reco.includes(g.key);
+const guideRank = g => !guideUse ? 0 : isReco(g) ? guideUse.reco.indexOf(g.key) - 100 : guideUse.cats.indexOf(g.kind);
 const OPEN = new Set();   // 使用者點開的商品，重新整理庫存/價格時保持展開
-function show(items, text){
-  shown = items; label = text; OPEN.clear();
+let backToClass = false;
+function setBack(c){ backToClass = c; $("ttlBack").textContent = c ? "‹ 回小教室" : "換分類 ↑"; }
+function show(items, text, use = null){
+  shown = items; label = text; OPEN.clear(); guideUse = use;
+  $("ttlNote").textContent = use ? use.note : ""; $("ttlNote").hidden = !use; setBack(!!use);
+  for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", !!use && b.dataset.u === use.name);
   $("list").classList.add("fresh"); render();
   setTimeout(() => $("list").classList.remove("fresh"), 400);
   status(""); $("ttlName").textContent = text; $("ttlCnt").textContent = items.length + " 項"; $("ttl").hidden = false;
@@ -374,19 +558,47 @@ function stepper(sku){
            : `<button type="button" class="btn-add" data-inc="${esc(sku)}">＋ 加入清單</button>`;
 }
 function setQty(sku, q){ if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); render(); renderCart(); }
+// 多量優惠：同一品項用「N 盒／罐… 多少錢」和單價搭配出最便宜的算法，回傳 { sum, used: 用到的優惠 }
+const dealN = d => { const m = /^(\d+)(盒|罐|包|瓶|管|入|捆|支)$/.exec(d[0]); return m ? +m[1] : 0; };
+function bestPrice(it, q){
+  const p = priceOf(it) || 0, ds = (it.m || []).map(d => ({ k: dealN(d), d })).filter(x => x.k > 0);
+  const c = [0], from = [null];
+  for (let n = 1; n <= q; n++) {
+    c[n] = c[n - 1] + p; from[n] = null;
+    for (const x of ds) if (n >= x.k && c[n - x.k] + x.d[1] < c[n]) { c[n] = c[n - x.k] + x.d[1]; from[n] = x; }
+  }
+  const used = new Map();
+  for (let n = q; n > 0; ) { const x = from[n]; if (x) used.set(x.d, (used.get(x.d) || 0) + 1); n -= x ? x.k : 1; }
+  return { sum: c[q], used: [...used].map(([d, t]) => `${d[0]} ${money(d[1])}${t > 1 ? ` ×${t}` : ""}`).reverse() };
+}
+// 搭配優惠（茶王紅玉 甜香款「＋比賽級6泡」）：兩款都在清單時，算出比各自優惠再省多少
+function pairSave(lines){
+  let save = 0;
+  for (const a of lines) for (const d of a.it.m || []) {
+    const m = /^＋(比賽級)(\d+泡)$/.exec(d[0]); if (!m) continue;
+    const b = lines.find(l => l.it.n === a.it.n.replace("甜香款", "比賽級款") && l.it !== a.it && l.it.n.endsWith(m[2])); if (!b) continue;
+    const own = bestPrice(a.it, a.q).sum + bestPrice(b.it, b.q).sum; let lo = own;
+    for (let k = 1; k <= Math.min(a.q, b.q); k++) lo = Math.min(lo, k * d[1] + bestPrice(a.it, a.q - k).sum + bestPrice(b.it, b.q - k).sum);
+    save += own - lo;
+  }
+  return save;
+}
 function renderCart(){
   const BY = new Map(DATA.map(it => [it.s, it]));
-  const lines = Object.entries(CART).filter(([s]) => BY.has(s)).map(([s, q]) => ({ it: BY.get(s), q }));
+  const lines = Object.entries(CART).filter(([s]) => BY.has(s)).map(([s, q]) => ({ it: BY.get(s), q, best: bestPrice(BY.get(s), q) }));
   const kinds = lines.length, pcs = lines.reduce((a, l) => a + l.q, 0);
-  const total = lines.reduce((a, l) => a + (priceOf(l.it) || 0) * l.q, 0);
+  const full = lines.reduce((a, l) => a + (priceOf(l.it) || 0) * l.q, 0), pair = pairSave(lines);
+  const total = lines.reduce((a, l) => a + l.best.sum, 0) - pair, save = full - total;
   document.body.classList.toggle("has-cart", kinds > 0);
   $("cartbar").hidden = kinds === 0;
-  $("cartsum").innerHTML = `${kinds} 項・${pcs} 件${total ? `・<b>${money(total)}</b>` : ""}`;
-  $("cartbody").innerHTML = kinds ? lines.map(({ it, q }) => { const p = split(it.n), pr = priceOf(it);
-    return `<div class="cl"><span class="nm">${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small></span>
-      ${stepper(it.s)}<span class="lt">${pr ? money(pr * q) : ""}</span></div>`; }).join("") +
-      `<div class="tot"><span>共 ${kinds} 項、${pcs} 件</span>${total ? `<b>${money(total)}</b>` : ""}</div>
-       <p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額為單價加總，多量優惠與實際金額以門市結帳為準。</p>
+  if (!$("subPage").hidden) fillSub();   // 小教室裡的品項同步數量與缺貨
+  $("cartsum").innerHTML = `<small>${kinds} 項・${pcs} 件${save ? `・已省 ${money(save)}` : ""}</small>${total ? `<span>總金額 <b>${money(total)}</b></span>` : ""}`;
+  $("carttot").hidden = !kinds; $("carttot").innerHTML = `<span>總金額<small>共 ${kinds} 項、${pcs} 件</small>${save ? `<small class="sv">已省 ${money(save)}</small>` : ""}</span><b>${money(total)}</b>`;
+  $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
+    return `<div class="cl"><span class="nm">${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
+      ${stepper(it.s)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
+      (pair ? `<div class="cl"><span class="nm">茶王紅玉 甜香＋比賽級<small class="sv">搭配優惠</small></span><span class="lt">−${money(pair)}</span></div>` : "") +
+      `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
        <button type="button" class="clear" id="cartclear">清空清單</button>`
     : `<div class="empty">清單是空的。點商品規格旁的「＋ 加入清單」就會加進來。</div>`;
 }
@@ -407,7 +619,7 @@ const SCENT = {
   "百年香柏": "淡雅的木香混著淡淡果香，像老木椅和剛削好的蘋果。適合放鬆、靜心、閱讀，天天點也不膩。",
   "印尼沉水降真": "帶有些許「小茴香」與「可可」的香氣，尾韻帶有一股順滑的奶香甜味。",
   "古崖柏": "微帶清涼感的木質香，清新舒暢，像置身山林瀑布旁。適合忙完一天、睡前放鬆時點。",
-  "台灣檜木": "濃郁的檜木香，彷彿置身阿里山森林，喜歡檜木味的人一定要試。",
+  "台灣檜木": "帶有青檸的檜木香，彷彿置身阿里山森林，喜歡檜木味的人一定要試。",
   "巴拉圭綠檀": "非常清幽、乾淨，尾韻甚至還帶一點蘭花香。聞起來有一點梅子味，又有淡淡堅果香。",
   "寮國香杉": "木頭本身就帶涼味的木香，清涼通透之中夾帶甘草的氣息，清爽舒適、不刺鼻。",
   "野生惠安沉香": "像蓮花蜜的蜜香，帶哈密瓜般的甜韻，香氣濃郁但不刺鼻。",
@@ -417,7 +629,7 @@ const SCENT = {
   "北越肖楠": "木質香沉穩厚重，尾韻帶甜潤感，適合喜歡濃郁木香的人。",
   "特級甜土沉": "屬「馬拉OK味系」，沒有一般土沉的土腥味，香甜好入口，很適合入門沉香。",
   "降香紫玉髓": "降真香、檀香，加上二十多種中藥香，點起來像仙楂糖，不苦不嗆，越聞越舒服。",
-  "澳洲檜木": "濃郁乾淨的原木香，像推開森林小木屋的門，木質香厚實、充滿森林氣息。",
+  "澳洲檜木": "濃郁原木香氣會緩緩散開，像推開森林裡的小木屋木門，空間充滿乾淨厚實的木質芬芳。",
   "野生巴布亞沉香": "溫暖的木質清香，帶點甜蜜的黑糖香，適合喜歡木質調帶甜味的人。",
   "野生安汶沉香": "濃郁穩重的甜香，一路甜到尾韻，層次滑順，香韻會慢慢沉下來。",
   "台灣肖楠": "香氣鮮明厚重、辨識度高，苦韻轉甘、厚實溫潤，完全不刺鼻。",
@@ -441,6 +653,39 @@ const SCENT = {
   "頂級惠安沉香": "清新的花果蜜甜味撲鼻而來，香韻醇厚細長悠久，猶如餘香繞樑綿綿不絕。",
   "西澳新山老樹頭檀香": "前韻清新的果香味明顯，尾韻逐漸散發出一股近似印度老山檀香的特殊香氣，整體表現非常出色，沉穩、安定。"
 };
+// 2026-12-10 補上的（官網文字濃縮，使用者確認過；頂級綠棋楠為使用者提供）
+Object.assign(SCENT, {
+  "頂級綠棋楠": "清雅明亮，一點燃就是綠棋楠的清透感，香氣綿密細緻，很有穿透力。",
+  "海南鶯歌綠棋楠": "前調微微涼意，中調花香明顯、像糖漿般甜潤，尾韻是不厚重的木質甜味。",
+  "雪梨老山檀香": "先聞到柔和微酸的果香，接著是溫潤滑順的奶香，近似印度老山檀香。",
+  "越南檜木": "微涼清新的木質香，帶一絲橘皮般的酸甜，慢慢轉為溫潤木質甜韻，素雅不張揚。",
+  "黃金桂花": "蜜香先到，接著是甘醇的桂花香，搭配綠棋楠沉香的甜涼底蘊，清甜綿長。",
+  "茉莉花": "濃郁的茉莉花香，帶著清幽花茶味和奶檀香，柔和不膩，餘韻悠長。",
+  "馬拉OK沉香": "帶有藥香、乳香的甘甜，伴隨天然涼性，像薄荷般穿透入鼻。",
+  "綠棋楠": "前韻是濃郁蜜香，帶一點薄荷般的清涼，尾韻有乳香交織，乾淨舒服。",
+  "綠棋楠沉香": "味道純淨甘甜，帶點微微涼感，輕柔不刺鼻。",
+  "沉境 坤甸水沉香": "印尼水沉特有的沉木香，混合溫潤的草藥甘甜，帶一股清涼。",
+  "西瓜沉": "近似西瓜皮的青澀草香，帶一絲果香甘甜，木質香厚重深邃。",
+  "柬埔寨沉香": "香氣濃郁厚甜，帶點穀物般粉粉的甜香和香草香，尾韻是沉香的木質香。",
+  "花米樹蘭": "近似蘭花般的清香，擁有深沉的茶香韻味。",
+  "天然艾草": "純天然濃郁草本香，舒服柔和。",
+  "岩蘭草": "厚實深邃的草原甜香，帶點甘甜奶香，很適合用來調香。",
+  "蜜瓜棋楠沉香": "清涼的哈密瓜香，帶著綿密的甜味不斷飄散，穿透力十足。",
+  "漢方沉香": "祖傳漢方與沉香的甘甜揉合，香氣溫和擴散。",
+  "頂級琥珀": "香氣純粹柔和，是非常舒服的樹脂奶香。",
+  "包青天 台灣肖楠樹頭": "辛香先散開，接著轉為溫潤厚實的木質香，霸氣中帶回甘。",
+  "玄燁 印度老山檀香": "濃厚奶香、醇厚木質香，加上獨特的辛香料氣息，香氣厚實霸道，適合喜歡濃檀香的人。",
+  "安汶沉香": "巴布亞與伊利安兩種沉香調和，一入口就甜，一路甜到尾韻，層次滑順。",
+  "澳洲新山檀香官庄粉": "香韻清甜，尾韻帶點淡淡奶香，最適合打香篆。",
+  "印加聖木": "擁有椰奶香的木質香氣，有柑橘、薄荷尾韻。",
+  "頂級惠安靜思香粉": "香韻醇厚悠久，清新花果香綿綿不絕，尾韻帶些許奶香。",
+  "新山檀香": "柑橘類水果般的酸甜果香，越聞越順，擴香性好。",
+  "古崖柏倒流線香": "微帶清涼感的木質香，有淡淡的中藥清香，像置身山林。",
+  "特級甜土沉倒流線香": "前韻溫和平順，中段釋放微甜，尾韻像巷弄裡的玉蘭花香，沒有土腥味。"
+});
+SCENT["雲長 雪梨老山檀香"] = SCENT["雪梨老山檀香"];
+SCENT["煙花 馬拉OK沉香"] = SCENT["馬拉OK沉香"];
+SCENT["野生新山檀香"] = SCENT["西澳新山檀香"] = SCENT["新山檀香"];
 SCENT["古邦老樹頭檀香"] = SCENT["古邦老山檀香樹頭"];
 SCENT["新山老樹頭檀香"] = SCENT["西澳新山老樹頭檀香"];
 SCENT["老東加檀香 破天香"] = SCENT["老東加檀香"];
@@ -466,7 +711,9 @@ const FIXED_SPEC_ORDER = {
   "樹脂|安息香": ["爪哇島款 20g/袋", "爪哇島款 100g/袋", "香草款 20g/袋", "香草款 100g/袋", "蘇門答臘款 20g/袋", "蘇門答臘款 100g/袋"],
   "原木藝品|招財掛件": ["古崖柏招財福袋款", "古崖柏招財龍龜款", "古崖柏富甲天下款", "綠檀招財福袋款", "綠檀招財龍龜款", "綠檀富甲天下款"]
 };
+const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
+const specRow = s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 function render(){
   const groups = new Map();
   for (const it of shown) {
@@ -510,30 +757,30 @@ function render(){
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
     g.hr = Math.max(0, ...g.specs.map(s => +((s.spec.match(/(\d+(?:\.\d+)?)H/) || [])[1] || 0)));
     return g;
-  }).sort((a,b) => (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  }).sort((a,b) => guideRank(a) - guideRank(b) || (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
   // 只有一個品項：不做下拉，直接在卡片上顯示優惠與「加入清單」
   const one = g => { const s = g.specs[0]; return `<div class="tag one${g.out ? " out" : ""}" data-k="${esc(g.key)}">
     <div class="hd">
       <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
-      <span class="sm"><span class="kd">${esc(g.kind)}</span><h3>${esc(g.base)}</h3>
+      <span class="sm"><span class="kd">${esc(g.kind)}${isReco(g) ? `<span class="reco">店家推薦</span>` : ""}</span><h3>${esc(g.base)}</h3>
         <span class="meta">${range(g)}<span class="cnt">${esc(s.spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : ""}</span>
       </span>
     </div>
-    <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="false">香味介紹 ▾</button>` : ""}</span>${stepper(s.s)}</div>
-    ${scentOf(g) ? `<div class="scent scent1" hidden>${esc(scentOf(g))}</div>` : ""}
+    <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">香味介紹 ${isReco(g) ? "▴" : "▾"}</button>` : ""}</span>${stepper(s.s)}</div>
+    ${scentOf(g) ? `<div class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</div>` : ""}
   </div>`; };
   $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
     <summary>
       <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
-      <span class="sm"><span class="kd">${esc(g.kind)}</span><h3>${esc(g.base)}</h3>
+      <span class="sm"><span class="kd">${esc(g.kind)}${isReco(g) ? `<span class="reco">店家推薦</span>` : ""}</span><h3>${esc(g.base)}</h3>
         <span class="meta">${range(g)}<span class="cnt">${g.specs.length > 1 ? g.specs.length + " 種規格" : esc(g.specs[0].spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : g.nOut ? `<span class="some-out">${g.nOut} 項缺貨</span>` : ""}</span>
-        ${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="false">香味介紹 ▾</button>` : ""}
+        ${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">香味介紹 ${isReco(g) ? "▴" : "▾"}</button>` : ""}
       </span>
       <span class="chev" aria-hidden="true"></span>
-      ${scentOf(g) ? `<span class="scent scent1" hidden>${esc(scentOf(g))}</span>` : ""}
+      ${scentOf(g) ? `<span class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</span>` : ""}
     </summary>
-    <div class="specs">${g.specs.map(s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`).join("")}</div>
+    <div class="specs">${g.specs.map(specRow).join("")}</div>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
@@ -541,9 +788,73 @@ function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttr
 
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
 $("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), k); });
+$("guideUses").innerHTML = GUIDE.map(u => `<button type="button" data-u="${esc(u.name)}" aria-pressed="false">${esc(u.name)}</button>`).join("");
+// 小教室是獨立的一頁（#class）：畫面上的返回鍵和手機的返回鍵都能回來
+const CLASS = "#class", plain = () => location.pathname + location.search;
+let mainY = 0, classY = 0;
+try { history.scrollRestoration = "manual"; } catch {}
+function openGuide(on){
+  const was = !$("guide").hidden; if (on === was) return;
+  if (!on) classY = scrollY;
+  $("guide").hidden = !on; document.body.classList.toggle("inclass", on);
+  scrollTo(0, on ? classY : mainY); toTop();
+}
+// 小教室的下一頁（#worship 拜拜用、#incense 薰香用）：每個用途各自的下拉
+const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || !!subOf(); let subUse = null;
+// 下拉選單前面的小圖案（自己畫的，有表情）：名稱對應 groups 的 name，沒有對應的就不顯示
+const FACE = (y, zz) => `<g fill="none" stroke="#5b3a26" stroke-width="1.7" stroke-linecap="round">${zz ? `<path d="M13.5 ${y}q1.8 1.8 3.6 0M22.9 ${y}q1.8 1.8 3.6 0"/>` : `<path d="M15.5 ${y}v.6M24.5 ${y}v.6" stroke-width="2.8"/>`}<path d="M18 ${y + 3}q2 2 4 0"/></g><g fill="#f08f86" opacity=".65"><circle cx="11.8" cy="${y + 3}" r="1.8"/><circle cx="28.2" cy="${y + 3}" r="1.8"/></g>`;
+const SHAPE = (d, fill) => `<path d="${d}" fill="${fill}" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/>`;
+const LINE = d => `<path d="${d}" fill="none" stroke="#5b3a26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ICON = {
+  "捐香用": SHAPE("M20 35C7 26 4 18 7 12c3.500-6 10.500-4.500 13 .5 2.500-5 9.500-6.500 13-.5 3 6 0 14-13 23Z", "#f3a99f") + FACE(18),
+  "清香系列": SHAPE("M20 4C34 12 35 28 20 36C5 28 6 12 20 4Z", "#a9cf8c") + LINE("M20 8v7M20 12l3.500-2.500M20 14l-3.500-2.500") + FACE(22),
+  "濃郁系列": LINE("M15 10c-3-3 2-4 0-7M24 10c-3-3 2-4 0-7") + SHAPE("M20 12a12.500 12.500 0 1 1 0 25a12.500 12.500 0 1 1 0-25Z", "#c98d5a") + `<circle cx="20" cy="24.500" r="9.600" fill="#edc79c"/>` + FACE(23),
+  "花香系列": [0, 72, 144, 216, 288].map(a => `<circle cx="20" cy="10.500" r="7" fill="#f6b7c6" stroke="#5b3a26" stroke-width="1.6" transform="rotate(${a} 20 20.500)"/>`).join("") + `<circle cx="20" cy="20.500" r="10" fill="#fbe08d"/>` + FACE(19),
+  "放鬆系列": LINE("M15 11c-2.500-2.500 2-3.500 0-6.500M23 11c-2.500-2.500 2-3.500 0-6.500") + LINE("M31 19.500c6-1.500 6 8 -1.500 7.500") + SHAPE("M7 15h25v8c0 7-5 12-12.500 12S7 30 7 23Z", "#a8d0dc") + FACE(22, true),
+  "淨化系列": SHAPE("M20 4C27 13 32 18 32 25a12 12 0 0 1-24 0C8 18 13 13 20 4Z", "#a9dbe8") + FACE(24) + `<path d="M33 4l1.400 3.600 3.600 1.400-3.600 1.400L33 14l-1.400-3.600L28 9l3.600-1.400Z" fill="#f0bd4a"/>`,
+  "招財系列": SHAPE("M11 18c1-12 17-12 18 0Z", "#fbe08d") + SHAPE("M3 14c3 6 7 5 9 4q8 4 16 0c2 1 6 2 9-4 1 12-5 20-17 20S2 26 3 14Z", "#f3c04d") + FACE(25),
+  "排行推薦": SHAPE("M7 33L4 13l9 6 7-12 7 12 9-6-3 20Z", "#f6cb57") + `<g fill="#ea7d6f" stroke="#5b3a26" stroke-width="1.3"><circle cx="20" cy="6" r="2.500"/><circle cx="4.500" cy="12.500" r="2.200"/><circle cx="35.500" cy="12.500" r="2.200"/></g>` + FACE(24)
+};
+const iconOf = n => ICON[n] ? `<svg class="gi" viewBox="0 0 40 40" aria-hidden="true">${ICON[n]}</svg>` : "";
+function buildSub(u){
+  if (subUse === u) return; subUse = u;
+  $("subList").innerHTML = u.groups.map(g => `<details name="sub"><summary>${iconOf(g.name)}${esc(g.name)}</summary><div class="ls wl"></div></details>`).join("");
+}
+function fillSub(){
+  [...$("subList").querySelectorAll(".wl")].forEach((box, i) => {
+    const g = subUse.groups[i];
+    const open = new Set([...box.querySelectorAll("details[open]")].map(d => d.dataset.key));   // 加入清單後保持展開
+    box.innerHTML = g.items.map(key => {
+      const its = DATA.filter(it => keyOf(it) === key).map(it => ({ ...it, spec: split(it.n).spec })); if (!its.length) return "";
+      its.sort((a, b) => (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
+      const [kind, base] = key.split("|"), ps = its.map(priceOf).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps), sc = scentOf({ kind, base }), img = COVER[key] || (its.find(s => s.i) || {}).i || (its.find(s => s.si) || {}).si || "";   // 圖片跟商品列表同一張
+      return `<details class="wi" data-key="${esc(key)}"${open.has(key) ? " open" : ""}><summary><span class="wph"${img ? ` style="background-image:url('${esc(img)}')"` : ""}>${img ? "" : esc(kind)}${g.rank ? `<i>${g.items.indexOf(key) + 1}</i>` : ""}</span><span><b>${subUse.kinds ? esc(kind) + " " : ""}${esc(base)}</b><em>${!ps.length ? "" : lo === hi ? money(lo) : money(lo) + " ~ " + money(hi)}${its.every(it => avail(it.s) === false) ? `<span class="all-out">缺貨</span>` : ""}</em>${sc ? `<small>${esc(sc)}</small>` : ""}</span></summary>
+        <div class="specs">${its.map(specRow).join("")}</div></details>`;
+    }).join("") || `<p class="todo">品項整理中</p>`;
+  });
+}
+function setSub(u){
+  if (u) buildSub(u); $("subPage").hidden = !u; $("classPage").hidden = !!u; $("guideT").textContent = u ? u.name : "原木香小教室";
+  if (u) fillSub();
+}
+function syncGuide(){ const was = !$("guide").hidden; if (inClass()) setSub(subOf()); openGuide(inClass()); if (was && inClass()) scrollTo(0, 0); }
+function enterSub(u){ buildSub(u); for (const d of $("subList").querySelectorAll("details")) d.open = false; history.pushState({ v: "class" }, "", u.hash); setSub(u); scrollTo(0, 0); }
+function enterClass(){
+  setSub(null);
+  mainY = scrollY; classY = 0; for (const d of $("guide").querySelectorAll("details")) d.open = false;
+  history.pushState({ v: "class" }, "", CLASS); openGuide(true);
+}
+function leaveForItems(){ history.pushState({ v: "items" }, "", plain()); openGuide(false); }   // 從小教室去看商品
+$("guideBtn").addEventListener("click", enterClass);
+$("guideBack").addEventListener("click", () => { if (history.state && history.state.v === "class") history.back(); else { history.replaceState(null, "", plain()); openGuide(false); } });
+addEventListener("popstate", syncGuide);
+$("guide").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; const c = [...document.querySelectorAll(".cat")].find(c => c.dataset.k === b.dataset.cat); if (!c) return;
+  leaveForItems(); c.click(); setBack(true); });
+$("guideUses").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const u = GUIDE.find(x => x.name === b.dataset.u); if (u.groups) return enterSub(u); leaveForItems();
+  setCat(null); $("q").value = ""; show(DATA.filter(it => u.cats.includes(catOf(it))), u.name, u); });
 $("recent").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("q").value = b.dataset.r; search(b.dataset.r); });
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
-for (const el of [$("list"), $("cartbody")]) el.addEventListener("click", e => {
+for (const el of [$("list"), $("cartbody"), $("subList")]) el.addEventListener("click", e => {
   const b = e.target.closest("[data-inc],[data-dec]"); if (!b) return;
   e.preventDefault();
   const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
@@ -573,10 +884,12 @@ $("list").addEventListener("click", e => {
 const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
 $("totop").addEventListener("click", () => glide(0));
-$("ttlBack").addEventListener("click", () => glide(0));
+$("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else if (history.state && history.state.v === "items") history.back(); else enterClass(); });
+if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true; $("ttl").hidden = true; document.querySelector("main").classList.remove("picked");
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
 };
