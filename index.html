@@ -22,7 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6ede3;padding:12px max(4vw,16px) 14px;box-shadow:0 2px 10px #0003}
-#head{transition:transform .22s ease-out}
+#head{clip-path:inset(0 -20px -20px);transition:transform .22s ease-out,clip-path .22s ease-out}
 @media(prefers-reduced-motion:reduce){#head{transition:none}}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 h1{font:700 clamp(22px,5vw,30px)/1.1 "Noto Serif TC",serif;margin:0}
@@ -570,18 +570,24 @@ function show(items, text, use = null){
 // 點分類或查詢後，自動滑到商品標題（貼在上方深色區塊下面）；商品很少時補高度，標題才上得去
 const glide = y => scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 // 上方深色區塊：往下看商品時收起來，往回滑就出現。
-// 有「即將打烊／午休」提醒時整塊出現；平常只出現搜尋列，滑回最上面才看得到標題和營業時間。
-let headY = 0, headOff = false, headWait = 0;
+// 有「即將打烊／午休」提醒時：往下看商品也會把提醒那一格留在最上面，往回滑整塊出現。
+// 平常：往下看全部收起來，往回滑只出現搜尋列，滑回最上面才看得到標題和營業時間。
+let headY = 0, headOff = false, headWait = 0, headH = 0;
+const headSoon = () => $("hours").classList.contains("soon");
 function headDraw(){
-  const el = $("head"), soon = $("hours").classList.contains("soon"), y = Math.max(0, scrollY);
-  const up = headOff ? el.offsetHeight + 14 : soon ? 0 : $("f").offsetTop - el.clientTop - 12;
-  el.style.transform = y && up > 0 ? `translateY(${-Math.min(up, y)}px)` : "";
+  const el = $("head"), hr = $("hours"), soon = headSoon(), y = Math.max(0, scrollY), all = el.offsetHeight;
+  const up = Math.min(y, headOff ? (soon ? hr.offsetTop - 8 : all + 14) : soon ? 0 : $("f").offsetTop - 12);
+  const cut = headOff && soon ? Math.min(all - hr.offsetTop - hr.offsetHeight - 8, y - up) : 0;   // 提醒下面的搜尋列切掉
+  el.style.transform = up > 0 ? `translateY(${-up}px)` : "";
+  el.style.clipPath = cut > 0 ? `inset(0 0 ${cut}px 0)` : "";
 }
+new MutationObserver(headDraw).observe($("hours"), { attributes: true, attributeFilter: ["class"] });   // 一到提醒時間就自己出現
 function headHold(){ headOff = true; headWait = Date.now() + 1500; headDraw(); }   // 自動滑到商品標題時先收著
 function headScroll(){
   if (inClass()) return;
   const y = Math.min(Math.max(0, scrollY), document.documentElement.scrollHeight - innerHeight), d = y - headY;   // 去掉手機上下回彈
-  if (Date.now() < headWait) headY = y;
+  const hh = $("head").offsetHeight, moved = hh !== headH; headH = hh;   // 提醒文字換掉、高度變了，畫面會自己微調，不算客人在滑
+  if (Date.now() < headWait || (moved && Math.abs(d) < 40)) headY = y;
   else if (Math.abs(d) >= 6) { headOff = d > 0 && document.activeElement !== $("q"); headY = y; }
   headDraw();
 }
@@ -590,7 +596,7 @@ for (const ev of ["touchstart", "wheel"]) addEventListener(ev, () => { headWait 
 $("q").addEventListener("focus", () => { headOff = false; headDraw(); });
 function toItems(){
   const m = document.querySelector("main"), h = $("head").offsetHeight;
-  const y = Math.max(0, Math.round($("ttl").getBoundingClientRect().top + scrollY - 6));   // 上方深色區塊會收起來，標題直接到最上面
+  const y = Math.max(0, Math.round($("ttl").getBoundingClientRect().top + scrollY - 6 - (headSoon() ? $("hours").offsetHeight + 16 : 0)));   // 上方深色區塊會收起來，標題直接到最上面（有打烊提醒就排在提醒下面）
   m.style.setProperty("--pick", (y - h) + "px"); m.classList.add("picked");
   headHold(); glide(y);
 }
