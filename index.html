@@ -137,10 +137,14 @@ body.has-cart .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .lock .lk a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none}
 .lock .tel{background:#f6ede3;color:#3d2619}
 .lock .line{background:#06C755;color:#fff}
+.lock .fb{background:#1668d9;color:#fff}
+.lock .addr{display:block;margin:-4px 0 14px;padding:4px 8px;color:#f6ede3;font-size:17px;font-weight:700;text-decoration:none}.lock .addr small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#f0b65c}
+.lock .lk{display:grid;grid-template-columns:1fr 1fr}.lock .tel{grid-column:1/-1}.lock{justify-content:safe center}
 .lock .tap{margin-top:22px;font-size:15px;color:#cdb89c}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .linebar{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:84px;padding:12px 14px;border:0;border-radius:14px;background:#06C755;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .linebar b{font-size:16px;line-height:1.35}
+.soc{display:flex;flex-direction:column;gap:8px;min-width:0}.soc .linebar{flex:1;min-height:58px;padding:8px 14px;gap:1px}.linebar.fb{background:#1668d9}
 .linebar small{font-size:13px}
 .gbtn{background:#e8b75f;color:#3d2619}
 .guide{min-height:100vh;background:#f6ede3}
@@ -263,8 +267,11 @@ body.inclass>header,body.inclass>main{display:none}
 </header>
 <main>
   <div class="duo">
-    <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><b>加入原木香<br>官方 LINE 好友</b><small>有問題直接問 ›</small></a>
-    <button type="button" class="linebar gbtn" id="guideBtn"><b>原木香<br>小教室</b><small>選香、保養看這裡 ›</small></button>
+    <div class="soc">
+      <a class="linebar" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener"><b>加 LINE 好友 ›</b><small>有問題直接問</small></a>
+      <a class="linebar fb" href="https://www.facebook.com/YMSWOOD" target="_blank" rel="noopener"><b>追蹤臉書 ›</b><small>看最新消息</small></a>
+    </div>
+    <button type="button" class="linebar gbtn" id="guideBtn"><b>原木香小教室</b><small>選香、保養看這裡 ›</small></button>
   </div>
   <h2>選分類</h2>
   <div class="cats" id="cats"></div>
@@ -366,10 +373,12 @@ body.inclass>header,body.inclass>main{display:none}
 </div>
 <div class="lock" id="lock" hidden role="dialog" aria-labelledby="lockT">
   <h2 id="lockT">原木香</h2>
+  <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%BD%B0%E5%8C%96%E5%B8%82%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5121%E5%B7%B7122%E8%99%9F" target="_blank" rel="noopener">彰化市中山路三段121巷122號<small>看地圖 ›</small></a>
   <div class="lh"><h3>營業時間</h3><table id="lockHours"></table></div>
   <div class="lk">
     <a class="tel" href="tel:0986180050">撥打電話 0986 180 050</a>
-    <a class="line" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener">加入官方 LINE 好友</a>
+    <a class="line" href="https://lin.ee/RA1cRTw" target="_blank" rel="noopener">加 LINE 好友</a>
+    <a class="fb" href="https://www.facebook.com/YMSWOOD" target="_blank" rel="noopener">追蹤臉書</a>
   </div>
   <p class="tap">點一下畫面，繼續查詢商品</p>
 </div>
