@@ -98,7 +98,8 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .btn-add{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--wood2);background:transparent;color:var(--wood2);font-weight:700;font-size:15px;cursor:pointer}
 .step{display:inline-flex;align-items:center;border-radius:20px;background:var(--wood2);color:#fff;overflow:hidden}
 .step button{width:44px;height:40px;border:0;background:transparent;color:#fff;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
-.step b{min-width:30px;text-align:center;font-size:17px}
+.step .qn::placeholder{color:#a3968b;opacity:1}
+.step .qn{width:46px;height:30px;padding:0;border:0;border-radius:8px;background:#fff;color:#22170f;text-align:center;font-size:17px;font-weight:700}
 :root{--wood2txt:light-dark(#5b3a26,#e8d6bb)}
 .btn-add{color:var(--wood2txt);border-color:var(--wood2txt)}
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--wood);color:#f6ede3;box-shadow:0 -2px 10px #0003}
@@ -495,7 +496,7 @@ async function loadStock(){
     OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
     $("wh").textContent = "";   // 不顯示庫存更新時間；只有讀不到庫存時才提示
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
-  render(); renderCart();
+  redraw = true; redrawIdle();
 }
 const avail = sku => OUT ? !OUT.has(sku) : null;
 // （已停用）暢流售價覆蓋：試算表「價格」分頁沒有在更新，價格改為一律用 data.json
@@ -568,9 +569,11 @@ function search(q){
 // 我的清單：{條碼: 數量}，存在這支手機；只給門市人員看，不能結帳
 let CART = store.get("cart", {});
 const qtyOf = sku => CART[sku] || 0;
+let redraw = false;   // 正在輸入數量時先不重畫，輸入完再一起更新
+function redrawIdle(){ if (redraw && !document.activeElement.closest(".qn")) { redraw = false; render(); renderCart(); } }
 function stepper(sku){
   const q = qtyOf(sku);
-  return q ? `<span class="step"><button type="button" data-dec="${esc(sku)}" aria-label="減少">−</button><b>${q}</b><button type="button" data-inc="${esc(sku)}" aria-label="增加">＋</button></span>`
+  return q ? `<span class="step"><button type="button" data-dec="${esc(sku)}" aria-label="減少">−</button><input class="qn" data-qty="${esc(sku)}" value="${q}" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" autocomplete="off" aria-label="數量，可直接輸入"><button type="button" data-inc="${esc(sku)}" aria-label="增加">＋</button></span>`
            : `<button type="button" class="btn-add" data-inc="${esc(sku)}">＋ 加入清單</button>`;
 }
 function setQty(sku, q){ if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); render(); renderCart(); }
@@ -876,6 +879,20 @@ for (const el of [$("list"), $("cartbody"), $("subList")]) el.addEventListener("
   const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
   if (b.dataset.inc) setQty(b.dataset.inc, qtyOf(b.dataset.inc) + 1); else setQty(b.dataset.dec, qtyOf(b.dataset.dec) - 1);
 });
+// 點中間的數字可以直接輸入數量：按「完成」或點別的地方就生效；空白＝維持原本，0＝移出清單，最多 999
+for (const el of [$("list"), $("cartbody"), $("subList")]) {
+  el.addEventListener("focusin", e => { const i = e.target.closest(".qn"); if (i) { i.placeholder = i.value; i.value = ""; } });   // 點進去先清空，原本的數字淡淡顯示
+  el.addEventListener("input", e => { const i = e.target.closest(".qn"); if (i && !e.isComposing) i.value = i.value.normalize("NFKC").replace(/\D/g, ""); });
+  el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".qn")) { e.preventDefault(); e.target.blur(); } });
+  el.addEventListener("focusout", e => {
+    const i = e.target.closest(".qn"); if (!i) return;
+    const sku = i.dataset.qty, v = i.value.normalize("NFKC").replace(/\D/g, ""), q = v === "" ? qtyOf(sku) : Math.min(+v, 999);
+    i.value = q;
+    const det = i.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
+    if (q !== qtyOf(sku)) { if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); redraw = true; }
+    setTimeout(redrawIdle, 300);   // 晚一點重畫，直接點 ＋／− 才不會落空
+  });
+}
 $("cartbody").addEventListener("click", e => { if (e.target.id === "cartclear" && confirm("確定要清空清單嗎？")) { CART = {}; store.set("cart", CART); render(); renderCart(); } });
 $("cartopen").addEventListener("click", () => { renderCart(); $("cart").hidden = false; });
 $("cartclose").addEventListener("click", () => { $("cart").hidden = true; });
