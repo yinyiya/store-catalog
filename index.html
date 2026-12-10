@@ -262,8 +262,8 @@ body.inclass>header,body.inclass>main{display:none}
 .burnin{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 14px;border:1px solid #d9c4a8;border-radius:12px;background:#fff;color:var(--wood);font:inherit;text-align:left;cursor:pointer}
 .burnin b{display:block;font-size:16px;line-height:1.4}.burnin small{display:block;font-size:14px;color:var(--mute)}
 .burnin svg{flex:none;width:38px;height:38px}.burnin::after{content:"›";margin-left:auto;font-size:22px;color:var(--wood2)}
-body.burning{overflow:hidden}body.burning .cartbar,body.burning .totop{display:none}
-body.burning .guide{position:fixed;inset:0;display:flex;flex-direction:column;background:#1d110a}
+html:has(body.burning),body.burning{overflow:hidden;background:#2a1a11}body.burning .cartbar,body.burning .totop{display:none}
+body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;height:min(100svh,var(--see,100svh));display:flex;flex-direction:column;background:#1d110a}
 .burn{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;color:#f6ede3}
 .burn[hidden]{display:none}
 .scene{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:pointer;background:radial-gradient(90% 60% at 50% 62%,#6b4226 0,#3a2113 48%,#1d110a 100%)}
@@ -298,10 +298,10 @@ body.burning .guide{position:fixed;inset:0;display:flex;flex-direction:column;ba
 .gate p{margin:10px 0 14px;font-size:15px;line-height:1.5;color:#6b5647;text-align:center}
 .gate p.no{color:#b3261e;font-weight:700}
 .gate button{width:100%;min-height:52px;border:0;border-radius:12px;background:#e8b75f;color:#3d2619;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
-.bpanel{flex:none;padding:14px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));background:#2a1a11;border-top:1px solid #ffffff1f}
+.bpanel{flex:none;padding:10px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));background:#2a1a11;border-top:1px solid #ffffff1f}
 .bpanel>div{max-width:560px;margin:0 auto}
-.bpanel h2{margin:0;font:700 21px/1.35 "Noto Serif TC",serif;color:#f8e3c0}
-.bpanel p{margin:4px 0 12px;min-height:3em;font-size:16px;line-height:1.5;color:#e8d9c8}
+.bpanel h2{margin:0;font:700 19px/1.35 "Noto Serif TC",serif;color:#f8e3c0}
+.bpanel p{margin:2px 0 10px;min-height:2.9em;font-size:15px;line-height:1.45;color:#e8d9c8}
 .bbtn{display:flex;gap:10px}
 .bbtn button{flex:1;min-height:50px;padding:8px 12px;border:1px solid #e8b75f;border-radius:12px;background:transparent;color:#f8e3c0;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .bbtn button.go{background:#e8b75f;color:#3d2619}
@@ -316,7 +316,7 @@ body.burning .guide{position:fixed;inset:0;display:flex;flex-direction:column;ba
 .fam{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px;border-bottom:1px solid #e6ded5}
 .fam button{min-height:40px;padding:0 13px;border:1px solid #c9ad8a;border-radius:99px;background:#fff;color:#3d2619;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .fam button[aria-pressed=true]{background:#5b3a26;border-color:#5b3a26;color:#fff}
-.slist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px}
+.slist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 120px}
 .slist button{display:block;width:100%;padding:13px 0;border:0;border-bottom:1px solid #eadfce;background:none;color:#3d2619;font:inherit;text-align:left;cursor:pointer}
 .slist b{display:block;font-size:17px}.slist small{display:block;margin-top:3px;font-size:15px;line-height:1.5;color:#6b5647}
 /* 營業時間提醒（台灣時間） */
@@ -1137,16 +1137,17 @@ function otherStick(id, s, age){ const el = stickEl(s.n); place(el, s.x, s.y - 7
 function netOpen(){
   if (bNet || !bMe || $("burnPage").hidden || document.hidden) return;
   clearTimeout(bTimer); let n; try { n = window.TEST_ROOM ? window.TEST_ROOM() : ROOM_URL ? new WebSocket(ROOM_URL) : null; } catch { n = null; }
-  if (!n) return; bNet = n; crowd("連線中…");
+  if (!n) return; bNet = n; crowd("連線中…"); let ok = false; const lost = () => { if (n !== bNet) return; clearInterval(bPing); bNet = null; othersClear(); crowd("連線中斷，重新連線中…"); bTimer = setTimeout(netOpen, Math.min(30000, 2000 * 2 ** bTry++) * (.75 + Math.random() / 2)); };
+  setTimeout(() => { if (!ok && n === bNet) { lost(); n.close(); } }, 8000);   // 訊號不好卡住時，8 秒沒進去就重來
   n.onopen = () => { say({ t: "hello", ...bMe }); bPing = setInterval(() => { if (n.readyState === 1) n.send("ping"); }, 30000); };
   n.onmessage = e => {
     if (n !== bNet || e.data === "pong") return; let m; try { m = JSON.parse(e.data); } catch { return; }
-    if (m.t === "welcome") { bTry = 0; othersClear(); folk.get("me").el.firstChild.textContent = m.name; m.people.forEach(otherIn); }
+    if (m.t === "welcome") { ok = true; bTry = 0; othersClear(); folk.get("me").el.firstChild.textContent = m.name; m.people.forEach(otherIn); }
     else if (m.t === "join") otherIn(m.p); else if (m.t === "leave") folkDrop(m.id);
     else if (m.t === "stick" && folk.has(m.id)) { otherStick(m.id, m.s, 0); bow(folk.get(m.id)); }
     crowdNow();
   };
-  n.onclose = () => { if (n !== bNet) return; clearInterval(bPing); bNet = null; othersClear(); crowd("連線中斷，重新連線中…"); bTimer = setTimeout(netOpen, Math.min(30000, 2000 * 2 ** bTry++) * (.75 + Math.random() / 2)); };
+  n.onclose = lost;
 }
 function netClose(){ clearTimeout(bTimer); clearInterval(bPing); bTry = 0; const n = bNet; bNet = null; if (n) n.close(); othersClear(); crowd(""); }
 window.onLock = netClose;   // 待機畫面出現就離開香爐，不讓別人看到空人
@@ -1197,7 +1198,11 @@ function burnFrame(now){
 }
 const burnGo = () => { if (!bRaf) bRaf = requestAnimationFrame(burnFrame); };
 document.addEventListener("visibilitychange", burnGo);
-function burnShow(on){ $("burnPage").hidden = !on; document.body.classList.toggle("burning", on); if (on) { burnText(); burnGo(); netOpen(); } else { $("pickbg").hidden = true; netClose(); } }
+// 手機瀏覽器的工具列會浮在畫面上，只用看得到的高度；打字時鍵盤跳出來就先不動
+function burnFit(){ const v = window.visualViewport; if (v && v.scale < 1.05 && document.activeElement !== $("gName")) $("guide").style.setProperty("--see", Math.round(v.height) + "px"); }
+if (window.visualViewport) visualViewport.addEventListener("resize", burnFit);
+$("gName").addEventListener("blur", () => setTimeout(burnFit, 400));
+function burnShow(on){ if (on) burnFit();  $("burnPage").hidden = !on; document.body.classList.toggle("burning", on); if (on) { burnText(); burnGo(); netOpen(); } else { $("pickbg").hidden = true; netClose(); } }
 function pickDraw(){
   $("fam").innerHTML = FAM_SHOW.filter(f => bScents().some(n => famOf(n).name === f)).map(f => `<button type="button" data-f="${esc(f)}" aria-pressed="${f === bFam}">${esc(f)}</button>`).join("");
   $("slist").innerHTML = bScents().filter(n => famOf(n).name === bFam).map(n => `<button type="button" data-n="${esc(n)}"><b>${esc(n)}</b><small>${esc(SCENT[n])}</small></button>`).join("") || `<p>香味載入中…</p>`;
