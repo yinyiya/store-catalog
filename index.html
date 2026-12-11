@@ -358,6 +358,23 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .rtop p{margin:3px 0 0;font-size:15px;line-height:1.4;color:#e8d9c8}.rtop.full b,.rtop.full p{color:#f2b356}.rtop.full p{font-weight:700}
 #rCv{pointer-events:auto;touch-action:none;outline-offset:-4px}#rCv:focus-visible{outline:3px solid #f2b356}.wbuy button:disabled{opacity:.5}
 @media(max-height:560px){.rtop{padding:4px 16px}.rtop b{font-size:38px}}
+/* 打香篆（#seal） */
+#sScene{cursor:default;background:radial-gradient(80% 60% at 50% 50%,#7a5433 0,#48301d 55%,#20130b 100%)}#sealPage [hidden]{display:none}
+#sCv{pointer-events:auto;touch-action:none}#sealPage .whint{max-width:none;right:auto}
+.sstep{position:absolute;z-index:1;right:10px;top:10px;margin:0;padding:8px 12px;border-radius:99px;background:#1d110ac7;color:#f8e3c0;font-size:14px;line-height:1.3;pointer-events:none}
+.spick{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:12px;padding:16px max(4vw,16px);overflow-y:auto;background:#1d110ae0;cursor:default;touch-action:pan-y}
+.spick h2{margin:0;font:700 22px/1.4 "Noto Serif TC",serif;color:#f8e3c0;text-align:center}.spick p{margin:0;font-size:15px;line-height:1.6;color:#e8d9c8;text-align:center}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px;margin:0 auto}
+.sgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;border:1px solid #ffffff3d;border-radius:14px;background:#2a1a11;color:#f6ede3;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.scene .sgrid canvas{position:static;width:74px;height:74px}.sgrid small{font-size:14px;font-weight:400;color:#cdb89c}.sgrid button:active{border-color:#e8b75f}
+.sgrid button{text-wrap:balance;line-height:1.35}.sgrid h3{grid-column:1/-1;margin:8px 0 0;font-size:17px;color:#f2b356}.sgrid h3:first-child{margin-top:0}
+.stool{display:flex;gap:8px;margin:0 0 10px}.stool>div{flex:1;display:flex;border:1px solid #ffffff4d;border-radius:12px;overflow:hidden}
+.stool button{flex:1;min-height:46px;padding:0 4px;border:0;background:transparent;color:#f6ede3;font:inherit;font-size:16px;white-space:nowrap;cursor:pointer}.stool button[aria-pressed=true]{background:#e8b75f;color:#3d2619;font-weight:700}
+#sealPage .bpanel p{min-height:2.9em;margin-bottom:8px}
+.sres{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin:6px 0 8px}
+.sres .num{grid-row:span 5;min-width:98px;text-align:center;font:700 52px/1 "Noto Serif TC",serif;color:#f8e3c0}.sres .num small{display:block;margin-top:6px;font:700 15px/1.3 "Noto Sans TC",sans-serif;color:#f2b356}
+.sres .sbar{display:grid;grid-template-columns:4.6em 1fr 2.2em;gap:8px;align-items:center;font-size:14px;color:#e8d9c8}.sres .sbar i{display:block;height:8px;border-radius:9px;background:#ffffff24;overflow:hidden}.sres .sbar i::after{content:"";display:block;height:100%;width:var(--v);border-radius:9px;background:#e8b75f}.sres .sbar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:350px){#sPanel .bbtn button{padding-left:4px;padding-right:4px;font-size:16px;white-space:nowrap}.stool button{letter-spacing:-.02em}.sgrid{gap:7px}.scene .sgrid canvas{width:60px;height:60px}.stool button{font-size:15px}.sres{column-gap:10px}.sres .num{min-width:78px;font-size:44px}}
 .pickbg{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;background:#0009}
 .pickbg[hidden]{display:none}
 .pick1{display:flex;flex-direction:column;width:100%;max-width:640px;height:84vh;height:84dvh;margin:0 auto;border-radius:18px 18px 0 0;background:#fbf7f1;color:#3d2619;overflow:hidden}
@@ -549,6 +566,19 @@ body:has(.burn:not([hidden])) .upd{display:none}
         <div class="wbuy"><span id="rInfo"></span><button type="button" id="rSee">看商品</button><button type="button" id="rZero">重新數</button></div>
       </div></div>
     </div>
+    <div class="burn" id="sealPage" hidden>
+      <div class="scene" id="sScene"><canvas id="sGl" aria-hidden="true"></canvas><canvas id="sCv" role="img" aria-label="香爐"></canvas>
+        <p class="whint" id="sMeter" role="status" hidden></p><p class="sstep" id="sStep" hidden></p>
+        <div class="spick" id="sPick"><h2>選一款香篆</h2><p>鋪香灰、壓平、填香粉、點香，<br>自己打一爐香，最後幫你打分數。</p><div class="sgrid" id="sGrid"></div></div>
+      </div>
+      <div class="bpanel" id="sPanel" hidden><div>
+        <h2 id="sT"></h2>
+        <div class="sres" id="sRes" hidden></div>
+        <p id="sTip"></p>
+        <div class="stool" id="sTools" hidden></div>
+        <div class="bbtn"><button type="button" id="sAlt" hidden>看商品</button><button type="button" id="sOther" hidden>換一款</button><button type="button" class="go" id="sGo"></button></div>
+      </div></div>
+    </div>
     <div class="gbody" id="classPage">
     <h2>你想了解什麼？</h2>
     <details name="lesson"><summary>新手找香</summary><div class="ls">
@@ -621,6 +651,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
     </div></details>
     <button type="button" class="burnin" id="burnBtn"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 22V8M20 22V5M26 22V8" stroke="#a8743f" stroke-width="2" stroke-linecap="round"/><g fill="#e2541b"><circle cx="14" cy="8" r="1.8"/><circle cx="20" cy="5" r="1.8"/><circle cx="26" cy="8" r="1.8"/></g><path d="M7 22H33L31 26Q33 35 20 35T9 26Z" fill="#c98d5a" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 34l-2 4M27 34l2 4" stroke="#5b3a26" stroke-width="2" stroke-linecap="round"/></svg><span><b>插一支香</b><small>選喜歡的香味，插進香爐拜一拜</small></span></button>
     <button type="button" class="burnin" id="tossBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M17 5C5 8 3 29 16 34C13 25 13 14 17 5Z" fill="#c98a4b"/><path d="M21 4C33 8 35 29 22 33C25 24 25 13 21 4Z" fill="#8d4a25"/><path d="M26 11C29 16 29 22 27 26" fill="none" stroke="#e0a066" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>擲筊</b><small>心裡想好要問的事，搖一搖手機</small></span></button>
+    <button type="button" class="burnin" id="sealBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="20" r="15" fill="#d9a955" stroke="#5b3a26" stroke-width="1.6"/><path d="M17 10H12V15H16V19H9M21 10H26V15H22V19H29M10 24H17V30M28 24H21V30M19 8V12" fill="none" stroke="#5b3a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>打香篆</b><small>鋪香灰、填香粉、點香，看你能打幾分</small></span></button>
     <button type="button" class="burnin" id="wearBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="#b4502a" stroke="#6b2712" stroke-width="1.3"><circle cx="19" cy="6" r="4.300"/><circle cx="28.200" cy="9.800" r="4.300"/><circle cx="32" cy="19" r="4.300"/><circle cx="28.200" cy="28.200" r="4.300"/><circle cx="19" cy="32" r="4.300"/><circle cx="9.800" cy="28.200" r="4.300"/><circle cx="6" cy="19" r="4.300"/><circle cx="9.800" cy="9.800" r="4.300"/></g></svg><span><b>試戴佛珠、盤珠</b><small>拍下自己的手戴戴看，或盤 108 顆佛珠</small></span></button>
     </div>
   </section>
@@ -760,7 +791,7 @@ async function loadStock(){
     OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
     $("wh").textContent = "";   // 不顯示庫存更新時間；只有讀不到庫存時才提示
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
-  redraw = true; redrawIdle(); if (wPhoto && !$("wearPage").hidden) wearText(); if (!$("rollPage").hidden) rollText();
+  redraw = true; redrawIdle(); if (wPhoto && !$("wearPage").hidden) wearText(); if (!$("rollPage").hidden) rollText(); if (!$("sealPage").hidden && !sg) sealPickShow();
 }
 // 套組（data.json 的 k）：每一組裡至少一個條碼有貨，整套才算有貨；w 是套組內含的精油名稱
 const NEED = new Map();
@@ -1144,11 +1175,11 @@ try { history.scrollRestoration = "manual"; } catch {}
 function openGuide(on){
   const was = !$("guide").hidden; if (on === was) return;
   if (!on) classY = scrollY;
-  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN, on && (location.hash === TOSS || location.hash === WEAR || location.hash === ROLL)); tossShow(on && location.hash === TOSS); wearShow(on && location.hash === WEAR); rollShow(on && location.hash === ROLL);
+  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN, on && (location.hash === TOSS || location.hash === WEAR || location.hash === ROLL || location.hash === SEAL)); sealShowPage(on && location.hash === SEAL); tossShow(on && location.hash === TOSS); wearShow(on && location.hash === WEAR); rollShow(on && location.hash === ROLL);
   scrollTo(0, on ? classY : mainY); toTop();
 }
 // 小教室的下一頁（#worship 拜拜用、#incense 薰香用）：每個用途各自的下拉
-const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || location.hash === TOSS || location.hash === WEAR || location.hash === ROLL || !!subOf(); let subUse = null;
+const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || location.hash === TOSS || location.hash === WEAR || location.hash === ROLL || location.hash === SEAL || !!subOf(); let subUse = null;
 // 下拉選單前面的小圖案（自己畫的，有表情）：名稱對應 groups 的 name，沒有對應的就不顯示
 const FACE = (y, zz) => `<g fill="none" stroke="#5b3a26" stroke-width="1.7" stroke-linecap="round">${zz ? `<path d="M13.5 ${y}q1.8 1.8 3.6 0M22.9 ${y}q1.8 1.8 3.6 0"/>` : `<path d="M15.5 ${y}v.6M24.5 ${y}v.6" stroke-width="2.8"/>`}<path d="M18 ${y + 3}q2 2 4 0"/></g><g fill="#f08f86" opacity=".65"><circle cx="11.8" cy="${y + 3}" r="1.8"/><circle cx="28.2" cy="${y + 3}" r="1.8"/></g>`;
 const SHAPE = (d, fill) => `<path d="${d}" fill="${fill}" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/>`;
@@ -1182,7 +1213,7 @@ function fillSub(){
   });
 }
 // ── 插一支香（#burn）：選香味 → 拖到或點在香爐上 → 冒煙、慢慢燒短。一次一支，可以一直加 ──
-const WEAR = "#wear", ROLL = "#roll", TOSS = "#toss", BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
+const WEAR = "#wear", ROLL = "#roll", SEAL = "#seal", TOSS = "#toss", BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
 const FAMS = [   // 由上往下比對，先符合的先算；col 是香枝顏色
   { name: "降真香", re: /降/, col: "#8a4a2c" }, { name: "沉香", re: /沉|棋楠|惠安/, col: "#6f4a2b" }, { name: "檀香", re: /檀香/, col: "#c08a4e" },
   { name: "肖楠", re: /肖楠/, col: "#a8743f" }, { name: "花香", re: /花|茉莉|玉蘭/, col: "#cfa257" }, { name: "檜木・柏・杉", re: /檜|柏|杉/, col: "#b98349" }, { name: "草木・其他", re: /./, col: "#9a7a48" }
@@ -1821,8 +1852,292 @@ $("rSize").addEventListener("click", e => { const b = e.target.closest("button")
 $("rZero").addEventListener("click", () => { if (confirm("確定要從 0 重新數嗎？")) rollZero(); });
 $("rSee").addEventListener("click", () => { const n = rName; leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => keyOf(it) === "佛珠|" + n), n); setBack(true); });
 if (window.ResizeObserver) new ResizeObserver(rollGo).observe($("rCv"));
+// ── 打香篆（#seal）：鋪香灰 → 灰壓壓平 → 放香篆 → 填香粉、抹平 → 輕敲提起 → 點香 → 評分 ──
+// 圖案是從店裡商品照片轉正後取出的溝槽（192×192，一段黑一段白的長度），只列出目前有貨的款式
+const SEAL_AL = "#$%&'()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}", SEAL_M = {
+  xi: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#H.}#}#(1+)}#s1+.}#c&+1*1}#]*)1,1}#X-)0-1}#V/)-10,$}#J1),5-*(}#F3),6,*+}#A5),6,*-}#>6)-5,)0}#9,\'+)/3,)1}#6+*+)1-0)3}#3*,+)1,1)5}#0).+*1*2)7}#,)/,*1*2)8}#*)/--.)3),$/}#((//0+)2*+\'/}#%\'/10+)1++).|(.30+)+1+*/y(-6/+)+1+,.w\'/=(,)+1,,.u\'/L)+1---s\'0L),//-.p\'2K)G--n\'6G*H--l\'@?*J,-j(M0,J,-h*T&/J,-g,dI--e9_B--cH]5/-aT])1-_ah,acf,hZ,/O,tM+=D,}#%B*F:-}#,9*R.-}#8-*jT)[+*kR5P+*kQ@H*),(^PK;+)+6POW0+)+BEOn)+N8Nn*+Z*P\'-_*,}#3\'8T*5}#*&EI*@y\'O?*Lm\'Z2,Wa&g&.eR\')2bnG\');ahE&)F^bC\')U[SC&*_aGB&)gf;A\')+)X-)]3@\')*6L+7W,@&)+@C+@P+?\')+J9*KF+>\')+V-*U;+>\').U*+_2+>\'(;I*+g,*>&*D?+++&(/K**=\'*E=+,*CB)+;\'*F+/%-,*L8**;\'+F*;,*T0**;\'0A*:-+X*+*;\'97*9/+Y\',*;\'C.*812Q\'-);\'F+*737K\'-):)F**+%,58.$=(,):/@)**D7+4/)+):77)*)F6+G,\';C+**)J2*I+\';R*)Q++I*(;Q**Q*+I*)EG*+Q(,I*)M>+4H(,).7+(U5+6F(,(24+(b(-7D*+\'?(,(r75+\'++\'M(x238+(L(9,[/0:**K(93X+/;*,I(9=Q*-=*5@(9GH),>*A4(9Q>),>*J*)9Y5*+-+*,V9*&Y*+*,?U9(2_*,AR;\'=T*,HK;\'EL*,QB;(HG+.Z5=(NA+5}#&)T8,Cs)d).Kj),)fUa(+2^aT)*=VhJ)*GRiC)*NX_?*)WXU@)*cUM@*).%]TFA)*,3WU=A*)+=WV2B**+EVU+C*)+JZN)C**+UUG(E*)+^W>\'E**+1$TY4\'F)++.-RX/\'G**+.5RR-\'H**+-?OL-\'H+*+,FT@,\'J**,,F]6+(J+*+-F-(R/,\'L*++-E,2K-+(M**,-D+;C,,\'N+*,-D*D9,,(O*+,.B*H5,,\'Q*+,.1),*J2,,(Q++,.0*+*J1,,(S*,,./*+*J0-+(U*,,..*+*+\'>/-,(V*+,0,*+**);/.+(W++,0*++***9/.+)X++-.**,***70.,(Z*-,-)+,***51.,(]*.,+)+,***31/,(_*.,*)++*+*120+)a*/,()++*+*/3/,)c*/-%*++*+*-30-(e*/5++*+*,21-(g*03++*+*+12-(i*01,+*+*+/3-)j*00,*++*+.3-)l*1.,*++*+,3-*n+1,,*++*+)5-*p+2*,),+*,$8-*r+3(,),+*A.*u+3&,),+*?.+x*?*++*>.+z+=*+*+:/,|,:*+*+80,}#$-8*+*+61+}#(-6*+*+32,}#*-5*+*+03-}#-.2*+*,,4.}#//0*+*.%7.}#3/.*+*C/}#50,*+*@1}#81)**+>1}#=2$,**;2}#A:**75}#C9**46}#H6*+,:}#M3+J}#Q1+H}#V.+E}#]*,C}#q>}#v9}#{/}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#J',
+  shou: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#E%}#}#0.}#r*-1}#m.+3}#i2*4}#e5*5,&}#S8)6++}#M:)+&+*.}#I0(*)*\'+)2}#D.-))*(*)4}#@./))*())7}#;,3))*())9}#8,4))*()):}#5,6))*())*(0}#1+8*))(*)**0}#.*:*))(*)*,/}#,)=*))(*)*..}#)*>*))(*)*0.}#&)@*))(*)*1.}#$)/+,))*(*)*3.{(0-+))*(*))5.x)//+))*(*))7-v).2*))*(*))8-t(/3*))*()*):-q(.5)*)*())*;-o(-7)*)))))*=-m(-8)*))(*)*,).-k(-.\'*)*))(*)*+,--i(--)*)*))(*)**.--h\'--*+(*))(*)*)0.,f\',-,,%,(*(*)*)2-,d\',--6)*(*)*)3-,b\',-/5)*(*)*)4-+a\',,15)*()**)5-+_\'+,33**()**)6,,]\',+52**()*+\'+\',,,Z\',+9-,*()*7(,,,X\',+@&.*\'**6*,,+X\',+N)(**6+,,+V\',-M)(*+5,,,+U&-.L)(*,3.,++T\'-4F)(*-10+,+R\'/>:*(*0-2+,+Q\'0G0*(*K+++P\'2N\'+(*L+++O\'3Y(*L+,+M\';R(+L+++M\'CJ)-K+++K(N?)7B*++K)T6*@9+++I/W-,H0,+*I7eP&-++GA^[,*HHZV,+HPYN-*JXZB.*RXY:.+WY[/1*aSu+iK-)e*rB+5Y*B\'V:)>R+@1V1)HI*@9T+)NC*?BN*(Z7+>JF*(,$W0+>Q>+(+2R\',>X5,(+:W>(+R,-)+DN=(3^*+JH=(=S,+R?=(EJ-,W7>(KB1,]/?(Q:31}#%*]+69v/uAm9lJdCeO]JbSTPcUPQdTOTcPRTbLWPfFcFm>j?t6p95+_/=)W233[+:2V-0?S*9;P,.FN)9CK*,QE)9IF**[;)9P?*)f3)9,$N6*)--V,*:).L0*),7];(5O&+)+@U;(>R)*GO;(AO)*PF;)HF*+V?;)O?*1Z3=)X4+7_\'@(a,-@w)sHo)0-]Ng).6WS_*->UVW),GUWN),NWTH*+UVQF)+,&NXLD),*.I_EC*+*6Bg=D)++;;,.W6D*+*B6*6W/D*,*I.*>T+E*+*M*)FN)F*,*L*)NF)G*++L))V>)G*,*L))]7(I*,*3&7))*,N5(I+++0.1)))5H2(K*,*/2-*(*;B1)K+,*-4,*(*F80(M*-*,5+*(*M1/)N*,+*6+*(*Q-/(O*-+)7**(*R,.)P*-+(,$-**(*R,.(R*,,\'*(+*))*-*A,-)R*-5***))),1:,-)T*-4***))),37--(V*-3***)))+55--)V+-2*)**))+63--)X+-1*)**))+62-.)Y*./+)**(**80-.)[*/-****(**8...)^*/++***(***)+-./(a*0(,)+*(***)+,./)a+>)+*(******//)c+=)+*(*****(0/)e+;)+*(**)++&0/)g+:)+))**)+90)i+9)**)**)+80*j,7)**)**)+70*l,6)**)**)+51*n,5(+*(***+41*q+4(+*(***,11+s,1)+*(***,/2+u,0)+*(***-,3+w,/)+*(***/\'4,z,-)+*(***D+}-+)+*(***B,}#%-*)+))***A,}#\'.\'*+))***?-}#*7***(+*=-}#-6**+&,*;-}#04**7*8/}#23**7)7/}#61**7)5/}#:.+*7)21}#>+,+6)/2}#B(-,5**4}#S/1,%6}#U3-@}#W4-=}#Y5,9}#^4,6}#d2-2}#i/0-}#r&}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#]',
+  yun: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#d0}#}:}#uA}#oG}#iM}#dP}#aT}#]W}#X[}#T_}#Rb}#Pe}#M@&F}#K;5=}#I9;:}#G8A8}#E7D8}#C7G7}#B5K5}#A4N5}#?4Q4}#>3S3}#=2V3}#;1X3}#91Z2}#81]2}#52_1}#11$&b0}#*6i0}#\'7k/}#%8l0|9m0{9o0x:p0w:q1u6w1r7x2p6{2n5}4k5}#%4i5}#&6g3S4A7d2R;=8b2PA;9_1NG99]1NJ8:Z0NL89Z/MO98X/M30398W/L/:/:7V.L.>.;7T/L+E*>6S.L+H)>6R.K+I(A4Q.L*I)B4P.K*I)D3P-L)H+E3N.K*I*E3N.K,G)G3M-K/G&I2M-K/r2L-K/r2K-K0s1K-K/t1K-K/u1J-J0u1J-J/v1J-J/v1J-J/v1I.J/w0I.J/w0I.J/w0I.J/w1H/I/w1H/I/w1H/I/w1H/I/w0I/I0u1I0H0u1J/H0u1J/H1s2J0G1s1K0H1q2L0G1q2L1F2o3M0G1o2N1F2m3N2E3k3P1F3i4Q1F4f5Q3D58+E5S3D631A5U3D8-6>6U4DX87W5CZ29X7B],;Z9@}#$[;>|^?:zaA8xbB8vdB9sgA9qi@=ll@?hn?C,&\'-Fq>c@u;f9y;g4}#%8k*}#-7}#}#$4}#}#%4}#}#&2}#}#\'2}#}#&3}#}#%4}#}#%4}#}#$4}#}#$5}#}#$5}#}6}#}6}#|7V6}#47OC}#/8KI}#,8GP}#)9CT}#\';@X}#%>:]}#$A2c}#$F&j}#$}#4}#%}#3}#&}#2}#\'}#0}#*q,0}#,h9*}#/_D%}#1Z}#YT}#_P}#fJ}#lD}#q?}#x5}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#r',
+  zheng: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#c)}#}#-.}#}#(2}#}#%5}#|7H)}#N8E/}#K+)+B3}#H+++@5}#%%C*-*?7|)A)/*=9z,>*/*=,(,x/;*0);+,+v1:*0);*.+t48*/*:+/*t76*.*:*0+s85*.*:*1*t:3*,*;*1*t=1+),;*1*u?/*(,>)1*v-&3,+\'+?*0*w,+2(+&,?+.*y-*?&+A+,+z-*>&+A++,{-+;&+B+(-}.,8&2;*\'.}#%.-4\':3+%.}#\'/2-(F&,%-}#)05%+R%+}#-0@P%+}#/0DJ%+}#02JA%-}#03Q5\'1}#-4W+(4}#,8a6}#,;Z8k)8IL8h,8X>8e/8_76c2:b44b4=c21b6@a2.b8MT1+$\'[:ZH1\'%([=aC4*Z-%2e?1*[-&5e;/+[-(>^8-,[.(HV6++].*NP4+*^/+NQ1+*^/-MR/**_00JR.*)b15CS,**b2I.?*0,*)d3H-=-/+*)f4G,;./+*(i4F+91.**(jK/*92-**)jM-*73-*+(mL++64,*+(pK**64,+*(sI)+4+\'*++*(}#\')*.)+3*))*++(}#8+)*3*)*)++(}#:))*2*++$-,)}#:)))2*+5-)}#;()*0*,4.)N(f(*)0*,3.*L,d(*)/+-1/*L.b(*)/*.0/*M0^)*).+1\'5*L2[**).+G+L4X+*)-+G,L6T,+(-+G,M?I/+(-*G,N*\';;3,(,*F-P)(D,8,)++D/P))b-)+*B1Q**]/)**4?R+-U1*)*4@S*4K4*(+3?U+9?9+\'+4>W+C.?+\',3;[+i,\'+48_,,\'X,\',4+n,*0N-\',5*p,(7F/&,6)r+(?;1&,7)s+(@54&,8*s+\'A,:\',9*t*(A*:\',:*t+\'A)9(,:+u+\',)1(7(-;+v*(+/,\'5)->*w*(*0+\'0--?*w*(+0+\',/-@*x*(+0*\'+..A)y+(*0+\'*-.B)z+\'+0*(**.D*z*(+/*(+(.0\'3*z+\'+0*(81)2*{*(+/*)61+1*{+(+/*)41,1*|*(+/+(31.0*}*(+.+)11/0*}+\',.+).200*}#$+\'+.+++13/*}#$+(+.*A5.*}#%+\'+.+?6.*}#%+(+.*>8-*}#&+(+-+:/&,,*}#\'*(+.*9/(,+*}#\'+(+-+7/*,**}#(+\',,,40,,)*}#(+(,,,20-,))}#*+(+-,/10*)(}#++(,,.+13))(}#,+(,,C5(*%}#/*(,-@9%}#:)),->}#T*)+.:}#W)),/6}#Y)*+03}#])*+2.}#_*),}#z)*+}#z*),}#z)*+}#z*),}#z)*+}#z)++}#y**,}#y)++}#y**,}#y**+}#y**,}#x*++}#y**,}#x*++}#x*+,}#w*,+}#w*,,}#w*,+}#w++,}#v+,+}#w++,}#v-*,}#v-),}#w.\'-}#w;}#y:}#y9}#z8}#|6}#}#%2}#}#).}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#o',
+  fu: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#A(}#H;3F}#?A1J}#9D/N}#5E/P}#1G0Q}#-I0R}#+J1S}#(I4-83}#%,v2}+{1z*}#$1x)}#\'1u+}#\'2s,}#\'3q.YZoT2^mV0_lW0ajY/ajY/aiZ/_jZ/^mX/-}#p,/,}#q,/,}#q,/,}#q,/,}#q,/,}#=&$&N-/d_b/f]b/f[c/gZc/gZc/gZc0fZb2eZ7+&(8b&*/Y,}#E-Y+}#G,Y+}#G,Y+}#G,Y+}#G,Y+}#G,Y-$\'}#@,Ya790=Yb4dYc2eYc2eYd0fYd0fZc/fa^//\'R}#8-/,}#q,/+}#r,/+}#r,/+}#r+0,}#8%X+0,}#7+S+0,}#6R.*0-}#5T++1;}#%U++1lOV*+1mNV*+1nMV*+2mNU+*3lN+D,+*5jN*F++*H97+M+F++*O(C*M+F++*u*M+F++*u)N*G++*u)N*G*,*u*M*H),*u*M*H*++t+L*,(9**,t+L*+6,**,t+L*+7+**+36P+L),8***+29.8-+L),8***+1:-:,+L),8***+1;,;++L(-8**+*1;,;++L(-,%-**+*1;,;,*L(-+\',)+++0;,;,*L(-*)+)+++0;,;,*L(-*)+)+*,0;+=,*M(,*)+)+*,1+),,-\'-,*M)*+)+)+*,1+*+,,),,*L**+)+)+*+2+*+,++,+*L**+)+)++*2++*,++,++K**+)+)+++1++*,++,++K**+)+)+++1++*,++,++K**+)+)+++1++*,++,++K+)+)+)+++1++*,++,,*K+)+)+)+++1++*,++,,*K+)+)+)+++1++*,++,,+J**+)+)+++1*,*,+,+,+J**+)+)+++1*,+++,+,+J**+)+)+++1*,+++,+,+J**+(,**++1*,++,++,+J**+(,)+++1*,++,++,+J**+(,)+++1*,++,++,+J+)+(,)+++1*,++,++,+J+)+)+)+++1*,++,++,+J**+),(+++1++++,++,+J**+)-\'+++1++++,++,+J**,)-&+++1++++,++,+J*++)8++1+++,++,++K**+*7++1+++,++,++K**,*6++1+++,++,++K*+++5++1+++,+,+++L)+,+4++1+++,+,+++L*++,3++1+++,++,+*M,),,2++1+++,++,+*M,*,..,+1+++,++,+)N,*-/,,+1+++,+,++)O,*-A+1+++,+,+*)P,*-A+1+,*,+,+*)Q*,-@,0+,*,+,+))R\'0.>,0+,*,+,+(*S%2/;,0,+*,+,,%+U$308-0,+*,,+5m/5-0,++,++5n8+-0,++,++4qI0,++,++4sG0,++,++3wD0,++,+,1zB0,++,+,0}#%>1+++,+,0}#,61+++,+,/}#211+++,+,.}#5.2+++,+,-}#9)4+++,+,,}#R+++,+,,}#R+++,+,+v$Y+++,+,*w(U+++-*,)y*R+++-*-\'{,O+++-*-%}#$7C+++-+}#1B6++,+,}#2M\'.+,+,}#3[,,)-}#3[,=}#3[,;}#5Y-;}#9U-;}#IE/:}#P;19}#{6}#}#$2}#}#.&}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#l',
+  mi: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#K+}#nF}#jJ}#hJ}#iJ}#?\'0-/A}#2A-..+.*}#$S,/-)1)|V+0,)1){W1*,)1*yA4*1+(2+2o3D).D*4m)$*F)-E*5l(&);3,F*6k(&(:5+F+7j(\'\'/&+5+97+\'+j(&(.\'*6**H)+)j(&(.((7*)I),(j(&(.((**)*)I),(j)%(.((),(+(\'&.\'2),)j(%(.((),(+(&(,)2(,)j(%(,*()-\'+)%)*+1(,)j(&((-(+,$-F,(,)j(&(\'.),5G+(,)j(&(\'.)-5G*(-(j(&((-)-(&-G*(-(j(&(++)+)\'.F)(-(j(&(-),&+(5%5))),(j(&(-)7(J))),\'k(&(.(6)4%/%)())-%l(&(-)5*3\'-(\'())x(&),)+43(,)&())x(&8*62)*+$)))-&k(&7*61B))-\'j(&7*6,G))-(i(\'5*8*H*(-(i((3+****G+(-(i(*\'5),))F-),(i(A),))3)+1),(i)@),)))%),)2),(i)@*+))(\'(-\'3),)h>+,*\'*(\'(-\'3),)h?*-)\'*(\'(-\'4(,)i?*-(\'*(\'(-\'4(,)i@*+)\'*(\'(-\'4(,)j?+)*\'*(\'),\'4(-(}#%)8\'*(\'),\'4(-(}#&(8\'*(\'),(3(-(}#&(8\'*\')(,)2(-(}#&(8\'+&)\'-2)(,)}#%)9%-$*\'.2)&-)p8N\'.2)%-*hAN\'/15)hAO\'1-6)i@Q%O)i,$/}#-(j)}#>(j(}#>)j(}#;+j(}#64f(}#65e*)>Q(96dKN.75eK-/,D7*fI+3)G8)k*$+$+04)H7)l\'\'((\'15(5\'27)k((\'(\'14)2**&(7)j)(\'(0\'*3,1))%7*c0(\'(1&)4)4))&-3b1(\')1%)4)5((\',3d/)()/&)4)5(((*4e*-(*.&*&&-)\'&.(((*5u(92*)\'\'-(())()*s+)(-3*(\'\'-\'))()+(hD,2*(\'(-&))((,(fG,%%-*(\'(-&))(),\'eH6\'*\'((-&*((),\'e8\'%%*7\')\'((-&*())+(c++(.(7\')\'((-\')()+)(c).\'.\'7()\'((-\')()-\'(c).\'-).0)(\'(-\')(*,\'(c(0&++,2)(\'(-(((++\')b(0&(.+2*(\'(-(((,*((b(0&(/*1+(\'),(((8(b(0\'\'0(1-\'\'),(((8(b(0\'\')&\'()5\'\'),()\'8\'c(0\'\')&\'((6\'\'),()(7&d(0\'&)\'\'(\'7\'\'),()(7&e\'0\'&((\'(\'7\'\'*+)((7&e\'0\'0\'(\'7\'(7((6(d\'0\'0\'(\'-&*\'(7((.1c\'0\'0\'(\'-\')\'(7((,4b\'0\'0(\'\'-\')()5((,4b\'0\'0(\'\'-\')(,2((+5b(/\'0\'((,\')(4*((+5b(/\'/(((,(((5)()*)))b(/\'.)(\'-)&)5)(*\'*+(b\'0\').&)-26()4+(b\'0\'(8-26)(4+(b\'0\'(8-26)(4+(b\'0\'(9,26)(4+)a\'0\'()&0,26)(5+(a\'1&((\'(&)+)&)6)(*\',)(a&2&(\'((&)+(((7(())-\'(a\'0\'(&)\'(\',(()6(((+,\'(a\'0\'1\'(\',)((6(((,+\'(a\'0\'1&*%,*((6(((-*\'(a\'1&1&*%)-((6(((8(a\'1&1&1.((6(()7(a\'1&1&1-)(4*()7(a\'2$3%3+)()5()7)a&D%5(*((6)(7)b$h\'(5*(8(}#L\')4*(8(}#W1.$:(}#}#0\'}#}#2%}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#o',
+  lu: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#53}#}>:,}#QA8D}#9B7G}#5D7H}#3E8I}#/1&49K}#,.V$$F}#*-r0}#(-w.}#%-y.}.{-{0{-zLa-xV/2:.xV,XwW+YwV+YxU*Z}#7;*Z}#G,*Z}#H+*,5=}#K**+}#y***}#z***}#D4F+*+}#BT%-*,}#@c*.}#>c*H}#$c*cec*ec,%U,eb*=?.ea*S%2d_*qX_*}#86_+}#B,_,}#B+_5}#9*_Ut+^bi+_b-8G+_c+S,,ab+gf[+g}#%B+g}#51+f}#=+++.Q}#>*+*>C}#>*+*P.}#@*+*}#B/M**+}#AB:++*}#@d++}#?d+-}#=d+?}#+d+Xld+ea*7F,f_)K2.f^)id^)zQ^)}#/B^*}#?1^,}#A.]4}#:,]5./%(v+]6,Ck+]6+F.)W*^5+G,5L*a3+G+7.20*h,+G+8,6-*j*+G+8,7-)k)+,1/+9+8,)k)++6++9+8+*k)+*8*+9+8+*k)+*8*++(,+8+*j+**8*+**++,%.+)^6**8*+**+*,(,+)]6+*7++**+*+),+)[7+*5-+*+**+*++)[7+*+7+*+***+++)[7+**8+*+*+)+++*Z6,)+8+*+*+)+++*Z5-)+8+*+*+**++*Z+7)+8+**++**++*Z*7*+7,**++**++*Z)8*+6-*+*+**++*Z)8*++8*+*+*+*+*Y+7*+*9*+*+*+*+*Y+7*+*9*+*+*+*+*Y,6*+*9*+*+*+*+*Y3/*+*9*+*+*+*+*Y6,*++8*+*+*+*+*Z6+*+,7*+*+*+*+*Z7**+21*+*+*+*+*Z7**+6-*+*+*+*+*[6**+7,*+*+*+*+*^4**+8+*+*+*+*++e-**,7+*+*+*+*,*f,**,7+*+*+*+*,*g+**13**+*+*+*,*h***7-**+*+*+*,*h***8,**+*+*+++*h***9*+*+*+*+++*h***9*+*+*+*+++*h***9*+*+*+*++*+h***9*+*+*+*++*+h***8++*+*+*++)+i***-*$.+*+*+*++)+i***,7+*+*+*++(,i***+8+*+*+*++\',j***+8+*+*+*+,%,k***+8++**+++6k***+8++*+*++5l)+*+8++*++*+4m)+**8,+*++*+3n)+**,8+*++*+3n****+9+*++*+2o+(+*+9+*++*+1p-$-*+9+*++*+0q8*+9+*++*+/r8*,8+*++*+.s8*-7+*++*,,t8*21,*++*,+v6+;&.*+*+-)x5+J*,)+}#4-.I*.%-}#JH+:}#KG+:}#ME+:}#R@,9}#^3-9}#z7}#}#$4}#}#/&}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#c',
+  lian: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#E)}#f-;+}#b36.}#_63/}#^810}#^:.1}#^:-1E\'}#8;+2D*}#6;*3C,}#6:)4C-}#5:)4*%9.}#5,\'+)5()6/}#5,*\')6(*)\'+0}#5,36\',\'*)1}#5+28%-&+)1}#5+1.%8&,\'3}#5+0-\'7&,\'4}#4+/.(6&-&4}#4+/-)5(-$6..w,-.*3)B,3u+--+3)B+7r+,--1*C):p+,--0+C);o+,,.0,6%-(=n++--0.4&-)=m++,-0/3(,)>l++,,002)-)>k+*-+011+,*=k+*,,/3/,,42j,*,+03.-,51f0*+,/5---32c3),+/7,.,23a5),+.8--,13_7)++.:,-,11_8*++-;,-,01_9),*->,,,/1_:),*->,,,/0_;)+*-?-,,-0_;*+*-?-,,-/_=*+*,A,,,,/_2%,*+*,A,,,,.a0(+*+*,A-+,+/_/*+),*,A-+,+.a.++),*,A-+,+._.,+),*+C,+,*.a--+),*+C,+,*._.-+*+*,B,+,*-a-.+*+*,B,+,*-a-.,)+*,B,+,*-a,0+),),B,+,*-a-/,(,*,@-+,*-a-0+(,*,@-*-*.a-/,(++,?-*-*0^./,\'++-=.*-*2^-/,&+,-:.+,+3^-.7,.8/+,+4^-.7,/5/,,+5^-.6-2/1+-+6^,/6-5)3+-*8^,/5.J+-+9^,/5.H,-+:^,/5.G+.*=^+/5/E,.*.%0^+03/D,.*.\'/_+021A-.*.(/^+203>-/)/)/^*5,68//)/+._*6)=/2/)/-.^+Z$70(0.-_*p1&2/,_+nD0-^+mD1-_+kE2-^,jD3-_,j:$)4-a+j9&\'5-a,>*G8\'%5/a-9-G890b-60F863b/32G555c0030&:.67d1-5.)9)89e2*6-,R:fK.-O=gJ..M=iG1/I>kA60G=n>90E:s:;0B9w8>/A7|6?/?6}#&4@.>6}#*1A.:6}#0.A-87}#3,B-57}#5,C/,=}#7,BP}#:+BO}#;,?P}#>,>O}#?,=O}#A+:O}#C,8O}#E+7N}#G,5M}#J+43%9}#M*32}#i*22}#k)12}#n\'11}#q$20}#}#(/}#}#*-}#}#,+}#}#.)}#}#0\'}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#;',
+  he4: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#G*}#j)82}#a208}#Z8&A}#U^}#SN%3}#PK.0}#L-.44.}#J,4,:-}#I*Y,}#G*[,}#E)M$3,}#D(0\'9+0+}#C(.-4//+}#B\'.012.*}#A(-203-*}#A\'.3.4-+}#@\'.4-+&*-*}#@\'-+\'*++()-*}#@\'-+()+*().*}#@\'-+)))*)(/*}#@\'.+)()*)\'0*}#@\'.+)((*)(0*4.}(.+)\'(*)(/+14a+4(.+)(\'*)(/*08Y31(.*)(\'*)(/*/;U7/(.*)(\'*))-+.?R:-),+)(\'**)*,.-*/P=-)*+*(\'***&/-*1-N?,*\'-*(\'*+7-)6+LA,6+(\'*+6.(8+J----4,(\'*,4.(:*J*2,-2-\')*-00(;*H*4+//-()*..1(;+G)6*2)0\'*+G(*(0*F(8*E(+*G((,.*F(9)E\'-*F*$/-*F\'.)))D(-+E7-*F\'--%*C(/+E7-)F\',6D(0*E7-)F(+6C(1+E6-)F(+)%-D(2*F-&),)F(**&*F(2*I(((-)F(**(&H)1*8$=(-)F(**8(6)/*7(:(-)F(*+6*6(/)6+8)-)F(++3.4(.)5/5).)F(+,104(-(441*.)F(,,-52(,)29,+.*G(+.&=/),)/M/)H(,N&.,A(;0)H(-;(>->,82\'I(.7.9.;044\'I(1137/76/6\'I(4(;37.Y\'I(X\'}#&\'I(}#a\'I(}#a(H(}#a(H(}#a)G(W*=,Z)G(S244704)G\'4+7709152*F\'121:.=-91)F\'06,=.?)=0(G\'/9(3%,.A%@/(G\'.,-7/(-++@++.(F(-+131(-)090).(F(,*4/4(-)343).(E(,)6,5)-*406(.(E(+)9(6).+5,9(-(E(+);$8)/*6*:(-(E(+)Q)1*7&=)-(C)+)&*G)1*K%*)-(C)+)%,E*1+G+((-(C)+5E)1+F.%)-(C(,5E)1+E7.(B(,6E(1*F7.(B(-5E)/*F*$//(B(-+)(E)-*G)\',0)A(;(F(-)H(*)1)B(9)F),)H(?)B(9)2*0(+)I)>)C(8)//.)*)/,3)=)D)6).2.(*(.10*:*E(5*-4-))(,5/*8+E)3+,7+))(,6.+6+G)/--++(+()(+8.,2-I+(/-*.\'+()\',9-0+/K:-*/\'+(((,)*--CP4/)0\',\'((+).*.AS/2)0\',\'((+(0*/>q)0\'+()(*(1)0:s(0(+()(*)0)27s)0(+()(*)0*40x(/)+)())*0)}#=(/)**()*)0)}#=(.)+*(*)*/)}#=(.(+**)*)/)}#=(-)*+**)*.)}#=)-((,,*(*.)}#>(-5-6.)}#>(.3/5.)}#>).113.)}#@*-/40.*}#@+.,7-/)}#B*/*9*0*}#C*a*}#E)_+}#G&^,}#}#*-}#}#(/}#}#&1}#u;}#v;}#x9}#y6}#}2}#}#(+}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#j',
+  he: '}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#P%}#}#0+}#}#,-}#h%>/}#D\'>+90}#B,9.62}#@04233}#?31415}#>405/6}#>5.8,7}#=6-:+8}#;7+=*8}#;7+>)8}#;6+@(9}#:6*A),$.}#:5+0%2(*&.}#:4+0(0*\'(.}#9.1/*02.}#9.0/,/2.}#9.0/-/2.}#8.0./.2.}#8./.0.2.}#8./.0/1.}#8./.1.1.}#8./.1.1.}#9...2.0.}#9./-2.0.}#9./-2.0D}#$./-3./Iu2/.2.0Lm6/.2.0Pe:/.3./R_>/.3./TYA0-3//UTC1-4./VPE2.3.0VMF3.3/1TKG4.4.3SIE7.4.N8HB;.4/Q4H>@.5/T0G9E.50U.G6H.60T.G3K.61S.G0M.81R.G.O.83P.G/M/93N.I.M.;4L.I/L.=4K.I/K/>4I/J/J.@4H.K0H/A5E/L/H.D4D.M0F/E4B/N0E.G4@0N1C/I2?0P1B/J2=1Q1@/L2:1S2>/N091T3=.C(+072U3:/A++/62W39.B,+/33Y38.A.*/23[45.B/*/12^44.B/*/02b42.B0*/.2d50.C0)/.1f5/.C0*/,1h5/-D0*.,1i5..D0)/+3h5-.D0)/+5h4,.E0).,5h3,.F/)/+6i1-.F.*.,5j0-.F/)/,5h1-/F.*..4f2..F/)./4d2//D0).13b3/0@3*-40a310>5)-50]420;7).50[34098).50Z3606:).60X2813>(.70V2:20?(.70V1=6)A(.80T1?Y(.90R0BL%-(.:/R/CJ\'-(.:0P0DH(-(.;/P/FE).(.=.O/HC*.(.=/N/J?,.(-?.N.L;-/(-?.M/N7/.(.@.L.S10/(.@.L.[$5.).@.L-p/).@.K.p/(.B-K.o/).B.J.n0).B.J.m0*.B.J.m0).C.J4f0*.B/J;]1*.=4J>Y1+-98J@V1,-6;K@T1,.5=KBP2-.4=LCN3.-3=NDK3/.1>ODI30//=REF31//:WCC43/-8i8>54/,5o8966/+0v94680)0x;.8:0\'0{>&;;A}W>@}#%T@>}#\'QB=}#*ND;}#,JG9}#/FJ7}#3AM5}#7:Q3}#;4W.}#A._&}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#}#G'
+};
+const SEAL_SKU = { "4711438882040": "he", "4711438882071": "xi", "4711475206311": "shou", "4711438882675": "yun", "4711438882804": "lian", "4711438882194": "zheng", "4711438882200": "xi", "4711438882224": "fu", "4711438882248": "shou", "4711438882217": "lu", "4711438882262": "he4", "4711438882231": "mi" };
+const sealMask = (() => { const done = {}; return k => { if (done[k]) return done[k]; const n = 192, a = new Float32Array(n * n), s = SEAL_M[k]; let z = 0, v = 0;
+  for (const c of s) { const l = SEAL_AL.indexOf(c); if (v) a.fill(1, z, z + l); z += l; v ^= 1; }
+  const b = new Float32Array(n * n); for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const i = y * n + x; b[i] = (a[i] * 4 + (a[i - 1] + a[i + 1] + a[i - n] + a[i + n]) * 2 + a[i - n - 1] + a[i - n + 1] + a[i + n - 1] + a[i + n + 1]) / 16; }
+  return done[k] = b; }; })();
+const sealAt = (m, u, v) => { const x = (u / 1.05 * .5 + .5) * 192 - .5, y = (v / 1.05 * .5 + .5) * 192 - .5, i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i > 190 || j > 190) return 0; const fx = x - i, fy = y - j, k = j * 192 + i;
+  return (m[k] * (1 - fx) + m[k + 1] * fx) * (1 - fy) + (m[k + 192] * (1 - fx) + m[k + 193] * fx) * fy; };
+const sealList = () => DATA.filter(it => SEAL_SKU[it.s] && avail(it.s) !== false).map(it => { const m = it.n.match(/^香篆 (.+?) (\d+)cm/); return { it, key: SEAL_SKU[it.s], name: m ? m[1] : it.n, cm: m ? +m[2] : 12 }; }).sort((a, b) => a.cm - b.cm);
+// 香粉：顏色取自官網商品照片的粉堆；共用罐子照的，取自官網「天然原木香粉一覽表」。[暗處, 亮處]
+const SPOW = {
+  "東非老山頭檀香": ["d5a660", "dcb97f"], "野生新山檀香": ["e59a63", "ffcd8f"], "澳洲新山檀香官庄粉": ["c18a4a", "d3a363"], "澳洲老山檀香": ["a46d35", "c48b44"], "古邦老樹頭檀香": ["c5925b", "d6a970"], "新山老樹頭檀香": ["b37135", "cd8b4f"], "雪梨老山檀香": ["a15e29", "c4783a"],
+  "特級甜土沉": ["6c4a31", "8e6848"], "安汶沉香": ["cf9b73", "d8a880"], "馬拉OK沉香": ["ab7342", "ca9255"], "頂級惠安靜思香粉": ["8c6546", "a57755"], "野生惠安沉香": ["a87e54", "b7946a"], "綠棋楠沉香": ["a66d26", "cc9b58"], "蜜瓜棋楠沉香": ["a5702c", "bf8f45"], "野生巴布亞沉香": ["825d40", "a8774f"],
+  "台灣檜木": ["dfbc82", "fae8c2"], "古崖柏": ["eabc7e", "fce5b1"], "台灣肖楠": ["ea9747", "feab4d"], "越南肖楠": ["c58653", "e8b179"], "寮國香杉": ["f8c598", "fedfa9"], "百年香柏": ["ee744f", "ff8e72"], "印尼沉水降真": ["632e26", "7e4b36"], "巴拉圭綠檀": ["857a44", "a79255"], "天然艾草": ["86682a", "aa8c50"], "印加聖木": ["c67f25", "d99844"], "花米樹蘭": ["8b541c", "a9753c"], "岩蘭草": ["966b48", "a77751"], "降香紫玉髓": ["702a1e", "923b27"]
+}, SPOW_G = [["檀香", 7], ["沉香", 15], ["木香、草本", 99]], sealRgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+function sealPows(){ const m = new Map(); for (const it of DATA) { if (!it.n.startsWith("香粉 ") || avail(it.s) === false) continue; const k = it.n.split(" ")[1]; if (!SPOW[k]) continue; if (!m.has(k)) m.set(k, { name: k, c: SPOW[k].map(sealRgb), i: Object.keys(SPOW).indexOf(k) }); } return [...m.values()].sort((a, b) => a.i - b.i); }
+function sealPowPic(p){   // 一小堆粉
+  const c = document.createElement("canvas"), n = c.width = c.height = 112, x = c.getContext("2d"), d = x.createImageData(n, n), [a, b] = p.c; let q = p.i * 977 + 13; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, e = Array.from({ length: 24 }, rnd);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, v = (j + .5) / n * 2 - 1, r = Math.hypot(u, v), t = (Math.atan2(v, u) / Math.PI + 1) * 12, k = t | 0, R = .86 + (e[k % 24] * (1 - t + k) + e[(k + 1) % 24] * (t - k)) * .1, z = (j * n + i) * 4, g = rnd(), l = .84 + .3 * (r > .05 ? (-u * .6 - v * .75) / r : .4) * Math.min(1, r * 3) + (g - .5) * .16, al = clamp01((R - r) * 14 + (g - .5) * .7); for (let o = 0; o < 3; o++) d.data[z + o] = (a[o] + (b[o] - a[o]) * (.3 + g * .7)) * l; d.data[z + 3] = al * 255; }
+  x.putImageData(d, 0, 0); return c;
+}
+const XN = 256, XC = XN * XN, sIn = new Uint8Array(XC), sEdge = [];   // 香爐裡面切成 256×256 格，每格記高度
+for (let j = 0; j < XN; j++) for (let i = 0; i < XN; i++) { const x = (i + .5) / XN * 2 - 1, y = (j + .5) / XN * 2 - 1; if (x * x + y * y < .985) sIn[j * XN + i] = 1; }
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+let sg = null, sRaf = 0, sPrev = 0, sPtr = null, sGL, sSmoke = [], sDirty = true;
+const sNoise = new Float32Array(XC);
+function sealNoise(){   // 大大小小的起伏，每一爐都不一樣
+  sNoise.fill(0); for (const [n, w] of [[7, .5], [17, .3], [43, .2]]) { const g = Float32Array.from({ length: (n + 2) * (n + 2) }, () => Math.random()); for (let j = 0; j < XN; j++) for (let i = 0; i < XN; i++) { const x = i / XN * n, y = j / XN * n, a = x | 0, b = y | 0, fx = x - a, fy = y - b, k = b * (n + 2) + a; sNoise[j * XN + i] += w * ((g[k] * (1 - fx) + g[k + 1] * fx) * (1 - fy) + (g[k + n + 2] * (1 - fx) + g[k + n + 3] * fx) * fy); } }
+}
+function sealNew(p){
+  sealNoise(); const f = () => new Float32Array(XC);
+  sg = { p, big: p.cm > 8, R: p.cm > 8 ? .86 : .78, ph: "", A: f(), F: f(), Q: f(), C: f(), M: f(), T: new Float32Array(XC).fill(1e9), mx: 0, my: 0, al: 0, li: 0, left: 1, taps: 0, tapped: [0, 0, 0, 0], shake: 0, tool: "shovel", act: "pour", fire: "stick", t: 0, flat: 0, dwell: 0, ign: 0, dir: 0, mask: sealMask(p.key) };
+  sSmoke = []; sPtr = null; sealMaskTex(); $("sPick").hidden = true; $("sPanel").hidden = false; sealPhase("ash");
+}
+const S_TXT = {
+  ash: ["1", "鋪香灰", "手指按住香爐慢慢移動，把香灰倒進去。倒 10% 以上就可以繼續，倒得越平均越好壓。"],
+  press: ["2", "用灰壓壓平", "輕輕畫圈，從中間往外壓。太快會拖出痕跡，停太久會壓出凹洞。"],
+  place: ["3", "放上香篆", "拖到香爐正中間，再按「放下去」。放下去就不能移動了。"],
+  fill: ["4", "填香粉", "倒粉填滿溝槽，用香鏟鏟平，旁邊多的粉用湯匙撈起來。粉會越鏟越實，要補幾次。"],
+  tap: ["5", "輕敲四邊", "提起來之前，先輕敲香篆的四個邊，香粉比較好脫模。"],
+  lift: ["5", "提起香篆", "按住香篆，慢慢、垂直往上拉。手歪了，香粉會跟著歪；手一抖，線條就會倒。"],
+  fire: ["6", "點香", "把火移到香粉上，停一下就會點著。"]
+};
+function sealPhase(ph){
+  const s = sg; s.ph = ph; s.t = 0; sPtr = null; const t = S_TXT[ph] || ["", "", ""]; $("sT").textContent = t[1]; $("sTip").textContent = t[2]; $("sStep").textContent = t[0] + " / 6"; $("sStep").hidden = !t[0]; $("sRes").hidden = true;
+  $("sAlt").hidden = $("sOther").hidden = true; $("sGo").hidden = ph === "lift"; $("sGo").disabled = ph === "ash";
+  $("sGo").textContent = ph === "ash" ? "倒好了" : ph === "press" ? "壓好了" : ph === "place" ? "放下去" : ph === "fill" ? "填好了" : ph === "fire" ? "不點了，看評分" : "直接提起來";
+  const seg = (k, o) => `<div role="group">${o.map(([v, n]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${s[k] === v}">${n}</button>`).join("")}</div>`;
+  $("sTools").hidden = ph !== "fill" && ph !== "fire"; $("sTools").innerHTML = ph === "fill" ? seg("act", [["pour", "倒粉"], ["wipe", "香鏟鏟平"], ["scoop", "湯匙撈粉"]]) : ph === "fire" ? seg("fire", [["stick", "臥香"], ["lighter", "打火機"]]) : "";
+  if (ph === "place") { const a = Math.random() * 6.283, l = .985 - s.R; s.mx = Math.cos(a) * l; s.my = Math.sin(a) * l; s.al = 1; s.li = .5; }
+  sealMeter(); sDirty = true; sealGo();
+}
+// 量平不平：起伏越大分數越低（爐邊不算）
+function sealFlat(){ let n = 0, a = 0, b = 0; const A = sg.A; for (let j = 4; j < XN; j += 2) for (let i = 4; i < XN; i += 2) { const x = i / 128 - 1, y = j / 128 - 1; if (x * x + y * y > .8) continue; const v = A[j * XN + i]; n++; a += v; b += v * v; } return Math.exp(-Math.max(0, Math.sqrt(Math.max(0, b / n - a * a / n / n)) - .02) / .11); }
+const sDens = c => .62 + .38 * c;   // 鬆的粉只有六成實，抹過、壓過才會變實
+function sealFill(){ const { Q, C, M } = sg; let n = 0, f = 0, k = 0, u = 0; for (let i = 0; i < XC; i++) if (sg.mo[i]) { if (M[i] > .5) { n++; f += Math.min(1, Q[i] * sDens(C[i]) / .95); } else { k++; u += Math.min(.4, Q[i]); } } return [f / Math.max(1, n), clamp01(1 - u / k / .16)]; }
+function sealMeter(){
+  const m = $("sMeter"), s = sg, pc = v => Math.round(v * 100) + "%"; let t = "";
+  if (s.ph === "ash") { t = `倒了 ${pc(1 - s.left)}`; if (s.left <= .9) $("sGo").disabled = false; } else if (s.ph === "press") t = `平整 ${pc(s.flat = sealFlat())}`; else if (s.ph === "fill") { const [a, b] = sealFill(); t = `填實 ${pc(a)}・銅面乾淨 ${pc(b)}`; } else if (s.ph === "tap") t = `敲了 ${s.taps} / 4 邊`; else if (s.ph === "lift") { const w = Math.abs(sealOff()), z = s.wob || 0; t = !s.rel ? "" : `拉起 ${pc(Math.min(1, s.li / .95))}・` + (z > .5 ? "手在抖！" : w > .045 ? "歪掉了！" : w > .012 ? "有點歪" : "很穩"); }
+  m.hidden = !t; if (m.textContent !== t) m.textContent = t;
+}
+// 對筆刷範圍內的每一格做事
+function sealBrush(x, y, r, f){ const cx = (x + 1) * 128 - .5, cy = (y + 1) * 128 - .5, R = r * 128, j1 = Math.min(XN - 2, Math.ceil(cy + R)), i1 = Math.min(XN - 2, Math.ceil(cx + R)); for (let j = Math.max(1, Math.floor(cy - R)); j <= j1; j++) for (let i = Math.max(1, Math.floor(cx - R)); i <= i1; i++) { const k = j * XN + i; if (!sIn[k]) continue; const dx = (i - cx) / R, dy = (j - cy) / R, d = dx * dx + dy * dy; if (d <= 1) f(k, d, dx, dy); } }
+const SL = [[1, 1], [XN, 1], [XN + 1, 1.414], [XN - 1, 1.414]];
+function sealSlump(H, lim0, rate, inside){   // 堆太高會往旁邊滑
+  for (let j = 1; j < XN - 1; j++) for (let i = 1; i < XN - 1; i++) { const k = j * XN + i; if (!inside[k]) continue; for (const [o, f] of SL) { if (!inside[k + o]) continue; const d = H[k] - H[k + o], lim = lim0 * f * (.7 + sNoise[k] * .6); if (d > lim) { const m = (d - lim) * rate; H[k] -= m; H[k + o] += m; } else if (d < -lim) { const m = (-d - lim) * rate; H[k] += m; H[k + o] -= m; } } }
+}
+function sealPour(x, y, dt){   // 倒香灰：總量固定，約 6 秒倒完
+  const s = sg, amt = Math.min(s.left, dt / 6); if (amt <= 0) return; s.left -= amt; const r = .2; let w = 0; x += (Math.random() - .5) * .07; y += (Math.random() - .5) * .07;
+  sealBrush(x, y, r, (k, d) => { w += (1 - d) * (.4 + sNoise[k]); }); if (w) { const q = amt * 50600 / w; sealBrush(x, y, r, (k, d) => { s.A[k] += q * (1 - d) * (.4 + sNoise[k]); }); } else s.left += amt;
+}
+function sealPress(x, y, dx, dy, dt, v){   // 灰壓：蓋住的地方往平均高度靠攏；太快會拖出溝、停太久會陷下去
+  const s = sg, A = s.A, r = .22; let n = 0, m = 0; sealBrush(x, y, r, k => { n++; m += A[k]; }); if (!n) return; m /= n;
+  const k1 = (.34 + .3 * s.left) * clamp01(1.25 - v / 1.7) * (1 - Math.exp(-dt * 34)) / .43; sealBrush(x, y, r, (k, d) => { const e = k1 * (d > .8 ? .6 : 1); A[k] += (m - A[k]) * e; s.F[k] = Math.min(1, s.F[k] + e * .5); });
+  if (v > 1.5) { const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, g = Math.min(.05, (v - 1.5) * .02); let sum = 0, c = 0; sealBrush(x, y, r, (k, d, a, b) => { const t = Math.abs(a * -uy + b * ux), w = t > .55 ? -.4 : .5 + Math.sin(t * 22 + sNoise[k] * 5) * .5; const h = Math.min(A[k], g * w); A[k] -= h; sum += h; }); sealBrush(x + ux * r, y + uy * r, r * .5, () => c++); if (c) sealBrush(x + ux * r, y + uy * r, r * .5, k => { A[k] += sum / c; s.F[k] *= .7; }); }
+  if (v < .06) { s.dwell += dt; if (s.dwell > .55) { let q = 0, c = 0; const g = dt * .16; sealBrush(x, y, r, k => { const h = Math.min(A[k], g); A[k] -= h; q += h; }); sealBrush(x, y, r * 1.3, (k, d) => { if (d > .6) c++; }); if (c) sealBrush(x, y, r * 1.3, (k, d) => { if (d > .6) A[k] += q / c; }); } } else s.dwell = 0;
+}
+function sealDrop(){   // 香篆放下去：記住每一格是溝槽還是銅面
+  const s = sg; s.mo = new Uint8Array(XC); for (let j = 0; j < XN; j++) for (let i = 0; i < XN; i++) { const k = j * XN + i, u = ((i + .5) / 128 - 1 - s.mx) / s.R, v = ((j + .5) / 128 - 1 - s.my) / s.R, r = u * u + v * v; if (r < .95 && sIn[k]) { s.mo[k] = 1; s.M[k] = clamp01((sealAt(s.mask, u, v) - .38) / .24); } }
+  s.flat = sealFlat(); s.off = Math.hypot(s.mx, s.my);
+}
+function sealScoop(x, y, dt){   // 湯匙：撈起銅面和外圍多的粉；碰到溝槽會挖掉還沒鏟實的粉
+  const { Q, C, M, mo } = sg, e = 1 - Math.exp(-dt * 16); sealBrush(x, y, .1, (k, d) => { const g = mo[k] && M[k] > .5; Q[k] -= Math.max(0, Q[k] - (mo[k] ? M[k] : 0)) * e * (1 - d * .5); if (g) Q[k] -= Q[k] * (1 - C[k] * .8) * dt * .9; });
+}
+function sealPowder(x, y, dt){   // 倒香粉
+  const s = sg, r = .13, g = dt * 6.5; x += (Math.random() - .5) * .04; y += (Math.random() - .5) * .04;
+  sealBrush(x, y, r, (k, d) => { const q = g * (1 - d) * (.3 + sNoise[k] * 1.4), o = s.Q[k]; s.Q[k] = o + q; s.C[k] *= o / (o + q + 1e-6); });
+}
+const sLoad = new Float32Array(24);
+function sealWipe(x, y, ux, uy, v){   // 抹平：刮刀推著多的香粉走，遇到沒滿的溝槽就掉進去
+  const s = sg, { Q, C, M } = s, w = .17, B = 24, eps = .008, cnt = new Float32Array(B), r = w * 1.05;
+  const each = (a, b, f) => sealBrush(x, y, r, (k, d, p, q) => { const n = (p * ux + q * uy) * r, t = (-p * uy + q * ux) * r; if (n < a || n >= b || Math.abs(t) >= w) return; f(k, Math.min(B - 1, ((t / w + 1) * B / 2) | 0), n); });
+  each(-.026, .004, (k, b) => { if (!s.mo[k]) return; const g = M[k] > .5; if (g && Q[k] > .05) { const c = C[k], nc = Math.min(1, c + .1); Q[k] *= sDens(c) / sDens(nc); C[k] = nc; }
+    const top = Math.max(0, Q[k] - (g ? 1 : M[k]) - eps * (.3 + sNoise[k] * 1.4)), e = top * .93; if (e > 0) { Q[k] -= e; sLoad[b] += e; } if (g && v > 1.7) { const e2 = Q[k] * Math.min(.2, (v - 1.7) * .09); Q[k] -= e2; sLoad[b] += e2; } });
+  for (let i = 0; i < 3; i++) for (let b = 1, o = sLoad[0]; b < B; b++) { const m = (sLoad[b] - o) * .3; sLoad[b] -= m; sLoad[b - 1] += m; o = sLoad[b]; }
+  each(.004, .038, (k, b) => { cnt[b] += s.mo[k] ? (M[k] > .5 && Q[k] < 1 ? 5 : 1) : 0; });
+  each(.004, .038, (k, b) => { if (s.mo[k] && cnt[b]) { const q = sLoad[b] * (M[k] > .5 && Q[k] < 1 ? 5 : 1) / cnt[b], o = Q[k]; Q[k] = o + q; C[k] *= o / (o + q + 1e-6); } });
+  const bk = new Float32Array(B); each(-.03, .004, (k, b) => { if (s.mo[k] && !cnt[b] && sLoad[b] > 0) bk[b]++; }); each(-.03, .004, (k, b) => { if (s.mo[k] && bk[b]) Q[k] += sLoad[b] * .85 / bk[b]; });
+  for (let b = 0; b < B; b++) { if (!cnt[b] && sLoad[b] > 0 && v > 1.7) { const t = (b + .5) / B * 2 * w - w, k = (Math.round((y + uy * .05 + ux * t + 1) * 128) * XN + Math.round((x + ux * .05 - uy * t + 1) * 128)) | 0; if (sIn[k]) Q[k] += Math.min(.5, sLoad[b] * .05); } sLoad[b] = 0; }   // 推到邊邊的粉會堆在銅邊，要用湯匙撈；鏟太快會噴到香灰上
+}
+function sealRelease(){   // 香篆離開：沒填實的會斷，銅面上的散粉會掉下來，香灰不平粉就會跑到底下
+  const s = sg, { Q, C, M, A, mo } = s, P = new Float32Array(XC), hs = []; for (let k = 0; k < XC; k += 7) if (mo[k]) hs.push(A[k]); hs.sort((a, b) => a - b); const top = hs[(hs.length * .9) | 0] || 1, stick = (4 - s.taps) / 4 * .5;
+  for (let k = 0; k < XC; k++) { if (!mo[k]) { P[k] = Q[k]; continue; } const g = M[k] > .5; P[k] = g ? Math.min(1, Q[k] * sDens(C[k])) * (sNoise[(k * 3 + 977) % XC] * .6 + sNoise[k] * .4 < .24 + stick * .5 && stick ? .2 : 1) : 0; if (g && Q[k] > 1) P[k] += (Q[k] - 1) * .4; if (!g) P[k] += Q[k] * .55; }
+  const bl = new Float32Array(P), tm = new Float32Array(XC); for (let it = 0; it < 2; it++) for (const o of [1, XN]) { tm.set(bl); for (let k = XN * 4; k < XC - XN * 4; k++) { let q = 0; for (let d = -3; d <= 3; d++) q += tm[k + d * o]; bl[k] = q / 7; } }
+  for (let k = 0; k < XC; k++) if (mo[k]) { const l = clamp01((top - A[k] - .07) / .4) * .85; P[k] = P[k] * (1 - l) + bl[k] * l; }
+  Q.set(P); s.q0 = P; s.wf = new Float32Array(XC); for (let j = 0; j < XN; j++) for (let i = 0; i < XN; i++) s.wf[j * XN + i] = Math.max(.1, Math.min(2.2, 1 + (sNoise[((j >> 2) + 40) * XN + (i >> 2) + 40] - .5) * 4.500));
+}
+function sealScore(){
+  const s = sg, { Q, M, mo } = s; let n = 0, c = 0, i = 0, o = 0; for (let k = 0; k < XC; k++) { if (!sIn[k]) continue; if (mo[k] && M[k] > .5) { n++; c += clamp01(Q[k] / .8); i += Q[k]; } else if (!mo[k] || M[k] < .1) o += Q[k] > .05 ? Math.min(Q[k], 1) : 0; }
+  const full = c / Math.max(1, n), clean = i < n * .05 ? 0 : clamp01(1.06 - o / i * 2.4), flat = s.flat, mid = clamp01(1.1 - s.off / (.985 - s.R));
+  const hand = clamp01(1 - s.shake / 14) * clamp01(1.05 - (s.lean || 0) / .07); s.sc = { full, clean, flat, mid, hand, all: Math.max(1, Math.min(100, Math.round(8 + .92 * (32 * full * full + 22 * clean + 22 * flat + 6 * mid + 18 * hand) * (.35 + .65 * full)))) }; return s.sc;
+}
+function sealAdvice(){
+  const s = sg, c = s.sc, lift = c.hand < .8, w = [["full", c.full + (lift ? .5 : 0)], ["clean", c.clean + (lift ? 1 : 0)], ["hand", c.hand], ["flat", c.flat], ["mid", c.mid + .15]].sort((a, b) => a[1] - b[1]), one = {
+    hand: s.lean / .07 > s.shake / 14 ? "提篆的時候偏掉了，線條才會歪。對準虛線，垂直往上拉。" : "提篆的時候手抖或拉太快，香粉就倒了。手腕放鬆，慢慢往上。",
+    full: s.taps < 4 ? "提起來之前，記得輕敲香篆四邊，線條比較不會斷。" : "溝槽還沒填實。鏟平之後再補粉、再鏟，多做兩次會更飽滿。",
+    clean: c.flat < .6 ? "香灰不夠平，香粉就會跑到香篆底下，線條旁邊才會糊糊的。" : "提起來之前，用湯匙把旁邊多的香粉撈乾淨，線條會更漂亮。",
+    flat: "香灰還有高低。灰壓輕輕畫圈，從中間往外，不要停在同一個地方。", mid: "香篆放偏了一點，下次對準香爐正中間。" };
+  if (c.all >= 90 && w[0][1] > .75) return "每一步都很穩！" + (s.p.key !== "mi" && sealList().some(p => p.key === "mi") ? "可以挑戰線條更細的「阿彌陀佛」。" : "可以拍下來留念。"); const a = one[w[0][0]]; return w[1][1] < .7 && !(c.flat < .6 && "flat,clean,flat".includes(w[0][0] + "," + w[1][0])) ? a + "<br>" + one[w[1][0]] : a;
+}
+function sealShow(){
+  const s = sg, c = s.sc, v = c.all, name = v >= 92 ? "行家手藝" : v >= 80 ? "打得很漂亮" : v >= 65 ? "有模有樣" : v >= 45 ? "再練一下" : "多試幾次", bar = (n, x) => `<div class="sbar"><span>${n}</span><i style="--v:${Math.round(x * 100)}%"></i><b>${Math.round(x * 100)}</b></div>`;
+  $("sT").textContent = `你打的「${s.p.name}」・${s.w.name}`; $("sRes").innerHTML = `<div class="num" role="status">${v}<small>${name}</small></div>` + bar("形狀完整", c.full) + bar("線條乾淨", c.clean) + bar("提篆穩定", c.hand) + bar("香灰平整", c.flat) + bar("位置擺正", c.mid); $("sRes").hidden = false; $("sStep").hidden = true;
+  $("sTip").innerHTML = sealAdvice(); $("sTools").hidden = true; $("sAlt").hidden = $("sOther").hidden = false; $("sGo").hidden = false; $("sGo").textContent = "再打一次"; s.done = true;
+}
+function sealNext(){   // 一段燒完，接著燒離它最近、還沒燒到的另一段（圖案本來就分好幾段）
+  const s = sg, Q = s.Q, x = s.endK % XN, y = s.endK / XN | 0; let b = -1, bd = 1e9; for (let k = XN; k < XC - XN; k++) if (s.mo[k] && s.M[k] > .5 && Q[k] > .4 && s.T[k] > 1e8) { const d = (k % XN - x) ** 2 + ((k / XN | 0) - y) ** 2; if (d < bd) { bd = d; b = k; } } return b;
+}
+function sealIgnite(x, y, b = -1){   // 從碰到的地方沿著香粉一路燒過去
+  const s = sg, Q = s.Q; let bd = 9; if (b < 0) sealBrush(x, y, .06, (k, d) => { if (Q[k] > .3 && s.T[k] > 1e8 && d < bd) { bd = d; b = k; } }); if (b < 0) return false;
+  const D = new Int32Array(XC).fill(-1), q = [b]; D[b] = 0; for (let h = 0; h < q.length; h++) { const k = q[h]; for (const o of [1, -1, XN, -XN]) if (D[k + o] < 0 && Q[k + o] > .26) { D[k + o] = D[k] + 1; q.push(k + o); } }
+  const rate = 42; s.endK = q[q.length - 1]; s.endT = Math.max(s.endT || 0, s.now + D[s.endK] / rate); for (const k of q) s.T[k] = Math.min(s.T[k], s.now + D[k] / rate); s.ign++; if (s.ign > 1 || s.done) return true; $("sGo").hidden = true; s.show = s.now + 2.2; if (navigator.vibrate) try { navigator.vibrate(20); } catch {} return true;
+}
+// ── 畫面：香灰、香粉、銅面用 WebGL 打光 ──
+function sealGl(){
+  if (sGL !== undefined) return sGL; const gl = $("sGl").getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return sGL = null;
+  const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;uniform vec2 s;varying vec2 v;void main(){v=vec2(p.x,-p.y)*s;gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D a,q,m;uniform vec4 mo;uniform float li,px;uniform vec3 p0,p1;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float lit(vec2 g,float s){vec3 o=normalize(vec3(-g*s,1.));return dot(o,normalize(vec3(-.5,-.62,.72)));}
+float gm(vec2 u){return texture2D(m,u/1.05*.5+.5).r;}
+void main(){float r=length(v);vec4 o=vec4(0.);vec2 t=v*min(1.,.972/max(r,.01))*.5+.5;
+ float sd=smoothstep(1.34,1.06,length(v-vec2(.03,.06)));o=vec4(0.,0.,0.,sd*.5);
+ if(r<1.115){float w=(r-1.)/.115;float an=atan(v.y,v.x);float cv=n(vec2(an*26.,r*70.))*.6+n(vec2(an*60.,r*150.))*.4;
+  float nl=dot(normalize(v),vec2(-.55,-.68));vec3 c=mix(vec3(.17,.105,.07),vec3(.36,.23,.15),cv*.55+.22)*(.75+.65*nl*(w-.35)*1.6);c+=vec3(.5,.36,.2)*pow(max(0.,1.-abs(w-.5)*3.2),3.)*(.25+.5*max(0.,nl));
+  float ed=smoothstep(1.115,1.115-px*2.,r);o=mix(o,vec4(c,1.),ed);}
+ if(r<1.+px){vec4 A=texture2D(a,t),Q=texture2D(q,t);float ah=A.r*2.5,gr=n(v*95.),fn=n(v*230.);
+  vec2 as=(A.gb-.5)*2.;float ru=mix(.95,.16,A.a);vec2 gn=(vec2(n(v*120.+7.),n(v*120.+31.))-.5)*ru+(vec2(n(v*260.+3.),n(v*260.+11.))-.5)*ru*.7;
+  vec3 ash=vec3(.93,.895,.83)*(.5+.6*lit(as*1.5+gn*.5,1.))*(.94+.08*gr);vec3 bot=vec3(.13,.085,.06)*(.7+.5*gr);vec3 c=mix(bot,ash,smoothstep(.01,.1,ah+(gr-.5)*.05));
+  vec2 u=(v-mo.xy)/(mo.z*(1.+li*.1));float ur=length(u);float on=mo.w*(1.-smoothstep(1.-px,1.,ur));
+  if(mo.w>0.){float so=smoothstep(1.05+li*.12,.93-li*.05,length(u-vec2(.03,.045)*(1.+li*4.)));c*=1.-so*.5*mo.w*(1.-on);}
+  float gv=gm(u),gg=ur<.975?smoothstep(.38,.6,gv):0.;
+  float ph=Q.r*2.5;vec2 ps=(Q.gb-.5)*2.;float pa=smoothstep(.07,.3,ph+(fn-.5)*.16+(gr-.5)*.1);float pl=lit(ps*2.2+(vec2(n(v*190.+5.),n(v*190.+17.))-.5)*1.1,1.);
+  vec3 pw=mix(p0,p1,fn*.6+gr*.4)*(.42+.72*pl);
+  float b=Q.a;if(b>.02){float g=(b-.06)/.94;vec3 ch=mix(vec3(.075,.06,.05),vec3(.30,.275,.25),fn*.7+smoothstep(.5,1.,g)*.3)*(.55+.6*pl);float gl=1.-smoothstep(.0,.12,g);pw=mix(ch,vec3(1.,.36+.3*fn,.08)*1.25,gl*(.55+.45*gr));}
+  vec3 un=c;un=mix(un*(1.-.35*smoothstep(.0,.25,ph)*(1.-pa)),pw,pa);
+  if(on>0.){vec2 e=vec2(.011,0.);vec2 g=vec2(gm(u+e.xy)-gm(u-e.xy),gm(u+e.yx)-gm(u-e.yx));float an=atan(u.y,u.x);float st=n(vec2(ur*150.,an*1.5))*.5+n(vec2(ur*330.,an*2.))*.5;
+   float sh=pow(.5+.5*cos(2.*an-1.75+.5*st),2.2);vec3 br=mix(vec3(.52,.335,.115),vec3(1.,.83,.47),sh*.72+st*.16);br*=1.+dot(g,vec2(.55,.68))*-.75*step(ur,.96);
+   float rm=smoothstep(.945,.955,ur);br*=1.+rm*(.28*dot(normalize(u+1e-5),vec2(-.55,-.68))+.06)-.35*smoothstep(.012,.0,abs(ur-.947));
+   float ks=length(u-vec2(.02,.03));br*=1.-.45*smoothstep(.115,.06,ks);
+   float pb=smoothstep(.02,.16,ph+(fn-.5)*.07)*step(ur,.97)*step(li,.02);br=mix(br,pw,pb);
+   float dp=1.-smoothstep(.1,.95,ph);vec3 gc=un*(1.-.5*dp*step(li,.02));gc*=1.-.5*smoothstep(.0,.5,max(0.,dot(g,vec2(-.6,-.7))))*(li<.02?1.:.3);
+   c=mix(br,gc,gg);un=mix(un,c,on);}
+  c=un;c*=1.-.45*smoothstep(.86,1.,r+dot(v,vec2(.05,.06)));float ed=smoothstep(1.+px,1.-px,r);o=mix(o,vec4(c,1.),ed);}
+ gl_FragColor=vec4(o.rgb*(o.a>.99?1.:o.a),o.a);}`));
+  gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "p"), 2, gl.FLOAT, false, 0, 0);
+  const tex = i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; }; tex(0); tex(1); tex(2);
+  const U = n => gl.getUniformLocation(pr, n); gl.uniform1i(U("a"), 0); gl.uniform1i(U("q"), 1); gl.uniform1i(U("m"), 2);
+  $("sGl").addEventListener("webglcontextlost", e => { e.preventDefault(); sGL = undefined; }); $("sGl").addEventListener("webglcontextrestored", () => { if (sg) { sealMaskTex(); sDirty = true; sealGo(); } });
+  return sGL = { gl, s: U("s"), mo: U("mo"), li: U("li"), px: U("px"), p0: U("p0"), p1: U("p1"), b0: new Uint8Array(XC * 4), b1: new Uint8Array(XC * 4) };
+}
+function sealMaskTex(){ const G = sealGl(); if (!G || !sg) return; const { gl } = G, b = new Uint8Array(192 * 192 * 4); for (let i = 0; i < 36864; i++) { b[i * 4] = sg.mask[i] * 255; b[i * 4 + 3] = 255; } gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 192, 192, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); }
+function sealTex(){
+  const { gl, b0, b1 } = sGL, { A, F, Q, T, now } = sg, B = x => x < 0 ? 0 : x > 255 ? 255 : x, live = []; let hot = 0;
+  for (let k = XN; k < XC - XN; k++) { if (!sIn[k]) continue; const z = k * 4; b0[z] = B(A[k] * 102); b0[z + 1] = B(127.5 + (A[k + 1] - A[k - 1]) * 900); b0[z + 2] = B(127.5 + (A[k + XN] - A[k - XN]) * 900); b0[z + 3] = F[k] * 255;
+    const t = now - T[k], h = t > 0 ? 1 - Math.min(.35, t * .05) : 1; b1[z] = B(Q[k] * h * 102); b1[z + 1] = B(127.5 + (Q[k + 1] - Q[k - 1]) * 190); b1[z + 2] = B(127.5 + (Q[k + XN] - Q[k - XN]) * 190); b1[z + 3] = t > 0 && Q[k] > .1 ? 15 + Math.min(1, t / 9) * 240 : 0;
+    if (t > 0 && t < .5) { hot++; if (Math.random() * hot < 1) live[0] = k; else if (Math.random() * hot < 1) live[1] = k; } }
+  for (const [i, b] of [[0, b0], [1, b1]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, XN, XN, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); } sg.hot = hot; sg.live = live;
+}
+const sView = () => { const c = $("sCv"), w = c.clientWidth, h = c.clientHeight; return { w, h, k: Math.min(w, h * .97) / 2 / 1.17 }; };
+function sealDraw(){
+  const G = sealGl(), c = $("sCv"), { w, h, k } = sView(); if (!w || !h) return; const dp = Math.min(3, devicePixelRatio || 1), W = Math.round(w * dp), H = Math.round(h * dp), s = sg;
+  for (const e of [c, $("sGl")]) if (e.width !== W || e.height !== H) { e.width = W; e.height = H; }
+  if (G) { const { gl } = G; sealTex(); gl.viewport(0, 0, W, H); gl.uniform2f(G.s, w / 2 / k, h / 2 / k); gl.uniform4f(G.mo, s.mx + (s.tx || 0), s.my - s.li * .12, s.R, s.al); if (s.w) { const [a, b] = s.w.c; gl.uniform3f(G.p0, a[0] / 265, a[1] / 265, a[2] / 265); gl.uniform3f(G.p1, b[0] / 255, b[1] / 255, b[2] / 255); } gl.uniform1f(G.li, s.li); gl.uniform1f(G.px, 1.2 / k / dp); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  const g = c.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2);
+  const X = x => x * k, gold = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, "#6f4a17"); q.addColorStop(.35, "#f3d08a"); q.addColorStop(.6, "#c08f3c"); q.addColorStop(1, "#5e3d12"); return q; };
+  if (s.al > 0) { const r = k * .045 * (1 + s.li * .3), x = X(s.mx + (s.tx || 0)), y = X(s.my - s.li * .12); g.globalAlpha = s.al; const q = g.createRadialGradient(x - r * .4, y - r * .4, r * .1, x, y, r); q.addColorStop(0, "#fff0c0"); q.addColorStop(.5, "#cf9d48"); q.addColorStop(1, "#6b4717"); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (s.ph === "lift" && s.al === 1) { const x = X(s.mx), o = Math.abs(sealOff()), top = -h / 2 + 8; g.setLineDash([7, 7]); g.lineWidth = 3; g.lineCap = "butt"; for (const [c, t] of [["#1d110a99", 5], [o > .045 ? "#ff7a5c" : o > .012 ? "#f2b356" : "#8fe0a8", 2.500]]) { g.strokeStyle = c; g.lineWidth = t; g.beginPath(); g.moveTo(x, top); g.lineTo(x, X(s.my - s.R) - 4); g.stroke(); } g.setLineDash([]); }
+  if (s.ph === "tap") [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b], i) => { const x = X(s.mx + a * s.R * .94), y = X(s.my + b * s.R * .94), on = s.tapped[i], r = 17 + (on || calm.matches ? 0 : Math.sin(s.now * 5) * 2.500); g.fillStyle = on ? "#1d7a46" : "#f2b356"; g.strokeStyle = "#1d110a"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = on ? "#fff" : "#3d2619"; g.font = '700 16px "Noto Sans TC",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(on ? "✓" : "敲", x, y + 1); });
+  if (s.ph === "lift" && !sPtr) { const y = X(s.my) - 58 - (calm.matches ? 0 : Math.sin(s.now * 4) * 7); g.strokeStyle = "#1d110a"; g.lineWidth = 11; g.lineCap = g.lineJoin = "round"; for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(X(s.mx), y + 34); g.lineTo(X(s.mx), y); g.moveTo(X(s.mx) - 15, y + 15); g.lineTo(X(s.mx), y); g.lineTo(X(s.mx) + 15, y + 15); g.stroke(); g.strokeStyle = "#f2b356"; g.lineWidth = 6; } }
+  for (const p of sSmoke) { const a = p.a / p.l, r = 5 + a * 30; g.globalAlpha = .2 * Math.sin(Math.PI * Math.min(1, a * 1.1)); const q = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); q.addColorStop(0, "#f4efe8"); q.addColorStop(1, "#f4efe800"); g.fillStyle = q; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); } g.globalAlpha = 1;
+  if (sPtr) sealTool(g, X(sPtr.x), X(sPtr.y), k, gold);
+}
+function sealTool(g, x, y, k, gold){
+  const s = sg, sh = (b, o) => { g.shadowColor = "#0009"; g.shadowBlur = b * 1; g.shadowOffsetX = o; g.shadowOffsetY = o * 1.500; }, rod = (x0, y0, x1, y1, t, f) => { g.lineCap = "round"; g.lineWidth = t; g.strokeStyle = f; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }; g.save();
+  if (s.ph === "ash") { sh(10, 5); g.translate(x, y - 8); g.rotate(-.5); g.fillStyle = "#f4f1ea"; g.fillRect(-2, -92, 50, 88); g.fillStyle = "#4b2a77"; g.fillRect(-2, -46, 50, 42); g.shadowColor = "transparent"; g.fillStyle = "#fff"; g.font = '700 24px "Noto Serif TC",serif'; g.textAlign = "center"; g.fillText("灰", 23, -16); g.fillStyle = "#e9e2d6"; for (let i = 0; i < 14; i++) g.fillRect(Math.random() * 16 - 6, Math.random() * 22 - 6, 2, 2); }
+  else if (s.ph === "press") { const r = k * .22, q = g.createConicGradient ? g.createConicGradient(.6, x, y) : g.createLinearGradient(x - r, y - r, x + r, y + r); [["#8a5f22", 0], ["#f7dc9d", .14], ["#a8772f", .3], ["#7a5219", .5], ["#f2cf86", .64], ["#a8772f", .8], ["#8a5f22", 1]].forEach(([c, t]) => q.addColorStop(t, c)); sh(12, 4); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#ffe9b555"; g.lineWidth = 1; for (let i = 1; i < 5; i++) { g.beginPath(); g.arc(x, y, r * i / 5.2, 0, 7); g.stroke(); } g.strokeStyle = "#5e3d12"; g.lineWidth = 1.500; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); sh(8, 6); rod(x, y, x + k * .42, y + k * .62, 8, gold(x - 4, y, x + 5, y + 2)); }
+  else if (s.ph === "fill") { const sp = s.act === "scoop", wipe = s.act === "wipe", pc = "rgb(" + s.w.c[1].map(v => Math.round(v * .86)) + ")", a = wipe ? s.dir : -.5, L = k * .75; sh(8, 4); rod(x, y, x + L * .62, y + L, 6, gold(x - 3, y, x + 4, y + 2)); g.translate(x, y);
+    if (sp) { g.rotate(-.55); const r = k * .1; g.fillStyle = gold(-r, -r, r, r); g.beginPath(); g.ellipse(0, 0, r * .86, r * 1.150, 0, 0, 7); g.fill(); { g.shadowColor = "transparent"; g.fillStyle = pc; g.beginPath(); g.ellipse(0, r * .1, r * .55, r * .7, 0, 0, 7); g.fill(); } }
+    else { g.rotate(wipe ? a + Math.PI / 2 : .35); const r = k * (wipe ? .17 : .12), t = k * (wipe ? .035 : .1); g.fillStyle = gold(-r, -t, r, t); g.beginPath(); if (wipe) g.rect(-r, -t / 2, r * 2, t); else { g.moveTo(-r, -t); g.lineTo(r, -t); g.lineTo(r * .6, t); g.lineTo(-r * .6, t); g.closePath(); } g.fill(); if (!wipe) { g.shadowColor = "transparent"; g.fillStyle = pc; g.fillRect(-r * .7, -t * .8, r * 1.4, t * 1.1); } } }
+  else if (s.ph === "fire") { if (s.fire === "stick") { sh(6, 5); rod(x + 3, y + 4, x + k * .55, y + k * .78, 5, "#8f5f37"); g.shadowColor = "#ff7a1f"; g.shadowBlur = 14; g.shadowOffsetX = g.shadowOffsetY = 0; g.fillStyle = "#ff8a3a"; g.beginPath(); g.arc(x + 1, y + 1, 4.500, 0, 7); g.fill(); }
+    else { sh(8, 5); g.fillStyle = gold(x + 8, y + 26, x + 42, y + 40); g.fillRect(x + 8, y + 26, 32, 58); g.fillStyle = "#4a3416"; g.fillRect(x + 12, y + 16, 20, 11); const f = 1 + Math.sin(s.now * 21) * .08; g.shadowColor = "#ff9a2f"; g.shadowBlur = 18; g.shadowOffsetX = g.shadowOffsetY = 0; for (const [c, z] of [["#ff8a22", 1], ["#ffe27a", .55]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x + 18, y + 18); g.bezierCurveTo(x + 18 - 17 * z, y + 14, x + 6, y + 2, x, y - 6 * z * f); g.bezierCurveTo(x + 14, y + 1, x + 18 + 13 * z, y + 10, x + 18, y + 18); g.fill(); } } }
+  g.restore();
+}
+// ── 每一格畫面 ──
+function sealStep(now){
+  sRaf = 0; if (!sg || $("sealPage").hidden || !$("sPick").hidden) return; const s = sg, dt = Math.max(.004, Math.min(.045, (now - sPrev) / 1000)); sPrev = now; s.now = (s.now || 0) + dt; s.t += dt; const p = sPtr; let busy = !!p;
+  if (p) { const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = d / dt; p.v = p.v * .7 + v * .3; const st = Math.max(1, Math.min(24, Math.ceil(d / (s.ph === "fill" && s.act === "wipe" ? .011 : .035)))), x0 = p.x, y0 = p.y;
+    if (d > .002 && s.ph === "fill") { const a = Math.atan2(dy, dx); s.dir = a; }
+    for (let i = 1; i <= st; i++) { const x = x0 + dx * i / st, y = y0 + dy * i / st; p.x = x; p.y = y;
+      if (s.ph === "ash") sealPour(x, y, dt / st); else if (s.ph === "press") sealPress(x, y, dx, dy, dt / st, p.v); else if (s.ph === "fill") { if (s.act === "pour") sealPowder(x, y, dt / st); else if (s.act === "scoop") sealScoop(x, y, dt / st); else if (d > .002) sealWipe(x, y, dx / d, dy / d, p.v); } }
+    if (s.ph === "place") { s.mx += dx; s.my += dy; const l = .985 - s.R, m = Math.hypot(s.mx, s.my); if (m > l) { s.mx *= l / m; s.my *= l / m; } }
+    if (s.ph === "lift") sealPull(dx, dy, dt);
+    if (s.ph === "fire") { p.hold = (p.hold || 0) + (d < .03 ? dt : 0); if (p.hold > .35 && sealIgnite(p.x, p.y)) p.hold = 0; } }
+  if (s.ph === "ash") { sealSlump(s.A, .02, .2, sIn); if (p) sealSlump(s.A, .02, .2, sIn); if (s.left <= .001) { s.end = (s.end || 0) + dt; busy = true; if (s.end > .5) { sealPhase("press"); return; } } else busy = busy || s.t < 1.5; }
+  if (s.ph === "press" && p) sealSlump(s.A, .035, .2, sIn);
+  if (s.ph === "fill" && (p || s.t < s.calm)) { if (p) s.calm = s.t + .6; const H = sealTop || (sealTop = new Float32Array(XC)), { Q, M, mo } = s; for (let k = 0; k < XC; k++) H[k] = mo[k] ? Q[k] - M[k] : 9; for (let j = 1; j < XN - 1; j++) for (let i = 1; i < XN - 1; i++) { const k = j * XN + i; if (!mo[k]) continue; for (const o of [1, XN]) { const z = k + o; if (!mo[z]) continue; const d = H[k] - H[z], a = d > 0 ? k : z, b = d > 0 ? z : k, e = Math.abs(d); if (e > .13 && H[a] > 0) { const m = Math.min(H[a], (e - .13) * .28, Q[a]); Q[a] -= m; H[a] -= m; const o2 = Q[b]; Q[b] += m; H[b] += m; s.C[b] *= o2 / (o2 + m + 1e-6); } } } busy = true; }
+  if (s.ph === "place") busy = busy || s.t < .3; if (s.drop) { s.li = Math.max(0, s.li - dt * 2.500); busy = true; if (s.li <= 0) { s.drop = false; sealDrop(); if (navigator.vibrate) try { navigator.vibrate(15); } catch {} sealPowShow(); return; } }
+  if (s.ph === "tap" || s.ph === "lift" || s.ph === "fire" && (s.t < .5 || sSmoke.length || s.show || s.endT || s.now < (s.last || 0) + 11)) busy = true;
+  if (s.gone) { s.al = Math.max(0, s.al - dt * 2.200); s.li += dt * 1.500; if (s.al <= 0) { s.gone = false; s.li = 0; sealScore(); sealPhase("fire"); return; } }
+  if (s.ph === "fire") { const { k } = sView(); for (const z of s.live || []) if (z && sSmoke.length < 60 && Math.random() < dt * 9) sSmoke.push({ x: ((z % XN + .5) / 128 - 1) * k, y: (((z / XN | 0) + .5) / 128 - 1) * k, a: 0, l: 2.400 + Math.random(), w: Math.random() * 6.283 });
+    for (const q of sSmoke) { q.a += dt; q.y -= dt * 34; q.x += Math.sin(q.w + q.a * 2.200) * dt * 13; } sSmoke = sSmoke.filter(q => q.a < q.l); if (s.endT && s.now > s.endT + .25) { s.last = s.endT; s.endT = 0; const b = sealNext(); if (b >= 0) sealIgnite(0, 0, b); } if (s.show && s.now > s.show) { s.show = 0; sealShow(); } }
+  if (s.ph !== "fire" || s.t < .1) { if (!s.mt || s.now > s.mt) { s.mt = s.now + .16; sealMeter(); } } if (busy || sDirty) { sDirty = false; sealDraw(); sRaf = requestAnimationFrame(sealStep); } else { sealMeter(); sealDraw(); }
+}
+let sealTop = null;
+const sealOff = () => { const o = sg.ox || 0; return Math.sign(o) * Math.max(0, Math.abs(o) - .014); };   // 一點點偏沒關係，超過才算歪
+function sealLean(){   // 香篆還沒離開香粉時往旁邊偏，線條就跟著歪
+  const s = sg, Q = s.Q, P = s.q0, o = sealOff() * 128 * 1.500; for (let j = 1; j < XN - 1; j++) for (let i = 1; i < XN - 1; i++) { const k = j * XN + i; if (!sIn[k]) continue; const x = i - o * s.wf[k], a = Math.floor(x), f = x - a; Q[k] = a < 1 || a > XN - 3 ? 0 : P[j * XN + a] * (1 - f) + P[j * XN + a + 1] * f; }
+}
+function sealFall(n, ux){   // 手一抖，一小段線條就倒下來
+  const s = sg, P = s.q0; for (let i = 0; i < n; i++) { let k = -1; for (let t = 0; t < 60 && k < 0; t++) { const z = Math.random() * XC | 0; if (s.mo[z] && s.M[z] > .5 && P[z] > .5) k = z; } if (k < 0) return;
+    const x = (k % XN + .5) / 128 - 1, y = ((k / XN | 0) + .5) / 128 - 1, r = .06 + Math.random() * .05; let m = 0, c = 0; sealBrush(x, y, r, z => { m += P[z] * .75; P[z] *= .25; }); const x2 = x + ux * (.04 + Math.random() * .04), y2 = y + (Math.random() - .5) * .03; sealBrush(x2, y2, r * 1.4, (z, d) => { c += (1 - d) * (.4 + sNoise[z]); }); if (c) sealBrush(x2, y2, r * 1.4, (z, d) => { P[z] += m * (1 - d) * (.4 + sNoise[z]) / c; }); }
+}
+function sealPull(dx, dy, dt){   // 往上拉把香篆提起來：越剛開始、越貼著粉，歪和抖的影響越大
+  const s = sg; if (s.gone) return; if (!s.rel && dy < -.002) { s.rel = true; s.ox = 0; s.vx = s.vy = s.wob = s.fall = 0; sealRelease(); } if (!s.rel) return;
+  const g = 1 - Math.exp(-dt / .07), vx = dx / dt, vy = dy / dt, near = clamp01(1.15 - s.li / .8); s.jx = s.vx; s.vx += (vx - s.vx) * g; s.vy += (vy - s.vy) * g; s.li = Math.max(0, Math.min(1, s.li - dy * 1.050)); s.ox += dx * near; s.tx = (s.tx || 0) + dx * .8; s.lean = Math.max(s.lean || 0, Math.abs(sealOff()));
+  const bad = Math.max(0, -s.vy - .75) * .9 + Math.max(0, s.vy - .1) * 1.5 + Math.max(0, Math.abs(s.vx) - .1) * 2.200; s.wob = Math.max(0, s.wob - dt * 2.500, Math.min(1, bad)); if (near > 0 && bad > 0) { const e = Math.min(2.500, bad) * dt * 48 * (.35 + .65 * near); s.shake += e; s.fall += e; if (s.fall >= 1) { const n = Math.floor(s.fall); s.fall -= n; sealFall(n, Math.sign(s.vx) || 1); if (navigator.vibrate) try { navigator.vibrate(10); } catch {} } }
+  if (near > 0) sealLean(); if (s.li >= .95) { s.gone = true; sPtr = null; }
+}function sealGo(){ if (!sRaf) { sPrev = performance.now() - 16; sRaf = requestAnimationFrame(sealStep); } }
+{
+  const c = $("sCv"), at = e => { const r = c.getBoundingClientRect(), { w, h, k } = sView(), lift = e.pointerType !== "mouse" && sg && (sg.ph === "fill" || sg.ph === "fire") ? 46 : 0; return [(e.clientX - r.left - w / 2) / k, (e.clientY - r.top - h / 2 - lift) / k]; };   // 用手指時工具往上移，才不會被手指擋住
+  c.addEventListener("pointerdown", e => { if (!sg || sPtr || sg.gone || sg.drop) return; const [x, y] = at(e);
+    if (sg.ph === "tap") { let b = -1, bd = .34; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, d], i) => { const z = Math.hypot(x - sg.mx - a * sg.R * .94, y - sg.my - d * sg.R * .94); if (z < bd) { bd = z; b = i; } }); if (b >= 0 && !sg.tapped[b]) { sg.tapped[b] = 1; sg.taps++; if (navigator.vibrate) try { navigator.vibrate(12); } catch {} sealMeter(); if (sg.taps === 4) { const s = sg; setTimeout(() => { if (sg === s && s.ph === "tap") sealPhase("lift"); }, 450); } } return; }
+    try { c.setPointerCapture(e.pointerId); } catch {} sPtr = { id: e.pointerId, x, y, tx: x, ty: y, v: 0 }; sg.dwell = 0; sealGo(); });
+  c.addEventListener("pointermove", e => { if (!sPtr || e.pointerId !== sPtr.id) return; [sPtr.tx, sPtr.ty] = at(e); });
+  const up = e => { if (sPtr && e.pointerId === sPtr.id) { sPtr = null; sDirty = true; sealGo(); } }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+}
+$("sGo").addEventListener("click", () => { const s = sg; if (!s) return; if (s.done) { sealNew(s.p); return; } if (s.ph === "ash") sealPhase("press"); else if (s.ph === "press") sealPhase("place"); else if (s.ph === "place" && !s.drop) { s.drop = true; $("sGo").disabled = true; sealGo(); } else if (s.ph === "fill") sealPhase("tap"); else if (s.ph === "tap") sealPhase("lift"); else if (s.ph === "fire") { s.show = 0; sealShow(); } });
+$("sAlt").addEventListener("click", () => { const p = sg && sg.p, w = sg && sg.w; if (!p) return; leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => keyOf(it) === keyOf(p.it) || w && it.n.startsWith("香粉 " + w.name + " ")), "香篆 " + p.name + (w ? "、" + w.name : "")); setBack(true); });
+$("sOther").addEventListener("click", () => { sPtr = null; sSmoke = []; sealPickShow(); });
+$("sTools").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !sg) return; sg[b.dataset.k] = b.dataset.v; for (const x of b.parentNode.children) x.setAttribute("aria-pressed", x === b); });
+const sealHead = (h, p) => { const e = $("sPick"); e.querySelector("h2").textContent = h; e.querySelector("p").innerHTML = p; e.hidden = false; e.scrollTop = 0; $("sPanel").hidden = $("sMeter").hidden = $("sStep").hidden = true; $("sGrid").textContent = ""; };
+function sealPowShow(){   // 選香粉，只列門市有貨的
+  sealHead("選一款香粉", "每一款香粉的顏色都不一樣，<br>選好就開始填粉。"); const l = sealPows(), g = $("sGrid"), use = p => { sg.w = p; $("sPick").hidden = true; $("sPanel").hidden = false; sealPhase("fill"); }; let from = 0;
+  for (const [t, to] of SPOW_G) { const a = l.filter(p => p.i >= from && p.i < to); from = to; if (!a.length) continue; const h = document.createElement("h3"); h.textContent = t; g.append(h); for (const p of a) { const b = document.createElement("button"); b.type = "button"; b.append(sealPowPic(p), p.name.replace("澳洲新山檀香官庄粉", "新山官庄粉").replace("頂級惠安靜思香粉", "惠安靜思")); b.setAttribute("aria-label", p.name); b.addEventListener("click", () => use(p)); g.append(b); } }
+  if (!l.length) use({ name: "香粉", c: ["996334", "cc9355"].map(sealRgb), i: 0 });
+}
+function sealPickShow(){
+  if (!DATA.length) return; const l = sealList(), g = $("sGrid"); sg = null; sealHead("選一款香篆", "鋪香灰、壓平、填香粉、點香，<br>自己打一爐香，最後幫你打分數。");
+  for (const p of l) { const b = document.createElement("button"), c = document.createElement("canvas"), m = sealMask(p.key), n = c.width = c.height = 168, x = c.getContext("2d"), d = x.createImageData(n, n); b.type = "button";
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2.04 - 1.02, v = (j + .5) / n * 2.04 - 1.02, r = Math.hypot(u, v), a = clamp01((1 - r) * 60), z = (j * n + i) * 4, h = Math.pow(.5 + .5 * Math.cos(2 * Math.atan2(v, u) - 1.750), 2), q = r < .96 ? clamp01((sealAt(m, u, v) - .38) / .24) : 0; [[60, 120, 130], [38, 78, 110], [22, 25, 62]].forEach(([k, lo, hi], o) => { d.data[z + o] = k * q + (lo + hi * h * .95 + (r > .955 ? 18 : 0)) * (1 - q); }); d.data[z + 3] = a * 255; }
+    x.putImageData(d, 0, 0); const s = document.createElement("small"); s.textContent = p.cm + "cm"; b.append(c, p.name, s); b.addEventListener("click", () => sealNew(p)); g.append(b); }
+  if (!l.length) g.innerHTML = '<p style="grid-column:1/-1">香篆目前都缺貨，過幾天再來看看。</p>';
+}
+function sealShowPage(on){ const was = !$("sealPage").hidden; $("sealPage").hidden = !on; if (on === was) return; if (on) { if (!sg) sealPickShow(); else { sDirty = true; sealGo(); } } else { sPtr = null; if (sg && sg.done) sg = null; } }
+window.TEST_SEAL = () => sg;
+function sealReset(){ sg = null; sSmoke = []; sPtr = null; if (!$("sealPage").hidden) sealPickShow(); }
+$("sealBtn").addEventListener("click", () => { sg = null; history.pushState({ v: "class" }, "", SEAL); setSub(null); scrollTo(0, 0); });
+if (window.ResizeObserver) new ResizeObserver(() => { if (sg) { sDirty = true; sealGo(); } }).observe($("sCv"));
 function setSub(u){
-  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN, tn = location.hash === TOSS, wn = location.hash === WEAR, rn = location.hash === ROLL; burnShow(bn, tn || wn || rn); tossShow(tn); wearShow(wn); rollShow(rn); $("classPage").hidden = !!u || bn || tn || wn || rn; $("seg").hidden = !wn && !rn; $("segWear").setAttribute("aria-pressed", wn); $("segRoll").setAttribute("aria-pressed", rn); $("guideT").textContent = u ? u.name : bn ? "插一支香" : tn ? "擲筊" : wn ? "試戴佛珠" : rn ? "盤珠" : "原木香小教室";
+  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN, tn = location.hash === TOSS, wn = location.hash === WEAR, rn = location.hash === ROLL, sn = location.hash === SEAL; burnShow(bn, tn || wn || rn || sn); sealShowPage(sn); tossShow(tn); wearShow(wn); rollShow(rn); $("classPage").hidden = !!u || bn || tn || wn || rn || sn; $("seg").hidden = !wn && !rn; $("segWear").setAttribute("aria-pressed", wn); $("segRoll").setAttribute("aria-pressed", rn); $("guideT").textContent = u ? u.name : bn ? "插一支香" : tn ? "擲筊" : wn ? "試戴佛珠" : sn ? "打香篆" : rn ? "盤珠" : "原木香小教室";
   if (u) fillSub();
 }
 function syncGuide(){ const was = !$("guide").hidden; if (inClass()) setSub(subOf()); openGuide(inClass()); if (was && inClass()) scrollTo(0, 0); }
@@ -1873,7 +2188,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const cats = MAIN.filter(k => cnt[k]);
   $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
-  renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText();
+  renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText(); if (!$("sealPage").hidden && !sg) sealPickShow();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
 // 單一規格卡片的「香味介紹」展開／收起
 $("list").addEventListener("click", e => {
@@ -1889,7 +2204,7 @@ $("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else 
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
