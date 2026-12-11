@@ -381,6 +381,11 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 @media(prefers-reduced-motion:no-preference){.hours.soon{animation:soon 1.6s ease-in-out infinite}@keyframes soon{50%{background:#ffd08a}}}
 @media(prefers-reduced-motion:no-preference){.list.fresh .tag{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.go{padding:0 14px}}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto;padding:10px 8px 10px 16px;border-radius:16px;background:#1d7a46;color:#fff;box-shadow:0 4px 18px #0006}
+.upd[hidden]{display:none}.upd p{flex:1;margin:0;font-size:16px;font-weight:700;line-height:1.35}.upd p small{display:block;font-size:13px;font-weight:400}
+.upd button{min-height:44px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.upd .go{padding:0 18px;background:#fff;color:#14592f}.upd .x{min-width:40px;background:transparent;color:#fff}
+body.has-cart .upd{bottom:calc(78px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) .totop{bottom:calc(100px + env(safe-area-inset-bottom))}body.has-cart:has(.upd:not([hidden])) .totop{bottom:calc(164px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) main{padding-bottom:180px}
+body:has(.burn:not([hidden])) .upd{display:none}
 </style>
 </head>
 <body>
@@ -619,6 +624,7 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
     <button type="button" class="burnin" id="wearBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="#b4502a" stroke="#6b2712" stroke-width="1.3"><circle cx="19" cy="6" r="4.300"/><circle cx="28.200" cy="9.800" r="4.300"/><circle cx="32" cy="19" r="4.300"/><circle cx="28.200" cy="28.200" r="4.300"/><circle cx="19" cy="32" r="4.300"/><circle cx="9.800" cy="28.200" r="4.300"/><circle cx="6" cy="19" r="4.300"/><circle cx="9.800" cy="9.800" r="4.300"/></g></svg><span><b>試戴佛珠、盤珠</b><small>拍下自己的手戴戴看，或盤 108 顆佛珠</small></span></button>
     </div>
   </section>
+<div class="upd" id="upd" role="status" hidden><p>有新版本<small>按更新，清單會保留</small></p><button type="button" class="go" id="updGo">更新</button><button type="button" class="x" id="updNo" aria-label="晚點再說">✕</button></div>
 <button type="button" class="totop" id="totop" aria-label="回到最上面" hidden>↑</button>
 <div class="cartbar" id="cartbar" hidden>
   <span class="sum" id="cartsum"></span>
@@ -1891,6 +1897,33 @@ window.goHome = () => {
 loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
+}
+</script>
+<script>
+{
+// 上線新版後，已經開著網頁的人會看到「有新版本」。比對線上網頁的程式、樣式和商品資料，不一樣才提示；不用自己改版本號
+const mine = new Set([...document.querySelectorAll("style,script:not([src])")].map(e => e.textContent)), box = document.getElementById("upd"), go = document.getElementById("updGo");
+const page = location.pathname + location.search; let data = null, at = 0, quiet = 0, found = false;
+const get = async u => { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw 0; return r.text(); };
+async function look(){
+  if (document.hidden || Date.now() - at < 60000) return; at = Date.now();
+  try {
+    if (!found) {
+      const [h, d] = await Promise.all([get(page), get("data.json")]), p = [...new DOMParser().parseFromString(h, "text/html").querySelectorAll("style,script:not([src])")].map(e => e.textContent);
+      if (data === null) data = d;
+      found = h.includes('id="updGo"') && h.trimEnd().endsWith("</html>") && (p.some(x => !mine.has(x)) || d !== data);   // 沒抓完整、或連到別的頁面都不算
+    }
+    if (found && Date.now() > quiet) box.hidden = false;
+  } catch {}   // 沒有網路就下次再看
+}
+go.addEventListener("click", async () => {
+  go.disabled = true; go.textContent = "更新中…";
+  try { await Promise.race([Promise.all([page, "data.json"].map(u => fetch(u, { cache: "reload" }).then(r => r.text()))), new Promise(r => setTimeout(r, 6000))]); } catch {}
+  location.reload();
+});
+document.getElementById("updNo").addEventListener("click", () => { box.hidden = true; quiet = Date.now() + 1800000; });   // 按 ✕：30 分鐘內不再提醒
+document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); setInterval(look, 600000); setTimeout(look, 3000);
+window.TEST_UPDATE = () => { at = 0; return look(); };
 }
 </script>
 </body>
