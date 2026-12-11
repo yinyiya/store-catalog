@@ -320,6 +320,40 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .twood button[aria-pressed=true]{border-color:#e8b75f;background:#e8b75f2e;color:#ffe9b0;font-weight:700}
 #tossPage .bpanel p{text-align:center}.bbtn button:disabled{opacity:.55}
 @media(max-width:350px){.twood{gap:5px}.twood button{font-size:14px;gap:4px}.twood i{width:13px;height:13px}}
+/* 試戴佛珠（#wear）：拍自己的手，把珠串戴上去 */
+#wScene{cursor:default}#wScene canvas{pointer-events:auto;touch-action:none}#wearPage [hidden]{display:none}
+.wstart{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 22px;overflow-y:auto;cursor:default;text-align:center}
+.scene .wstart svg{position:static;flex:none;width:min(46vw,200px);height:auto}
+.wstart h2{margin:0;font:700 22px/1.4 "Noto Serif TC",serif;color:#f8e3c0}
+.wstart p{margin:0;font-size:15px;line-height:1.6;color:#e8d9c8}
+.wstart p.no{color:#ffb4a8;font-weight:700}
+.wstart .bbtn{flex-direction:column;width:100%;max-width:320px}.wstart .bbtn button{flex:none}
+.wagain{position:absolute;z-index:1;right:10px;top:10px;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#1d110ac7;color:#f8e3c0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.whint{position:absolute;z-index:1;left:10px;top:10px;max-width:calc(100% - 120px);margin:0;padding:8px 13px;border-radius:14px;background:#1d110ac7;color:#f8e3c0;font-size:15px;line-height:1.45;pointer-events:none}
+.wrow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*max(4vw,16px)) 8px!important;padding:2px max(4vw,16px)}
+.wrow::-webkit-scrollbar{display:none}
+.wrow button{flex:none;min-height:40px;padding:0 13px;border:1px solid #ffffff3d;border-radius:99px;background:transparent;color:#f6ede3;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.wrow button[aria-pressed=true]{border-color:#e8b75f;background:#e8b75f;color:#3d2619;font-weight:700}
+.wbead button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;padding:5px 8px;border-radius:12px;font-size:14px}
+.wbead button[aria-pressed=true]{background:#e8b75f2e;color:#ffe9b0}
+.wbead canvas{width:38px;height:38px;display:block}
+.wbuy{display:flex;align-items:center;gap:10px}
+.wbuy>span{flex:1;min-width:0;color:#f6ede3;line-height:1.35}.wbuy small{display:block;font-size:14px;color:#e8d9c8}.wbuy b{font-size:20px;color:#f8e3c0}.wbuy em{margin-left:8px;padding:1px 8px;border-radius:99px;background:#b3261e;color:#fff;font-size:13px;font-style:normal;font-weight:700}
+.wbuy button{flex:none;min-height:50px;padding:0 15px;border:1px solid #e8b75f;border-radius:12px;background:transparent;color:#f8e3c0;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.wbuy button.go{background:#e8b75f;color:#3d2619}
+.wsave{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));background:#1d110a}
+.wsave img{flex:1;min-height:0;width:100%;object-fit:contain;-webkit-touch-callout:default}
+.wsave p{margin:0;font-size:15px;line-height:1.5;text-align:center;color:#e8d9c8}
+@media(max-width:350px){.wbuy{gap:7px}.wbuy button{padding:0 10px;font-size:15px}.wbuy b{font-size:18px}}
+@media(max-height:560px){.wstart svg{display:none!important}.wrow{margin-bottom:5px!important}.wrow button{min-height:36px}.wbead canvas{width:26px;height:26px}}
+/* 盤珠（#roll） */
+.seg{display:flex;margin-left:auto;border:1px solid #e8b75f;border-radius:12px;overflow:hidden}.seg[hidden]{display:none}
+.gtop .seg button{min-height:42px;padding:0 13px;border-radius:0;background:transparent;color:#f8e3c0;font-size:15px}.gtop .seg button[aria-pressed=true]{background:#e8b75f;color:#3d2619}
+@media(max-width:350px){.gtop:has(.seg:not([hidden])){gap:9px}.gtop:has(.seg:not([hidden])) h1{font-size:17px}.gtop .seg button{padding:0 9px}}
+.rtop{flex:none;padding:8px 16px 6px;text-align:center;background:#1d110a}
+.rtop b{font:700 54px/1 "Noto Serif TC",serif;color:#f8e3c0;font-variant-numeric:tabular-nums}.rtop span{margin-left:6px;font-size:18px;color:#cdb89c}
+.rtop p{margin:3px 0 0;font-size:15px;line-height:1.4;color:#e8d9c8}.rtop.full b,.rtop.full p{color:#f2b356}.rtop.full p{font-weight:700}
+#rCv{pointer-events:auto;touch-action:none;outline-offset:-4px}#rCv:focus-visible{outline:3px solid #f2b356}.wbuy button:disabled{opacity:.5}
+@media(max-height:560px){.rtop{padding:4px 16px}.rtop b{font-size:38px}}
 .pickbg{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;background:#0009}
 .pickbg[hidden]{display:none}
 .pick1{display:flex;flex-direction:column;width:100%;max-width:640px;height:84vh;height:84dvh;margin:0 auto;border-radius:18px 18px 0 0;background:#fbf7f1;color:#3d2619;overflow:hidden}
@@ -375,7 +409,7 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
   <p class="note">價格為門市售價。缺貨狀態每 30 分鐘更新一次，實際以門市現場為準。</p>
 </main>
   <section class="guide" id="guide" hidden aria-labelledby="guideT">
-    <div class="gtop"><button type="button" id="guideBack">‹ 返回</button><h1 id="guideT">原木香小教室</h1></div>
+    <div class="gtop"><button type="button" id="guideBack">‹ 返回</button><h1 id="guideT">原木香小教室</h1><div class="seg" id="seg" role="group" aria-label="試戴或盤珠" hidden><button type="button" id="segWear">試戴</button><button type="button" id="segRoll">盤珠</button></div></div>
     <div class="gbody" id="subPage" hidden>
       <h2>想找哪一種？</h2>
       <p class="subp">點開品項，就能選規格、加入清單。</p>
@@ -474,6 +508,35 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
         <div class="bbtn"><button type="button" id="tAsk" hidden>開啟搖一搖</button><button type="button" class="go" id="tGo">擲筊</button></div>
       </div></div>
     </div>
+    <div class="burn" id="wearPage" hidden>
+      <div class="scene" id="wScene"><canvas id="wCv" role="img" aria-label="試戴佛珠的照片" hidden></canvas>
+        <div class="wstart" id="wStart">
+          <svg viewBox="0 0 200 130" aria-hidden="true"><path d="M0 44C40 46 70 45 96 42 112 30 128 18 140 20 148 22 143 32 130 42L184 40C193 40 193 51 184 52 197 52 197 64 185 64 195 65 194 77 182 76 190 78 188 88 177 87 160 90 130 96 108 92 80 88 40 92 0 94Z" fill="#e9bd98" stroke="#8a5a33" stroke-width="2" stroke-linejoin="round"/><g fill="#b4502a" stroke="#6b2712" stroke-width="1.4"><circle cx="61" cy="41" r="7.500"/><circle cx="66" cy="54" r="8"/><circle cx="68" cy="69" r="8"/><circle cx="66" cy="84" r="8"/><circle cx="61" cy="97" r="7.500"/></g></svg>
+          <h2>拍下你的手，戴上佛珠看看</h2>
+          <p id="wMsg">手腕拍清楚、光線亮一點，效果最好。<br>照片只留在你的手機，不會上傳。</p>
+          <div class="bbtn"><button type="button" class="go" id="wShoot">拍我的手</button><button type="button" id="wRoll">我要盤珠</button></div>
+        </div>
+        <p class="whint" id="wHint" hidden>拉兩邊的金色圓點，讓珠串剛好包住手腕</p>
+        <button type="button" class="wagain" id="wAgain" hidden>重拍</button>
+      </div>
+      <input type="file" id="wCam" accept="image/*" capture="environment" hidden>
+      <div class="bpanel" id="wPanel" hidden><div>
+        <div class="wrow wbead" id="wBead" role="group" aria-label="選珠子"></div>
+        <div class="wrow" id="wVar" role="group" aria-label="選款式"></div>
+        <div class="wrow" id="wSize" role="group" aria-label="選珠子大小"></div>
+        <div class="wbuy"><span id="wInfo" role="status"></span><button type="button" id="wSee">看商品</button><button type="button" class="go" id="wKeep">存照片</button></div>
+      </div></div>
+      <div class="wsave" id="wSave" hidden><img id="wImg" alt="戴上佛珠的照片"><p id="wTip"></p><div class="bbtn"><button type="button" id="wBack">回去繼續試</button><button type="button" class="go" id="wDown">存到手機</button></div></div>
+    </div>
+    <div class="burn" id="rollPage" hidden>
+      <div class="rtop" id="rTop"><div><b id="rNum">0</b><span>/ 108</span></div><p id="rLap"></p></div>
+      <div class="scene" id="rScene"><canvas id="rCv" role="button" tabindex="0" aria-label="撥一顆珠子"></canvas></div>
+      <div class="bpanel"><div>
+        <div class="wrow wbead" id="rBead" role="group" aria-label="選 108 顆佛珠"></div>
+        <div class="wrow" id="rSize" role="group" aria-label="選珠子大小"></div>
+        <div class="wbuy"><span id="rInfo"></span><button type="button" id="rSee">看商品</button><button type="button" id="rZero">重新數</button></div>
+      </div></div>
+    </div>
     <div class="gbody" id="classPage">
     <h2>你想了解什麼？</h2>
     <details name="lesson"><summary>新手找香</summary><div class="ls">
@@ -546,6 +609,7 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
     </div></details>
     <button type="button" class="burnin" id="burnBtn"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 22V8M20 22V5M26 22V8" stroke="#a8743f" stroke-width="2" stroke-linecap="round"/><g fill="#e2541b"><circle cx="14" cy="8" r="1.8"/><circle cx="20" cy="5" r="1.8"/><circle cx="26" cy="8" r="1.8"/></g><path d="M7 22H33L31 26Q33 35 20 35T9 26Z" fill="#c98d5a" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 34l-2 4M27 34l2 4" stroke="#5b3a26" stroke-width="2" stroke-linecap="round"/></svg><span><b>插一支香</b><small>選喜歡的香味，插進香爐拜一拜</small></span></button>
     <button type="button" class="burnin" id="tossBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M17 5C5 8 3 29 16 34C13 25 13 14 17 5Z" fill="#c98a4b"/><path d="M21 4C33 8 35 29 22 33C25 24 25 13 21 4Z" fill="#8d4a25"/><path d="M26 11C29 16 29 22 27 26" fill="none" stroke="#e0a066" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>擲筊</b><small>心裡想好要問的事，搖一搖手機</small></span></button>
+    <button type="button" class="burnin" id="wearBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="#b4502a" stroke="#6b2712" stroke-width="1.3"><circle cx="19" cy="6" r="4.300"/><circle cx="28.200" cy="9.800" r="4.300"/><circle cx="32" cy="19" r="4.300"/><circle cx="28.200" cy="28.200" r="4.300"/><circle cx="19" cy="32" r="4.300"/><circle cx="9.800" cy="28.200" r="4.300"/><circle cx="6" cy="19" r="4.300"/><circle cx="9.800" cy="9.800" r="4.300"/></g></svg><span><b>試戴佛珠、盤珠</b><small>拍下自己的手戴戴看，或盤 108 顆佛珠</small></span></button>
     </div>
   </section>
 <button type="button" class="totop" id="totop" aria-label="回到最上面" hidden>↑</button>
@@ -683,7 +747,7 @@ async function loadStock(){
     OUT = new Set(lines.slice(1).map(csvCell).filter(Boolean));
     $("wh").textContent = "";   // 不顯示庫存更新時間；只有讀不到庫存時才提示
   } catch { if (!OUT) $("wh").textContent = "庫存暫時無法顯示"; }
-  redraw = true; redrawIdle();
+  redraw = true; redrawIdle(); if (wPhoto && !$("wearPage").hidden) wearText(); if (!$("rollPage").hidden) rollText();
 }
 // 套組（data.json 的 k）：每一組裡至少一個條碼有貨，整套才算有貨；w 是套組內含的精油名稱
 const NEED = new Map();
@@ -1039,11 +1103,11 @@ try { history.scrollRestoration = "manual"; } catch {}
 function openGuide(on){
   const was = !$("guide").hidden; if (on === was) return;
   if (!on) classY = scrollY;
-  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN, on && location.hash === TOSS); tossShow(on && location.hash === TOSS);
+  $("guide").hidden = !on; document.body.classList.toggle("inclass", on); burnShow(on && location.hash === BURN, on && (location.hash === TOSS || location.hash === WEAR || location.hash === ROLL)); tossShow(on && location.hash === TOSS); wearShow(on && location.hash === WEAR); rollShow(on && location.hash === ROLL);
   scrollTo(0, on ? classY : mainY); toTop();
 }
 // 小教室的下一頁（#worship 拜拜用、#incense 薰香用）：每個用途各自的下拉
-const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || location.hash === TOSS || !!subOf(); let subUse = null;
+const subOf = () => GUIDE.find(u => u.hash === location.hash) || null, inClass = () => location.hash === CLASS || location.hash === BURN || location.hash === TOSS || location.hash === WEAR || location.hash === ROLL || !!subOf(); let subUse = null;
 // 下拉選單前面的小圖案（自己畫的，有表情）：名稱對應 groups 的 name，沒有對應的就不顯示
 const FACE = (y, zz) => `<g fill="none" stroke="#5b3a26" stroke-width="1.7" stroke-linecap="round">${zz ? `<path d="M13.5 ${y}q1.8 1.8 3.6 0M22.9 ${y}q1.8 1.8 3.6 0"/>` : `<path d="M15.5 ${y}v.6M24.5 ${y}v.6" stroke-width="2.8"/>`}<path d="M18 ${y + 3}q2 2 4 0"/></g><g fill="#f08f86" opacity=".65"><circle cx="11.8" cy="${y + 3}" r="1.8"/><circle cx="28.2" cy="${y + 3}" r="1.8"/></g>`;
 const SHAPE = (d, fill) => `<path d="${d}" fill="${fill}" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/>`;
@@ -1077,7 +1141,7 @@ function fillSub(){
   });
 }
 // ── 插一支香（#burn）：選香味 → 拖到或點在香爐上 → 冒煙、慢慢燒短。一次一支，可以一直加 ──
-const TOSS = "#toss", BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
+const WEAR = "#wear", ROLL = "#roll", TOSS = "#toss", BURN = "#burn", BURN_MS = 180000, BURN_MAX = 18, POW = 150, BAM = 62;   // 一支燒 3 分鐘；香爐最多 18 支，再插就換掉燒完的或最早的；香粉段、竹腳段長度
 const FAMS = [   // 由上往下比對，先符合的先算；col 是香枝顏色
   { name: "降真香", re: /降/, col: "#8a4a2c" }, { name: "沉香", re: /沉|棋楠|惠安/, col: "#6f4a2b" }, { name: "檀香", re: /檀香/, col: "#c08a4e" },
   { name: "肖楠", re: /肖楠/, col: "#a8743f" }, { name: "花香", re: /花|茉莉|玉蘭/, col: "#cfa257" }, { name: "檜木・柏・杉", re: /檜|柏|杉/, col: "#b98349" }, { name: "草木・其他", re: /./, col: "#9a7a48" }
@@ -1416,8 +1480,242 @@ $("tWood").addEventListener("click", e => { const b = e.target.closest("button")
 $("tCv").addEventListener("webglcontextlost", e => { e.preventDefault(); tGl = false; }); $("tCv").addEventListener("webglcontextrestored", () => { tGl = null; tossGo(); });
 if (window.ResizeObserver) new ResizeObserver(tossGo).observe($("tScene"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { tArmed = false; tQuiet = performance.now(); tossGo(); } });
+// ── 試戴佛珠（#wear）：拍手 → 珠串戴到手腕上 → 換珠子、換大小、存照片。照片只在客人手機裡處理，不上傳 ──
+// 使用者挑的 10 款；顏色與木紋照實品照片調。a 亮色、b 深色、f 年輪密度、g 年輪、v 纖維、m 斑塊、o 光澤、s 金星、d 幾道紋、e 邊緣加深、mix 兩色交錯
+const WOOD = {
+  "黃金綠棋楠": { "": { a: [232,186,116], b: [112,72,36], f: 4, g: .3, v: .4, m: .7, o: .9 } },
+  "印度老山檀香": { "一般款": { a: [220,122,56], b: [150,70,28], f: 2.500, g: .24, v: .3, m: .4, o: .4, e: .4 }, "樹頭款": { a: [208,110,48], b: [132,58,23], f: 2.500, g: .24, v: .3, m: .4, o: .42, e: .4 }, "沉水級樹頭款": { a: [192,96,41], b: [112,47,19], f: 2.500, g: .24, v: .3, m: .4, o: .45, e: .4 } },
+  "百年香柏": { "": { a: [218,90,44], b: [146,40,18], f: 4, g: .35, v: .35, m: .25, o: .4 } },
+  "巴拉圭綠檀": { "": { a: [120,110,52], b: [56,54,26], f: 3, g: .35, v: .4, m: .4, o: .3 } },
+  "肖楠烏木": { "黃油款": { a: [208,162,90], b: [134,88,40], f: 8, g: .75, v: .15, m: .1, o: .2 }, "黑油款": { a: [156,104,70], b: [72,42,28], f: 8, g: .8, v: .15, m: .1, o: .2 }, "雙色款": { mix: ["黃油款", "黑油款"] } },
+  "台灣檜木": { "": { a: [236,140,50], b: [150,62,18], f: 7, g: .7, v: .15, m: .2, o: .55 } },
+  "小葉紫檀": { "無星款": { a: [84,14,15], b: [34,8,10], f: 1, g: 0, v: 0, m: 0, o: .8 }, "多星款": { a: [78,13,14], b: [30,8,9], f: 1, g: 0, v: 0, m: 0, o: .8, s: .12 }, "爆星款": { a: [73,13,13], b: [27,8,9], f: 1, g: 0, v: 0, m: 0, o: .8, s: .26 }, "超爆星款": { a: [68,13,12], b: [24,8,8], f: 1, g: 0, v: 0, m: 0, o: .8, s: .45 } },
+  "六道木、九道木": { "六道木款": { a: [212,148,74], b: [146,88,36], f: 5, g: .5, v: .15, m: .15, o: .55, d: 6 }, "九道木款": { a: [204,138,64], b: [128,74, 28], f: 6, g: .6, v: .15, m: .15, o: .6, d: 9 } },
+  "秘魯聖木": { "": { a: [244,208,146], b: [200,138,70], f: 3.500, g: .4, v: .15, m: .45, o: .35 } },
+  "緬甸小葉降真": { "一般款": { a: [146,64,44], b: [38,22,22], f: 3.500, g: .55, v: .5, m: .75, o: .25 }, "精品款": { a: [84,40,36], b: [26,18,20], f: 2.500, g: .3, v: .3, m: .9, o: .25 } }
+};
+const WRIST = 55, WSP = 200, WKIND = 6;   // 手腕寬先當 55mm 來換算珠子大小；珠子圖邊長；每款畫幾顆不同木紋
+const wRnd = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 2654435769 | 0) >>> 0) / 4294967296;
+const wTab = (() => { const r = wRnd(7), t = new Float32Array(4096); for (let i = 0; i < 4096; i++) t[i] = r(); return t; })();
+const wH = (x, y, z) => wTab[(x * 73 + y * 1291 + z * 3229) & 4095];
+function wN(x, y, z){   // 平滑雜訊 0–1
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); x -= i; y -= j; z -= k; x *= x * (3 - 2 * x); y *= y * (3 - 2 * y); z *= z * (3 - 2 * z);
+  const l = (a, b, t) => a + (b - a) * t, f = k => l(l(wH(i, j, k), wH(i + 1, j, k), x), l(wH(i, j + 1, k), wH(i + 1, j + 1, k), x), y); return l(f(k), f(k + 1), z);
+}
+function wBall(w, seed, px){   // 畫一顆珠子：木紋是立體的，光從左上方來
+  const c = document.createElement("canvas"); c.width = c.height = px; const g = c.getContext("2d"), im = g.createImageData(px, px), D = im.data, r = wRnd(seed * 977 + 13); r(); r();
+  const q = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], ql = Math.hypot(...q), [qx, qy, qz, qw] = q.map(v => v / ql), ox = r() * .7 + .15, oz = r() * .5, sh = r() * 50, tone = .92 + r() * .14, R = px / 2 - 1;
+  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+    const X = (x + .5 - px / 2) / R, Y = (y + .5 - px / 2) / R, rr = X * X + Y * Y; if (rr > 1.04) continue;
+    const Z = Math.sqrt(Math.max(0, 1 - rr));
+    const tx = 2 * (qy * Z - qz * Y), ty = 2 * (qz * X - qx * Z), tz = 2 * (qx * Y - qy * X);
+    const a = X + qw * tx + qy * tz - qz * ty, b = Y + qw * ty + qz * tx - qx * tz, e = Z + qw * tz + qx * ty - qy * tx;
+    let rad = Math.hypot(a + ox, e + oz); const ph = Math.atan2(e, a); if (w.d) rad = Math.hypot(a, e) + .13 * Math.cos(ph * w.d) + .25 * Math.abs(b);
+    const warp = wN(a * 1.7 + sh, b * 1.2, e * 1.7), pz = 6.283 * (rad * w.f + warp * 1.3), ring = (Math.pow(.5 + .5 * Math.sin(pz), 3) * (.35 + .9 * wN(pz * .16 + sh, a * 1.5, e * 1.5)) + .45 * Math.pow(.5 + .5 * Math.sin(pz * 2.7 + warp * 5), 2) * wN(pz * .3, b * 2 + sh, a * 2));
+    const fib = wN(a * 26 + sh, b * 3.500, e * 26), blot = wN(a * 2.600 + sh + 9, b * 1.500, e * 2.600) * .6 + wN(a * 9, b * 4 + sh, e * 9) * .4;
+    let t = w.g * ring + w.v * (fib - .3) + w.m * (blot - .25) * 1.500; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    if (w.d) { const u = Math.abs((((ph / 6.2832 + 1) * w.d) % 1) - .5) / w.d * 6.283 * Math.hypot(a, e); if (u < .05) t = Math.max(t, 1.250 - u * 12); }
+    let L = .5 + .62 * Math.max(0, -.45 * X - .6 * Y + .66 * Z); L *= .62 + .38 * Math.pow(Z, .55); L *= tone * (1 - (w.e || 0) * (1 - Z));
+    const hl = Math.max(0, -.27 * X - .36 * Y + .893 * Z), sp = w.o * (.5 * Math.pow(hl, 60) + .16 * Math.pow(hl, 12)) * 255;
+    let star = 0; if (w.s) { const s = 15, i = Math.floor(a * s), j = Math.floor(b * s * .6), k = Math.floor(e * s); if (wH(i + 7, j + 31, k + 5) < w.s) { const dx = a * s - i - .5, dy = b * s * .6 - j - .5, dz = e * s - k - .5; star = Math.max(0, 1 - (dx * dx + dy * dy + dz * dz) * 14) * 130; } }
+    const n = (y * px + x) * 4, al = Math.min(1, Math.max(0, (1 - Math.sqrt(rr)) * R + .5));
+    for (let h = 0; h < 3; h++) D[n + h] = Math.min(255, (w.a[h] + (w.b[h] - w.a[h]) * t) * L + sp + star * [1, .78, .45][h]);
+    D[n + 3] = al * 255;
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+const wCache = new Map();
+function wBalls(name, v, px = WSP){
+  const k = name + "|" + v + "|" + px; if (wCache.has(k)) return wCache.get(k);
+  const w = WOOD[name][v] || Object.values(WOOD[name])[0]; let r;
+  if (w.mix) { const s = w.mix.map(x => wBalls(name, x, px)); r = Array.from({ length: WKIND }, (_, i) => s[i % 2][i]); }
+  else r = Array.from({ length: WKIND }, (_, i) => wBall(w, i + 1 + name.length * 7, px));
+  wCache.set(k, r); return r;
+}
+let wPhoto = null, wThumb = null, wView = null, wA = null, wB = null, wAdj = false, wName = Object.keys(WOOD)[0], wVarN = "", wMm = 12, wItem = null, wRaf = 0, wUrl = "", wBlob = null;
+// 這一款有哪些圓珠規格（片珠不列）：{ v 款式, mm, n 顆數 }
+const WSKIP = new Set(["佛珠 巴拉圭綠檀 10mm 108顆/串"]);   // 使用者指定不放進試戴、盤珠的規格
+const wSpecs = name => DATA.filter(it => keyOf(it) === "佛珠|" + name && !WSKIP.has(it.n)).map(it => { const sp = split(it.n).spec, m = sp.match(/(\d+)mm (\d+)顆/); return m && !/片珠/.test(sp) ? { it, v: sp.split(" ").filter(t => !/\d/.test(t)).join(" "), mm: +m[1], n: +m[2] } : null; }).filter(Boolean);
+const wLoops = s => { const R = s.mm / 2; return Math.max(1, Math.round(s.n * s.mm / (6.283 * Math.sqrt(((WRIST / 2 + R) ** 2 + (20 + R) ** 2) / 2)))); };
+function wearText(){
+  if (!DATA.length) return;
+  const all = wSpecs(wName), vs = Object.keys(WOOD[wName]).filter(v => all.some(s => s.v === v || !v));
+  if (!vs.includes(wVarN)) wVarN = vs[0];
+  const ss = all.filter(s => !wVarN || s.v === wVarN).sort((a, b) => (a.n >= 100) - (b.n >= 100) || a.mm - b.mm);
+  if (!wItem || !ss.some(s => s.it.s === wItem.it.s)) wItem = ss.slice().sort((a, b) => Math.abs(a.mm - wMm) + (a.n >= 100) * 50 - Math.abs(b.mm - wMm) - (b.n >= 100) * 50)[0] || null;
+  if (!$("wBead").children.length) for (const n of Object.keys(WOOD)) {
+    if (!wSpecs(n).length) continue; const b = document.createElement("button"); b.type = "button"; b.dataset.n = n;
+    let w = Object.values(WOOD[n])[0]; b.append(wBall(w, 1 + n.length * 7, 96), n); $("wBead").append(b);
+  }
+  for (const b of $("wBead").children) b.setAttribute("aria-pressed", b.dataset.n === wName);
+  $("wVar").hidden = vs.length < 2;
+  $("wVar").innerHTML = vs.length < 2 ? "" : vs.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === wVarN}">${esc(v)}</button>`).join("");
+  $("wSize").innerHTML = ss.map(s => `<button type="button" data-s="${esc(s.it.s)}" aria-pressed="${s === wItem || s.it.s === wItem.it.s}">${s.mm}mm${s.n >= 100 ? ` 繞 ${wLoops(s)} 圈` : ""}</button>`).join("");
+  $("wInfo").innerHTML = wItem ? `<small>${wItem.mm}mm ${wItem.n}顆/串</small><b>${money(priceOf(wItem.it))}</b>${avail(wItem.it.s) === false ? "<em>缺貨</em>" : ""}` : "";
+  wearGo();
+}
+// 珠串：wA、wB 是手腕兩邊（照片座標）。珠子沿手腕繞一圈，只畫看得到的前面
+function wRing(){
+  const dx = wB.x - wA.x, dy = wB.y - wA.y, W = Math.hypot(dx, dy) || 1, k = W / WRIST, u = { x: dx / W, y: dy / W }, v = { x: -u.y, y: u.x }, R = wItem.mm / 2, a = WRIST / 2 + R * .8, b = 20 + R * .8, loops = wLoops(wItem), out = [], cx = (wA.x + wB.x) / 2, cy = (wA.y + wB.y) / 2;
+  for (let j = 0; j < loops; j++) {
+    const off = (j - (loops - 1) / 2) * wItem.mm * 1.020, first = loops > 1 ? (j * .37 % 1) : 0; let id = j * 5 + 60;
+    for (const dir of [1, -1]) { let th = Math.PI / 2, s = dir > 0 ? first * wItem.mm : (1 - first) * wItem.mm, i = dir > 0 ? 0 : -1;
+      for (;;) { for (let left = s; left > 0;) { const st = Math.min(left, .8); th -= dir * st / Math.hypot(a * Math.sin(th), b * Math.cos(th)); left -= st; }
+        const z = Math.sin(th); if (z < -.1) break;
+        const al = a * Math.cos(th), ac = off + .26 * b * z - .13 * b; out.push({ x: cx + (u.x * al + v.x * ac) * k, y: cy + (u.y * al + v.y * ac) * k, r: R * k * (1 + .05 * z), z, i: (id + i + WKIND * 40) % WKIND }); i += dir; s = wItem.mm; } }
+  }
+  return { list: out.sort((p, q) => p.z - q.z), k, u, v, R, a, half: loops * wItem.mm / 2, cx, cy, W };
+}
+function wPaint(g){   // g 已經換成照片座標
+  g.drawImage(wPhoto, 0, 0); if (!wItem) return; const ring = wRing(), balls = wBalls(wName, wVarN);
+  const tx = Math.max(0, Math.min(wThumb.w - 1, Math.floor(ring.cx / wPhoto.width * wThumb.w))), ty = Math.max(0, Math.min(wThumb.h - 1, Math.floor(ring.cy / wPhoto.height * wThumb.h))), n = (ty * wThumb.w + tx) * 4, lum = (wThumb.d[n] * .3 + wThumb.d[n + 1] * .59 + wThumb.d[n + 2] * .11), dark = Math.max(0, Math.min(.45, (150 - lum) / 230));   // 照片暗，珠子也跟著暗
+  for (const p of ring.list) { if (p.z < .05) continue; const x = p.x + p.r * .3, y = p.y + p.r * .42, gr = g.createRadialGradient(x, y, p.r * .5, x, y, p.r * 1.3); gr.addColorStop(0, `rgba(40,16,6,${.5 * Math.min(1, p.z * 1.600)})`); gr.addColorStop(1, "rgba(40,16,6,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, p.r * 1.3, 0, 7); g.fill(); }
+  for (const p of ring.list) { g.drawImage(balls[p.i], p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); const d = dark + Math.max(0, .35 - p.z) * .7; if (d > .01) { g.fillStyle = `rgba(20,8,4,${d})`; g.beginPath(); g.arc(p.x, p.y, p.r * .99, 0, 7); g.fill(); } }
+  return ring;
+}
+function wFit(reset){   // 照片先填滿畫面；放大縮小、移動都不會露出黑邊太多
+  const s = $("wScene"), w = s.clientWidth, h = s.clientHeight, iw = wPhoto.width, ih = wPhoto.height, cover = Math.max(w / iw, h / ih), fit = Math.min(w / iw, h / ih);
+  if (reset || !wView) wView = { s: cover, x: (w - iw * cover) / 2, y: (h - ih * cover) / 2 };
+  else if (wView.w !== w || wView.h !== h) { wView.x += (w - wView.w) / 2; if (wA) { const y = (wA.y + wB.y) / 2 * wView.s + wView.y; if (y > h - 60 && h < wView.h) wView.y -= y - Math.max(h / 2, h - 60); } }   // 下面的選單變高變矮，手的位置不動；珠串會被蓋到才往上移
+  wView.w = w; wView.h = h; const sc = Math.max(fit, Math.min(cover * 6, wView.s)); if (sc !== wView.s) { wView.x = w / 2 - (w / 2 - wView.x) * sc / wView.s; wView.y = h / 2 - (h / 2 - wView.y) * sc / wView.s; wView.s = sc; }
+  const cl = (o, len, box) => len <= box ? (box - len) / 2 : Math.min(0, Math.max(box - len, o)); wView.x = cl(wView.x, iw * wView.s, w); wView.y = cl(wView.y, ih * wView.s, h);
+}
+function wKnobs(ring){   // 兩個圓點放在珠串外側，不擋到珠子；超出畫面就貼在邊邊
+  const d = ring.W / 2 + ring.R * 2 * ring.k + 24 / wView.s; return [-1, 1].map(s => ({ x: Math.max(20, Math.min(wView.w - 20, (ring.cx + ring.u.x * d * s) * wView.s + wView.x)), y: Math.max(20, Math.min(wView.h - 20, (ring.cy + ring.u.y * d * s) * wView.s + wView.y)) }));
+}
+function wearDraw(){
+  wRaf = 0; if (!wPhoto || $("wearPage").hidden) return; wFit();
+  const c = $("wCv"), dp = Math.min(3, devicePixelRatio || 1), w = Math.round(wView.w * dp), h = Math.round(wView.h * dp); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.setTransform(dp * wView.s, 0, 0, dp * wView.s, dp * wView.x, dp * wView.y);
+  const ring = wPaint(g); if (!ring) return; g.setTransform(dp, 0, 0, dp, 0, 0);
+  for (const p of wKnobs(ring)) { g.beginPath(); g.arc(p.x, p.y, 13, 0, 7); g.fillStyle = "#e8b75f"; g.shadowColor = "#0009"; g.shadowBlur = 8 * dp; g.fill(); g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); }
+}
+function wearGo(){ if (!wRaf) wRaf = requestAnimationFrame(wearDraw); }
+function wearUI(){ const on = !!wPhoto; $("wStart").hidden = on; $("wCv").hidden = !on; $("wAgain").hidden = !on; $("wPanel").hidden = !on; $("wHint").hidden = !on || wAdj; }
+async function wearLoad(file){
+  if (!file) return; const url = URL.createObjectURL(file), im = new Image();
+  try { im.src = url; await im.decode(); } catch { URL.revokeObjectURL(url); wPhoto = null; wearUI(); $("wMsg").className = "no"; $("wMsg").textContent = "這張照片打不開，請再拍一次。"; return; }
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const t = document.createElement("canvas"); t.width = 16; t.height = 16; const tg = t.getContext("2d"); tg.drawImage(c, 0, 0, 16, 16); wThumb = { w: 16, h: 16, d: tg.getImageData(0, 0, 16, 16).data };
+  wPhoto = c; wAdj = false; wView = null; $("wMsg").className = ""; wearUI(); wearText(); wFit(true);
+  const half = Math.min(wView.w * .24, wView.h * .34) / wView.s, cx = (wView.w / 2 - wView.x) / wView.s, cy = (wView.h / 2 - wView.y) / wView.s; wA = { x: cx - half, y: cy }; wB = { x: cx + half, y: cy }; wearGo();
+}
+{ // 手勢：拉圓點對手腕、拖珠串移動、拖空白處移動照片、兩指放大縮小照片
+  const c = $("wCv"), P = new Map(); let mode = "", last = null; const at = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const pinch = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+  const zoom = (x, y, k) => { const lo = Math.min(wView.w / wPhoto.width, wView.h / wPhoto.height), hi = Math.max(wView.w / wPhoto.width, wView.h / wPhoto.height) * 6, s = Math.max(lo, Math.min(hi, wView.s * k)); k = s / wView.s; wView.x = x - (x - wView.x) * k; wView.y = y - (y - wView.y) * k; wView.s = s; };
+  c.addEventListener("pointerdown", e => {
+    if (!wItem || !wView || P.size > 1) return; const p = at(e); P.set(e.pointerId, p); try { c.setPointerCapture(e.pointerId); } catch {} last = p;
+    if (P.size === 2) { mode = "zoom"; last = pinch(); return; }
+    const ring = wRing(), [k1, k2] = wKnobs(ring), d1 = Math.hypot(p.x - k1.x, p.y - k1.y), d2 = Math.hypot(p.x - k2.x, p.y - k2.y);
+    if (Math.min(d1, d2) < 36) { mode = d1 < d2 ? "a" : "b"; return; }
+    const qx = (p.x - wView.x) / wView.s - ring.cx, qy = (p.y - wView.y) / wView.s - ring.cy; mode = Math.abs(qx * ring.u.x + qy * ring.u.y) < ring.a * ring.k + ring.R * ring.k && Math.abs(qx * ring.v.x + qy * ring.v.y) < (ring.half + 4) * ring.k + 16 / wView.s ? "move" : "pan";
+  });
+  c.addEventListener("pointermove", e => {
+    if (!P.has(e.pointerId)) return; const p = at(e); P.set(e.pointerId, p);
+    if (mode === "zoom") { if (P.size < 2) return; const n = pinch(); wView.x += n.x - last.x; wView.y += n.y - last.y; zoom(n.x, n.y, n.d / last.d); last = n; wearGo(); return; }
+    const dx = p.x - last.x, dy = p.y - last.y; last = p;
+    if (mode === "pan") { wView.x += dx; wView.y += dy; }
+    else { const mv = (o, s) => { o.x = Math.max(0, Math.min(wPhoto.width, o.x + dx / wView.s * s)); o.y = Math.max(0, Math.min(wPhoto.height, o.y + dy / wView.s * s)); };
+      if (mode === "a" || mode === "b") { const o = mode === "a" ? wA : wB, q = { ...o }; mv(o, 1); if (Math.hypot(wA.x - wB.x, wA.y - wB.y) * wView.s < 40) Object.assign(o, q); } else if (mode === "move") { mv(wA, 1); mv(wB, 1); }
+      wAdj = true; $("wHint").hidden = true; }
+    wearGo();
+  });
+  const up = e => { if (!P.delete(e.pointerId)) return; if (P.size) { mode = "pan"; last = [...P.values()][0]; } else mode = ""; };
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  c.addEventListener("wheel", e => { if (!wView) return; e.preventDefault(); const p = at(e); zoom(p.x, p.y, Math.exp(-e.deltaY * .0015)); wearGo(); }, { passive: false });
+}
+const wIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function wearKeep(){   // 照片＋珠串＋品名＋標誌，合成一張
+  if (!wPhoto || !wItem) return; const c = document.createElement("canvas"); c.width = wPhoto.width; c.height = wPhoto.height; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; wPaint(g);
+  const W = c.width, H = c.height, m = Math.min(W, H), bar = m * .13, gr = g.createLinearGradient(0, H - bar * 1.5, 0, H); gr.addColorStop(0, "rgba(29,17,10,0)"); gr.addColorStop(1, "rgba(29,17,10,.82)"); g.fillStyle = gr; g.fillRect(0, H - bar * 1.5, W, bar * 1.5);
+  const lw = m * .17, lk = lw / 1577, ly = H - m * .03 - 802 * lk; g.save(); g.translate(W - m * .035 - lw, ly); g.scale(lk, lk); for (const p of document.querySelectorAll("#lockT .logo path")) { const q = new Path2D(p.getAttribute("d")); if (p.getAttribute("fill") !== "none") { g.fillStyle = "#f0cd9a"; g.fill(q); } else { g.strokeStyle = "#f0cd9a"; g.lineWidth = 17; g.lineCap = g.lineJoin = "round"; g.stroke(q); } } g.restore();
+  g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; const txt = (wVarN && /道木/.test(wVarN) ? wVarN.replace("款", "") : wName + (wVarN ? " " + wVarN : "")) + " " + wItem.mm + "mm"; let fs = m * .05; g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; const room = W - lw - m * .11, tw = g.measureText(txt).width; if (tw > room) { fs *= room / tw; g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; } g.fillText(txt, m * .035, H - m * .04);
+  wUrl = c.toDataURL("image/jpeg", .9); const bin = atob(wUrl.split(",")[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); wBlob = new File([u8], "原木香試戴.jpg", { type: "image/jpeg" });
+  $("wImg").src = wUrl; $("wTip").textContent = wIOS ? "按「存到手機」再選「儲存影像」，或長按照片也可以存。" : "按「存到手機」，或長按照片也可以存。"; $("wSave").hidden = false; $("wDown").focus();
+}
+async function wearDown(){
+  if (wIOS && navigator.canShare && navigator.canShare({ files: [wBlob] })) { try { await navigator.share({ files: [wBlob] }); } catch (e) { if (e.name !== "AbortError") $("wTip").textContent = "這裡不能直接存，請長按照片，再選儲存。"; } return; }
+  const a = document.createElement("a"), u = URL.createObjectURL(wBlob); a.href = u; a.download = wBlob.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); $("wTip").textContent = "已經下載。相簿裡找不到的話，請長按照片再存一次。";
+}
+function wearShow(on){ const was = !$("wearPage").hidden; $("wearPage").hidden = !on; if (on === was) return; $("wSave").hidden = true; if (on) { wearUI(); if (wPhoto) wearText(); } }
+function wearReset(){ wPhoto = wThumb = wView = wA = wB = wItem = wBlob = null; wUrl = ""; $("wImg").removeAttribute("src"); wName = Object.keys(WOOD)[0]; wVarN = ""; wMm = 12; $("wSave").hidden = true; $("wCv").width = 1; wearUI(); }
+$("wearBtn").addEventListener("click", () => { history.pushState({ v: "class" }, "", WEAR); setSub(null); scrollTo(0, 0); });
+$("wShoot").addEventListener("click", () => $("wCam").click());
+$("wCam").addEventListener("change", () => { const f = $("wCam").files[0]; $("wCam").value = ""; wearLoad(f); });
+$("wAgain").addEventListener("click", () => { wPhoto = null; wearUI(); });
+$("wBead").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wName = b.dataset.n; wVarN = ""; wItem = null; wearText(); $("wVar").scrollLeft = $("wSize").scrollLeft = 0; });
+$("wVar").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wVarN = b.dataset.v; wItem = null; wearText(); });
+$("wSize").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wItem = wSpecs(wName).find(s => s.it.s === b.dataset.s); if (wItem.n < 100) wMm = wItem.mm; const x = $("wSize").scrollLeft; wearText(); $("wSize").scrollLeft = x; });
+$("wSee").addEventListener("click", () => { const n = wName; leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => keyOf(it) === "佛珠|" + n), n); setBack(true); });
+$("wKeep").addEventListener("click", wearKeep); $("wBack").addEventListener("click", () => { $("wSave").hidden = true; $("wKeep").focus(); }); $("wDown").addEventListener("click", wearDown);
+if (window.ResizeObserver) new ResizeObserver(wearGo).observe($("wScene"));
+// ── 盤珠（#roll）：挑一串 108 顆的佛珠，手指往下撥，過一顆算一顆，滿 108 算一圈 ──
+let rName = "", rItem = null, rPos = 0, rCount = 0, rGoal = null, rDrag = null, rRaf = 0, rLast = 0;
+const rSpecs = name => wSpecs(name).filter(s => s.n === 108).sort((a, b) => a.v.localeCompare(b.v, "zh-Hant") || a.mm - b.mm);
+const rWoods = () => Object.keys(WOOD).filter(n => rSpecs(n).length);
+function rollNum(){
+  const n = rCount ? (rCount - 1) % 108 + 1 : 0, lap = Math.max(1, Math.ceil(rCount / 108)), full = n === 108;
+  $("rNum").textContent = n; $("rTop").classList.toggle("full", full);
+  $("rLap").textContent = !rCount ? "手指往下撥，撥一顆算一顆" : full ? `滿 108 顆，完成第 ${lap} 圈` : lap > 1 ? `第 ${lap} 圈・總共 ${rCount} 顆` : "第 1 圈";
+  $("rZero").disabled = !rCount;
+}
+function rollText(){
+  if (!DATA.length) return; const ws = rWoods(); if (!ws.length) return;
+  if (!ws.includes(rName)) { rName = ws.includes(wName) ? wName : ws[0]; rItem = null; }
+  const ss = rSpecs(rName); if (!rItem || !ss.some(s => s.it.s === rItem.it.s)) rItem = ss.find(s => s.mm === 8) || ss[0];
+  if (!$("rBead").children.length) for (const n of ws) { const b = document.createElement("button"), v = rSpecs(n)[0].v; b.type = "button"; b.dataset.n = n; b.append(wBall(WOOD[n][v] || Object.values(WOOD[n])[0], 1 + n.length * 7, 96), n); $("rBead").append(b); }
+  for (const b of $("rBead").children) b.setAttribute("aria-pressed", b.dataset.n === rName);
+  $("rSize").innerHTML = ss.map(s => `<button type="button" data-s="${esc(s.it.s)}" aria-pressed="${s.it.s === rItem.it.s}">${esc(s.v ? s.v + " " : "")}${s.mm}mm</button>`).join("");
+  $("rInfo").innerHTML = `<small>${rItem.mm}mm 108顆/串</small><b>${money(priceOf(rItem.it))}</b>${avail(rItem.it.s) === false ? "<em>缺貨</em>" : ""}`;
+  rollNum(); rollGo();
+}
+const rSizeOf = h => Math.min(44 + rItem.mm * 4.500, h / 3);   // 一顆珠子在畫面上多大：mm 越大越大顆
+function rollDraw(now){
+  rRaf = 0; if (!rItem || $("rollPage").hidden) return; const c = $("rCv"), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+  const dt = Math.max(4, Math.min(40, now - rLast)); rLast = now;
+  if (!rDrag && rGoal !== null) { const d = rGoal - rPos; if (Math.abs(d) < .004) { rPos = rGoal; rGoal = null; } else rPos += d * (1 - Math.exp(-dt / 75)); rollCount(); }
+  const dp = Math.min(3, devicePixelRatio || 1), W = Math.round(w * dp), H = Math.round(h * dp); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext("2d"), D = rSizeOf(h), G = D * .55, X = y => w / 2 + D * .9 * Math.pow((y - h / 2) / h, 2), balls = wBalls(rName, rItem.v, 260);
+  const Y = d => h / 2 + (d + .5) * D + Math.max(-1, Math.min(1, 2 * d + 1)) * G / 2;
+  g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "high";
+  g.beginPath(); for (let y = -10; y <= h + 10; y += 6) g.lineTo(X(y), y); g.lineWidth = Math.max(3, D * .06); g.strokeStyle = "#7a1512"; g.stroke();
+  const n = Math.ceil(h / D / 2) + 2, at = Math.round(rPos), R = D / 2;
+  for (let i = at - n; i <= at + n; i++) { const y = Y(rPos - i), x = X(y); if (y < -D || y > h + D) continue;
+    const s = g.createRadialGradient(x + R * .25, y + R * .4, R * .5, x + R * .25, y + R * .4, R * 1.350); s.addColorStop(0, "rgba(0,0,0,.5)"); s.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = s; g.beginPath(); g.arc(x + R * .25, y + R * .4, R * 1.350, 0, 7); g.fill(); }
+  for (let i = at - n; i <= at + n; i++) { const y = Y(rPos - i), x = X(y); if (y < -D || y > h + D) continue; const k = (i % 108 + 108) % 108; g.drawImage(balls[Math.floor(wH(k, 3, 11) * WKIND) % WKIND], x - R, y - R, D, D); }
+  for (let i = Math.floor((at - n) / 108) * 108; i <= at + n; i += 108) { const y = (Y(rPos - i) + Y(rPos - i - 1)) / 2, x = X(y), r = D * .15; if (y < -D || y > h + D) continue;   // 紅結：一圈的起點
+    g.strokeStyle = "#c8281f"; g.lineWidth = D * .035; g.lineCap = "round"; for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(x + r * .8, y); g.quadraticCurveTo(x + D * .5, y + j * D * .02, x + D * .95, y + j * D * .06 + D * .05); g.stroke(); }
+    g.fillStyle = "#d9352a"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 1.500; g.strokeStyle = "#f0a08a"; g.beginPath(); g.arc(x, y, r * .6, 3.6, 5.2); g.stroke(); }
+  if (rGoal !== null && !rDrag) rollGo();
+}
+function rollGo(){ if (!rRaf) rRaf = requestAnimationFrame(rollDraw); }
+function rollCount(n = Math.floor(rPos + .35)){ if (n <= rCount) return; rCount = n; rollNum(); if (navigator.vibrate) try { navigator.vibrate(n % 108 ? 9 : [40, 60, 40]); } catch {} }
+function rollTo(n){ rGoal = n; rPos = Math.max(rPos, n - 2); rollCount(n); rLast = performance.now(); rollGo(); }   // 數字馬上算進去，珠子再滑到定位
+const rollOne = () => rollTo(rCount + 1);
+{
+  const c = $("rCv"), yOf = e => e.clientY;
+  c.addEventListener("pointerdown", e => { if (rDrag || !rItem) return; try { c.setPointerCapture(e.pointerId); } catch {} rDrag = { id: e.pointerId, y: yOf(e), y0: yOf(e), far: 0, n: rCount }; rGoal = null; });
+  c.addEventListener("pointermove", e => { if (!rDrag || e.pointerId !== rDrag.id) return; const y = yOf(e), d = (y - rDrag.y) / rSizeOf(c.clientHeight) * .65; rDrag.y = y; rDrag.far = Math.max(rDrag.far, Math.abs(y - rDrag.y0));
+    rPos = Math.max(rCount - .3, rPos + d); rollCount(); rollGo(); });   // 往回推只會擋住，不會倒扣
+  const up = e => { if (!rDrag || e.pointerId !== rDrag.id) return; const d = rDrag; rDrag = null; if (e.type === "pointerup" && d.far < 8) { rollOne(); return; }
+    rollTo(Math.max(rCount, Math.round(rPos), e.type === "pointerup" && d.y - d.y0 > 18 ? d.n + 1 : 0)); };   // 往下撥一下至少算一顆
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  c.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === " " || e.key === "Enter") { e.preventDefault(); rollOne(); } });
+}
+function rollZero(){ rPos = rCount = 0; rGoal = rDrag = null; rollNum(); rollGo(); }
+function rollShow(on){ const was = !$("rollPage").hidden; $("rollPage").hidden = !on; if (on === was) return; if (on) rollText(); else { rDrag = null; if (rGoal !== null) { rPos = rGoal; rGoal = null; } } }
+function rollReset(){ rName = ""; rItem = null; rollZero(); }
+const wearSwap = h => { if (location.hash === h) return; history.replaceState(history.state, "", h); setSub(null); scrollTo(0, 0); };   // 試戴、盤珠互換，按返回都是回小教室
+$("segWear").addEventListener("click", () => wearSwap(WEAR)); $("segRoll").addEventListener("click", () => wearSwap(ROLL)); $("wRoll").addEventListener("click", () => wearSwap(ROLL));
+$("rBead").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rName = b.dataset.n; rItem = null; rollText(); $("rSize").scrollLeft = 0; });
+$("rSize").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rItem = rSpecs(rName).find(s => s.it.s === b.dataset.s); rollText(); });
+$("rZero").addEventListener("click", () => { if (confirm("確定要從 0 重新數嗎？")) rollZero(); });
+$("rSee").addEventListener("click", () => { const n = rName; leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => keyOf(it) === "佛珠|" + n), n); setBack(true); });
+if (window.ResizeObserver) new ResizeObserver(rollGo).observe($("rCv"));
 function setSub(u){
-  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN, tn = location.hash === TOSS; burnShow(bn, tn); tossShow(tn); $("classPage").hidden = !!u || bn || tn; $("guideT").textContent = u ? u.name : bn ? "插一支香" : tn ? "擲筊" : "原木香小教室";
+  if (u) buildSub(u); $("subPage").hidden = !u; const bn = location.hash === BURN, tn = location.hash === TOSS, wn = location.hash === WEAR, rn = location.hash === ROLL; burnShow(bn, tn || wn || rn); tossShow(tn); wearShow(wn); rollShow(rn); $("classPage").hidden = !!u || bn || tn || wn || rn; $("seg").hidden = !wn && !rn; $("segWear").setAttribute("aria-pressed", wn); $("segRoll").setAttribute("aria-pressed", rn); $("guideT").textContent = u ? u.name : bn ? "插一支香" : tn ? "擲筊" : wn ? "試戴佛珠" : rn ? "盤珠" : "原木香小教室";
   if (u) fillSub();
 }
 function syncGuide(){ const was = !$("guide").hidden; if (inClass()) setSub(subOf()); openGuide(inClass()); if (was && inClass()) scrollTo(0, 0); }
@@ -1468,7 +1766,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const cats = MAIN.filter(k => cnt[k]);
   $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
-  renderCart();
+  renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText();
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
 // 單一規格卡片的「香味介紹」展開／收起
 $("list").addEventListener("click", e => {
@@ -1484,7 +1782,7 @@ $("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else 
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
