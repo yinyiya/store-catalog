@@ -1901,17 +1901,18 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 </script>
 <script>
 {
-// 上線新版後，已經開著網頁的人會看到「有新版本」。比對線上網頁的程式、樣式和商品資料，不一樣才提示；不用自己改版本號
+// 上線新版後，已經開著網頁的人會看到「有新版本」。比對線上整個網頁（只改文字也算）和商品資料，不一樣才提示；不用自己改版本號
 const mine = new Set([...document.querySelectorAll("style,script:not([src])")].map(e => e.textContent)), box = document.getElementById("upd"), go = document.getElementById("updGo");
 const page = location.pathname + location.search; let data = null, at = 0, quiet = 0, found = false;
+const lf = s => s.replace(/\r/g, ""), base = fetch(page, { cache: "force-cache" }).then(r => r.ok ? r.text() : null).catch(() => null);   // 這次打開時用的那一份網頁（手機暫存裡的）
 const get = async u => { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw 0; return r.text(); };
 async function look(){
   if (document.hidden || Date.now() - at < 60000) return; at = Date.now();
   try {
     if (!found) {
-      const [h, d] = await Promise.all([get(page), get("data.json")]), p = [...new DOMParser().parseFromString(h, "text/html").querySelectorAll("style,script:not([src])")].map(e => e.textContent);
+      const was = await base, [h, d] = await Promise.all([get(page), get("data.json")]), p = [...new DOMParser().parseFromString(h, "text/html").querySelectorAll("style,script:not([src])")].map(e => e.textContent);
       if (data === null) data = d;
-      found = h.includes('id="updGo"') && h.trimEnd().endsWith("</html>") && (p.some(x => !mine.has(x)) || d !== data);   // 沒抓完整、或連到別的頁面都不算
+      found = h.includes('id="updGo"') && h.trimEnd().endsWith("</html>") && (p.some(x => !mine.has(x)) || (was && lf(was) !== lf(h)) || d !== data);   // 沒抓完整、或連到別的頁面都不算
     }
     if (found && Date.now() > quiet) box.hidden = false;
   } catch {}   // 沒有網路就下次再看
