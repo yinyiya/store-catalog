@@ -328,7 +328,11 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .wstart p{margin:0;font-size:15px;line-height:1.6;color:#e8d9c8}
 .wstart p.no{color:#ffb4a8;font-weight:700}
 .wstart .bbtn{flex-direction:column;width:100%;max-width:320px}.wstart .bbtn button{flex:none}
+.won{position:absolute;z-index:1;left:0;bottom:8px;display:flex;gap:8px;max-width:100%;box-sizing:border-box;padding:0 10px;overflow-x:auto;scrollbar-width:none}.won::-webkit-scrollbar{display:none}.won[hidden]{display:none}.won span{display:flex;flex:none}.won button{flex:none;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 6px;border:1px solid #ffffff4d;border-radius:99px;background:#1d110ad9;color:#f8e3c0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.won canvas{width:28px;height:28px}.won button[aria-pressed=true]{border:2px solid #e8b75f;background:#4b351c}.won .two button:first-child{border-radius:99px 0 0 99px;border-right:0;padding-right:4px}.won .two .off{border:2px solid #e8b75f;border-left:0;border-radius:0 99px 99px 0;background:#4b351c;min-width:40px;padding:0 12px 0 8px;justify-content:center}.won button[data-add]{padding:0 14px;background:#e8b75f;color:#2a1a11;border-color:#e8b75f}.won button:disabled{background:#1d110ad9;color:#cdbda9;border-color:#ffffff4d}
 .wagain{position:absolute;z-index:1;right:10px;top:10px;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#1d110ac7;color:#f8e3c0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1d110a}
+.scene svg.wout{inset:auto;overflow:visible;pointer-events:none}.scene svg.wout[hidden]{display:none}.wout path{stroke-linecap:round;stroke-linejoin:round}.wout g path{stroke:#fff;stroke-width:2.6;stroke-dasharray:7 6;filter:drop-shadow(0 0 2px #000)}.wout.flip g{transform:scaleX(-1)}.wout .wr{fill:none;stroke:#ffc95c;stroke-width:4.500;filter:drop-shadow(0 0 2px #000)}.wout text{font:700 15px "Noto Sans TC",sans-serif;fill:#ffc95c;stroke:#1d110a;stroke-width:3;paint-order:stroke}
+.wout .cn{display:none}.wout.coin .cn{display:inline}.wout.coin .wr,.wout.coin .wr+text{display:none}.wout circle{fill:none;stroke:#ffc95c;stroke-width:3.500;filter:drop-shadow(0 0 2px #000)}.wout.coin g path{opacity:.6}.scene .won canvas{position:static;width:28px;height:28px}
 .whint{position:absolute;z-index:1;left:10px;top:10px;max-width:calc(100% - 120px);margin:0;padding:8px 13px;border-radius:14px;background:#1d110ac7;color:#f8e3c0;font-size:15px;line-height:1.45;pointer-events:none}
 .wrow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*max(4vw,16px)) 8px!important;padding:2px max(4vw,16px)}
 .wrow::-webkit-scrollbar{display:none}
@@ -509,17 +513,20 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
       </div></div>
     </div>
     <div class="burn" id="wearPage" hidden>
-      <div class="scene" id="wScene"><canvas id="wCv" role="img" aria-label="試戴佛珠的照片" hidden></canvas>
+      <div class="scene" id="wScene"><video id="wVid" playsinline muted hidden></video><canvas id="wCv" role="img" aria-label="試戴佛珠的照片" hidden></canvas>
+        <svg class="wout" id="wOut" viewBox="-140 -262 280 410" aria-hidden="true" hidden><g><path id="wHand" d="M-62 148C-58 90-50 50-50 0C-50-35-74-60-76-105L-82-165Q-82-183-68-184Q-55-184-53-168L-46-140L-46-215Q-45-232-31-232Q-17-232-16-215L-14-145L-8-235Q-6-252 8-252Q22-251 22-234L20-145L34-215Q38-231 51-229Q65-226 62-209L50-130C56-112 58-100 62-92L92-130Q104-143 115-134Q125-124 115-111L78-50C66-30 50-25 50 0C50 50 58 90 62 148" fill="none"/></g><path class="wr" d="M-50-16V16M50-16V16M-50 0H50"/><text x="0" y="24" text-anchor="middle">手腕</text><circle class="cn" cx="0" cy="-72" r="23.64"/><text class="cn" x="0" y="-67" text-anchor="middle">10元</text></svg>
         <div class="wstart" id="wStart">
           <svg viewBox="0 0 200 130" aria-hidden="true"><path d="M0 44C40 46 70 45 96 42 112 30 128 18 140 20 148 22 143 32 130 42L184 40C193 40 193 51 184 52 197 52 197 64 185 64 195 65 194 77 182 76 190 78 188 88 177 87 160 90 130 96 108 92 80 88 40 92 0 94Z" fill="#e9bd98" stroke="#8a5a33" stroke-width="2" stroke-linejoin="round"/><g fill="#b4502a" stroke="#6b2712" stroke-width="1.4"><circle cx="61" cy="41" r="7.500"/><circle cx="66" cy="54" r="8"/><circle cx="68" cy="69" r="8"/><circle cx="66" cy="84" r="8"/><circle cx="61" cy="97" r="7.500"/></g></svg>
           <h2>拍下你的手，戴上佛珠看看</h2>
-          <p id="wMsg">手腕拍清楚、光線亮一點，效果最好。<br>照片只留在你的手機，不會上傳。</p>
+          <p id="wMsg">手背放一個 10 元硬幣一起拍，珠子大小最準。<br>照片只留在你的手機，不會上傳。</p>
           <div class="bbtn"><button type="button" class="go" id="wShoot">拍我的手</button><button type="button" id="wRoll">我要盤珠</button></div>
         </div>
-        <p class="whint" id="wHint" hidden>拉兩邊的金色圓點，讓珠串剛好包住手腕</p>
+        <p class="whint" id="wHint" role="status" hidden></p>
         <button type="button" class="wagain" id="wAgain" hidden>重拍</button>
+        <div class="won" id="wOn" role="group" aria-label="手上戴的珠串" hidden></div>
       </div>
       <input type="file" id="wCam" accept="image/*" capture="environment" hidden>
+      <div class="bpanel" id="wBar" hidden><div><div class="bbtn"><button type="button" id="wFlip">換手</button><button type="button" id="wCoin">沒硬幣</button><button type="button" class="go" id="wSnap">拍照</button></div></div></div>
       <div class="bpanel" id="wPanel" hidden><div>
         <div class="wrow wbead" id="wBead" role="group" aria-label="選珠子"></div>
         <div class="wrow" id="wVar" role="group" aria-label="選款式"></div>
@@ -1532,11 +1539,13 @@ function wBalls(name, v, px = WSP){
   else r = Array.from({ length: WKIND }, (_, i) => wBall(w, i + 1 + name.length * 7, px));
   wCache.set(k, r); return r;
 }
-let wPhoto = null, wThumb = null, wView = null, wA = null, wB = null, wAdj = false, wName = Object.keys(WOOD)[0], wVarN = "", wMm = 12, wItem = null, wRaf = 0, wUrl = "", wBlob = null;
+let wPhoto = null, wThumb = null, wView = null, wA = null, wB = null, wAdj = false, wName = Object.keys(WOOD)[0], wVarN = "", wMm = 12, wItem = null, wRaf = 0, wUrl = "", wBlob = null, wSet = [], wCur = 0, wLen = 0;   // wSet 手上戴的每一串 { name, v, item }，wCur 正在改哪一串
 // 這一款有哪些圓珠規格（片珠不列）：{ v 款式, mm, n 顆數 }
 const WSKIP = new Set(["佛珠 巴拉圭綠檀 10mm 108顆/串"]);   // 使用者指定不放進試戴、盤珠的規格
 const wSpecs = name => DATA.filter(it => keyOf(it) === "佛珠|" + name && !WSKIP.has(it.n)).map(it => { const sp = split(it.n).spec, m = sp.match(/(\d+)mm (\d+)顆/); return m && !/片珠/.test(sp) ? { it, v: sp.split(" ").filter(t => !/\d/.test(t)).join(" "), mm: +m[1], n: +m[2] } : null; }).filter(Boolean);
-const wLoops = s => { const R = s.mm / 2; return Math.max(1, Math.round(s.n * s.mm / (6.283 * Math.sqrt(((WRIST / 2 + R) ** 2 + (20 + R) ** 2) / 2)))); };
+let wK = 0, wCoin = true;   // wK：用硬幣量出來的比例（照片上 1mm 是幾點），0 代表沒有硬幣、用一般手腕寬估算
+const wWr = () => wK && wA ? Math.max(36, Math.min(100, Math.hypot(wB.x - wA.x, wB.y - wA.y) / wK)) : WRIST;   // 這個人的手腕寬 mm
+const wLoops = s => { const R = s.mm / 2, q = wWr() / WRIST; return Math.max(1, Math.round(s.n * s.mm / (6.283 * Math.sqrt(((WRIST / 2 * q + R) ** 2 + (20 * q + R) ** 2) / 2)))); };
 function wearText(){
   if (!DATA.length) return;
   const all = wSpecs(wName), vs = Object.keys(WOOD[wName]).filter(v => all.some(s => s.v === v || !v));
@@ -1552,33 +1561,50 @@ function wearText(){
   $("wVar").innerHTML = vs.length < 2 ? "" : vs.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === wVarN}">${esc(v)}</button>`).join("");
   $("wSize").innerHTML = ss.map(s => `<button type="button" data-s="${esc(s.it.s)}" aria-pressed="${s === wItem || s.it.s === wItem.it.s}">${s.mm}mm${s.n >= 100 ? ` 繞 ${wLoops(s)} 圈` : ""}</button>`).join("");
   $("wInfo").innerHTML = wItem ? `<small>${wItem.mm}mm ${wItem.n}顆/串</small><b>${money(priceOf(wItem.it))}</b>${avail(wItem.it.s) === false ? "<em>缺貨</em>" : ""}` : "";
+  wSet[wCur] = { name: wName, v: wVarN, item: wItem }; wearOn();
+  if (wMode === "wear" && wA && wItem) { const q = wRing(), y = q.my * wView.s + wView.y, r = q.half * q.k * wView.s; if (q.len !== wLen && (y - r < 44 || y + r > $("wScene").clientHeight - 56)) wearNear(); wLen = q.len; }
   wearGo();
 }
+const W_MAX = 6, wFull = () => wSet.length >= W_MAX || wSet.reduce((t, x) => t + (x.item ? wLoops(x.item) * x.item.mm : 0), 0) > 80;   // 太多串手臂會放不下
+const wNameOf = x => (x.v && /道木/.test(x.v) ? x.v.replace("款", "") : x.name + (x.v ? " " + x.v : "")) + " " + x.item.mm + "mm";
+function wearOn(){   // 已經戴上的珠串：點一下改那一串，✕ 拿下來，＋ 再戴一串
+  if (wSet.length > 1) $("wHint").hidden = true; const box = $("wOn"), many = wSet.length > 1, at = box.scrollLeft; box.textContent = "";
+  wSet.forEach((x, i) => { if (!x.item) return; const d = document.createElement("span"), b = document.createElement("button"), c = document.createElement("canvas"); c.width = c.height = 64; c.getContext("2d").drawImage(wBalls(x.name, x.v)[0], 0, 0, 64, 64);
+    b.type = "button"; b.dataset.i = i; b.setAttribute("aria-pressed", i === wCur); b.setAttribute("aria-label", `第 ${i + 1} 串 ${wNameOf(x)}`); b.append(c, x.item.mm + "mm"); d.append(b);
+    if (many && i === wCur) { const r = document.createElement("button"); r.type = "button"; r.className = "off"; r.dataset.off = i; r.textContent = "✕"; r.setAttribute("aria-label", "拿掉這一串"); d.append(r); d.className = "two"; } box.append(d); });
+  const a = document.createElement("button"); a.type = "button"; a.dataset.add = 1; a.disabled = wFull(); a.textContent = a.disabled ? "戴滿了" : many ? "＋ 再一串" : "＋ 再戴一串"; box.append(a); box.scrollLeft = at;
+  if (many && wItem) { const sum = wSet.reduce((t, x) => t + (x.item ? +priceOf(x.item.it) || 0 : 0), 0); $("wInfo").innerHTML = `<small>這串 ${money(priceOf(wItem.it))}${avail(wItem.it.s) === false ? " <em>缺貨</em>" : ""}</small><b>${wSet.length} 串 ${money(sum)}</b>`; }
+}
+function wearPick(i){ wCur = i; const x = wSet[i]; wName = x.name; wVarN = x.v; wItem = x.item; wearText(); const b = $("wBead").querySelector('[aria-pressed="true"]'); if (b) $("wBead").scrollLeft = b.offsetLeft - $("wBead").offsetLeft - 16; const o = $("wOn").querySelector('[aria-pressed="true"]'); if (o) $("wOn").scrollLeft = o.parentNode.offsetLeft - 60; }
 // 珠串：wA、wB 是手腕兩邊（照片座標）。珠子沿手腕繞一圈，只畫看得到的前面
-function wRing(){
-  const dx = wB.x - wA.x, dy = wB.y - wA.y, W = Math.hypot(dx, dy) || 1, k = W / WRIST, u = { x: dx / W, y: dy / W }, v = { x: -u.y, y: u.x }, R = wItem.mm / 2, a = WRIST / 2 + R * .8, b = 20 + R * .8, loops = wLoops(wItem), out = [], cx = (wA.x + wB.x) / 2, cy = (wA.y + wB.y) / 2;
-  for (let j = 0; j < loops; j++) {
-    const off = (j - (loops - 1) / 2) * wItem.mm * 1.020, first = loops > 1 ? (j * .37 % 1) : 0; let id = j * 5 + 60;
-    for (const dir of [1, -1]) { let th = Math.PI / 2, s = dir > 0 ? first * wItem.mm : (1 - first) * wItem.mm, i = dir > 0 ? 0 : -1;
-      for (;;) { for (let left = s; left > 0;) { const st = Math.min(left, .8); th -= dir * st / Math.hypot(a * Math.sin(th), b * Math.cos(th)); left -= st; }
-        const z = Math.sin(th); if (z < -.1) break;
-        const al = a * Math.cos(th), ac = off + .26 * b * z - .13 * b; out.push({ x: cx + (u.x * al + v.x * ac) * k, y: cy + (u.y * al + v.y * ac) * k, r: R * k * (1 + .05 * z), z, i: (id + i + WKIND * 40) % WKIND }); i += dir; s = wItem.mm; } }
-  }
-  return { list: out.sort((p, q) => p.z - q.z), k, u, v, R, a, half: loops * wItem.mm / 2, cx, cy, W };
+function wRing(){   // 第一串在手腕，其他的往手臂排；手臂比手腕粗一點，珠串也跟著寬一點
+  const dx = wB.x - wA.x, dy = wB.y - wA.y, W = Math.hypot(dx, dy) || 1, k = wK || W / WRIST, wr = wWr(), u = { x: dx / W, y: dy / W }, v = { x: -u.y, y: u.x }, out = [], cx = (wA.x + wB.x) / 2, cy = (wA.y + wB.y) / 2, on = wSet.filter(x => x.item), bands = [];
+  let len = 0, Rm = 0; for (const x of on) { const loops = wLoops(x.item), h = loops * x.item.mm * 1.020; bands.push({ x, loops, top: len, h }); len += h + .4; Rm = Math.max(Rm, x.item.mm / 2); }
+  let st0 = -Math.min(len / 2, 12); const room = v.y > .3 ? (wPhoto.height - cy) / v.y / k - 2 : 999; if (st0 + len > room) st0 = Math.max(room - len, -len * .6);   // 照片下面放不下就往上挪
+  bands.forEach((q, n) => { const s0 = q.x.item, R = s0.mm / 2, balls = wBalls(q.x.name, q.x.v); q.top += st0;
+    for (let j = 0; j < q.loops; j++) {
+      const off = q.top + (j + .5) * s0.mm * 1.020, wide = wr / 2 * (1 + Math.max(0, off) * .0028), a = wide + R * .8, b = 20 * wr / WRIST + R * .8, first = (j * .37 + n * .41) % 1, id = (n * 7 + j) * 5 + 60;
+      for (const dir of [1, -1]) { let th = Math.PI / 2, s = dir > 0 ? first * s0.mm : (1 - first) * s0.mm, i = dir > 0 ? 0 : -1;
+        for (;;) { for (let left = s; left > 0;) { const st = Math.min(left, .8); th -= dir * st / Math.hypot(a * Math.sin(th), b * Math.cos(th)); left -= st; }
+          const z = Math.sin(th); if (z < -.1) break;
+          const al = a * Math.cos(th), ac = off + .26 * b * z - .13 * b; out.push({ x: cx + (u.x * al + v.x * ac) * k, y: cy + (u.y * al + v.y * ac) * k, r: R * k * (1 + .05 * z), z, balls, i: (id + i + WKIND * 40) % WKIND }); i += dir; s = s0.mm; } }
+    } });
+  const mid = st0 + len / 2; return { list: out.sort((p, q) => p.z - q.z), bands, k, u, v, R: Rm, a: wr / 2 + Rm * .8, half: len / 2, mid, len, cx, cy, mx: cx + v.x * mid * k, my: cy + v.y * mid * k, W };
 }
 function wPaint(g){   // g 已經換成照片座標
-  g.drawImage(wPhoto, 0, 0); if (!wItem) return; const ring = wRing(), balls = wBalls(wName, wVarN);
+  g.drawImage(wPhoto, 0, 0); if (!wItem) return; const ring = wRing();
   const tx = Math.max(0, Math.min(wThumb.w - 1, Math.floor(ring.cx / wPhoto.width * wThumb.w))), ty = Math.max(0, Math.min(wThumb.h - 1, Math.floor(ring.cy / wPhoto.height * wThumb.h))), n = (ty * wThumb.w + tx) * 4, lum = (wThumb.d[n] * .3 + wThumb.d[n + 1] * .59 + wThumb.d[n + 2] * .11), dark = Math.max(0, Math.min(.45, (150 - lum) / 230));   // 照片暗，珠子也跟著暗
   for (const p of ring.list) { if (p.z < .05) continue; const x = p.x + p.r * .3, y = p.y + p.r * .42, gr = g.createRadialGradient(x, y, p.r * .5, x, y, p.r * 1.3); gr.addColorStop(0, `rgba(40,16,6,${.5 * Math.min(1, p.z * 1.600)})`); gr.addColorStop(1, "rgba(40,16,6,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, p.r * 1.3, 0, 7); g.fill(); }
-  for (const p of ring.list) { g.drawImage(balls[p.i], p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); const d = dark + Math.max(0, .35 - p.z) * .7; if (d > .01) { g.fillStyle = `rgba(20,8,4,${d})`; g.beginPath(); g.arc(p.x, p.y, p.r * .99, 0, 7); g.fill(); } }
+  for (const p of ring.list) { g.drawImage(p.balls[p.i], p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); const d = dark + Math.max(0, .35 - p.z) * .7; if (d > .01) { g.fillStyle = `rgba(20,8,4,${d})`; g.beginPath(); g.arc(p.x, p.y, p.r * .99, 0, 7); g.fill(); } }
   return ring;
 }
 function wFit(reset){   // 照片先填滿畫面；放大縮小、移動都不會露出黑邊太多
   const s = $("wScene"), w = s.clientWidth, h = s.clientHeight, iw = wPhoto.width, ih = wPhoto.height, cover = Math.max(w / iw, h / ih), fit = Math.min(w / iw, h / ih);
   if (reset || !wView) wView = { s: cover, x: (w - iw * cover) / 2, y: (h - ih * cover) / 2 };
-  else if (wView.w !== w || wView.h !== h) { wView.x += (w - wView.w) / 2; if (wA) { const y = (wA.y + wB.y) / 2 * wView.s + wView.y; if (y > h - 60 && h < wView.h) wView.y -= y - Math.max(h / 2, h - 60); } }   // 下面的選單變高變矮，手的位置不動；珠串會被蓋到才往上移
-  wView.w = w; wView.h = h; const sc = Math.max(fit, Math.min(cover * 6, wView.s)); if (sc !== wView.s) { wView.x = w / 2 - (w / 2 - wView.x) * sc / wView.s; wView.y = h / 2 - (h / 2 - wView.y) * sc / wView.s; wView.s = sc; }
-  const cl = (o, len, box) => len <= box ? (box - len) / 2 : Math.min(0, Math.max(box - len, o)); wView.x = cl(wView.x, iw * wView.s, w); wView.y = cl(wView.y, ih * wView.s, h);
+  else if (wView.w !== w || wView.h !== h) { wView.x += (w - wView.w) / 2; if (wA && wMode === "wear") { const q = wRing(), y = (q.my + q.half * q.k) * wView.s + wView.y; if (y > h - 56 && h < wView.h) wView.y -= y - (h - 56); } }   // 下面的選單變高變矮，手的位置不動；珠串會被蓋到才往上移
+  wView.w = w; wView.h = h; const sc = Math.max(wMode === "align" ? fit * .5 : fit, Math.min(cover * 9, wView.s)); if (sc !== wView.s) { wView.x = w / 2 - (w / 2 - wView.x) * sc / wView.s; wView.y = h / 2 - (h / 2 - wView.y) * sc / wView.s; wView.s = sc; }
+  if (wMode === "align") return;   // 對框線時照片可以自由移動
+  const cl = (o, len, box) => len <= box ? (box - len) / 2 : Math.min(0, Math.max(box - len, o)); wView.x = cl(wView.x, iw * wView.s, w); wView.y = cl(wView.y, ih * wView.s, h - 56);   // 下面留給珠串按鈕
 }
 function wKnobs(ring){   // 兩個圓點放在珠串外側，不擋到珠子；超出畫面就貼在邊邊
   const d = ring.W / 2 + ring.R * 2 * ring.k + 24 / wView.s; return [-1, 1].map(s => ({ x: Math.max(20, Math.min(wView.w - 20, (ring.cx + ring.u.x * d * s) * wView.s + wView.x)), y: Math.max(20, Math.min(wView.h - 20, (ring.cy + ring.u.y * d * s) * wView.s + wView.y)) }));
@@ -1587,51 +1613,93 @@ function wearDraw(){
   wRaf = 0; if (!wPhoto || $("wearPage").hidden) return; wFit();
   const c = $("wCv"), dp = Math.min(3, devicePixelRatio || 1), w = Math.round(wView.w * dp), h = Math.round(wView.h * dp); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.setTransform(dp * wView.s, 0, 0, dp * wView.s, dp * wView.x, dp * wView.y);
-  const ring = wPaint(g); if (!ring) return; g.setTransform(dp, 0, 0, dp, 0, 0);
+  if (wMode === "align") { g.drawImage(wPhoto, 0, 0); wearGuide(); return; } const ring = wPaint(g); if (!ring) return; g.setTransform(dp, 0, 0, dp, 0, 0);
   for (const p of wKnobs(ring)) { g.beginPath(); g.arc(p.x, p.y, 13, 0, 7); g.fillStyle = "#e8b75f"; g.shadowColor = "#0009"; g.shadowBlur = 8 * dp; g.fill(); g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); }
 }
 function wearGo(){ if (!wRaf) wRaf = requestAnimationFrame(wearDraw); }
-function wearUI(){ const on = !!wPhoto; $("wStart").hidden = on; $("wCv").hidden = !on; $("wAgain").hidden = !on; $("wPanel").hidden = !on; $("wHint").hidden = !on || wAdj; }
-async function wearLoad(file){
-  if (!file) return; const url = URL.createObjectURL(file), im = new Image();
-  try { im.src = url; await im.decode(); } catch { URL.revokeObjectURL(url); wPhoto = null; wearUI(); $("wMsg").className = "no"; $("wMsg").textContent = "這張照片打不開，請再拍一次。"; return; }
-  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-  const t = document.createElement("canvas"); t.width = 16; t.height = 16; const tg = t.getContext("2d"); tg.drawImage(c, 0, 0, 16, 16); wThumb = { w: 16, h: 16, d: tg.getImageData(0, 0, 16, 16).data };
-  wPhoto = c; wAdj = false; wView = null; $("wMsg").className = ""; wearUI(); wearText(); wFit(true);
-  const half = Math.min(wView.w * .24, wView.h * .34) / wView.s, cx = (wView.w / 2 - wView.x) / wView.s, cy = (wView.h / 2 - wView.y) / wView.s; wA = { x: cx - half, y: cy }; wB = { x: cx + half, y: cy }; wearGo();
+// 畫面：start 開始、cam 網頁裡的相機、align 手機相機拍的照片對框線、wear 戴上珠子
+let wMode = "start", wStream = null, wNoCam = false, wTry = 0;
+// 手的框線：手腕寬、手腕位置固定，所以每個人拍出來的手一樣大，珠子大小才準
+const wGuide = (w = $("wScene").clientWidth, h = $("wScene").clientHeight) => ({ w: Math.min(w * .36, h * .24), x: w / 2, y: h * .7 });
+function wearGuide(){ const g = wGuide(), u = g.w / 100, s = $("wOut").style; s.width = 280 * u + "px"; s.height = 410 * u + "px"; s.left = g.x - 140 * u + "px"; s.top = g.y - 262 * u + "px"; }
+function wearUI(){
+  const m = wMode, shot = m === "cam" || m === "align"; $("wStart").hidden = m !== "start"; $("wVid").hidden = m !== "cam"; $("wCv").hidden = m !== "align" && m !== "wear"; $("wOut").toggleAttribute("hidden", !shot); $("wBar").hidden = !shot; $("wPanel").hidden = $("wOn").hidden = m !== "wear"; $("wAgain").hidden = m === "start"; $("wAgain").textContent = m === "wear" ? "重拍" : "取消";
+  $("wHint").hidden = m === "start" || (m === "wear" && (wAdj || wSet.length > 1)); $("wHint").textContent = m === "cam" ? wCoin ? "10 元硬幣對準圓圈" : "手腕對齊金色線" : m === "align" ? wCoin ? "拉照片，硬幣對準圓圈" : "拉照片，手腕對齊金線" : "拉圓點，讓珠串包住手腕";
+  $("wOut").classList.toggle("coin", wCoin); $("wCoin").textContent = wCoin ? "沒硬幣" : "用硬幣";
+  $("wSnap").textContent = m === "align" ? "對好了" : "拍照"; if (shot) wearGuide();
 }
+function wearStop(){ wTry++; if (wStream) { for (const t of wStream.getTracks()) t.stop(); wStream = null; } $("wVid").srcObject = null; }
+function wearStart(){ wearStop(); wPhoto = null; wMode = "start"; wearUI(); }
+const wSay = (t, no) => { $("wMsg").className = no ? "no" : ""; $("wMsg").innerHTML = t; };
+const W_MSG = $("wMsg").innerHTML;
+async function wearCam(){
+  if (wNoCam || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("wCam").click(); return; }
+  wearStop(); const me = wTry; $("wShoot").disabled = true; let s = null, v = $("wVid");
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    if (me !== wTry || $("wearPage").hidden) { for (const t of s.getTracks()) t.stop(); return; }
+    wStream = s; wPhoto = null; wMode = "cam"; wSay(W_MSG); wearUI(); $("wSnap").disabled = true; v.srcObject = s; await v.play(); $("wSnap").disabled = false;
+  } catch { if (me !== wTry) return; wNoCam = true; wearStart(); wSay("這裡不能直接開相機。<br>再按一次「拍我的手」，改用手機的相機拍。", true); }
+  finally { $("wShoot").disabled = false; }
+}
+function wearPhoto(c){
+  const t = document.createElement("canvas"); t.width = 16; t.height = 16; const g = t.getContext("2d"); g.drawImage(c, 0, 0, 16, 16); wThumb = { w: 16, h: 16, d: g.getImageData(0, 0, 16, 16).data }; wPhoto = c; wAdj = false; wView = null; wA = wB = null;
+}
+function wearSnap(){
+  if (wMode === "align") { wearPut(); return; }
+  const v = $("wVid"), w = $("wScene").clientWidth, h = $("wScene").clientHeight, vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+  const k = Math.max(w / vw, h / vh), sw = w / k, sh = h / k, z = Math.min(2, 1600 / Math.max(sw, sh), Math.max(1, 1200 / Math.max(sw, sh))), c = document.createElement("canvas"); c.width = Math.round(sw * z); c.height = Math.round(sh * z);   // 只留畫面上看到的範圍
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height); wearStop(); wearPhoto(c); wFit(true); wearPut();
+}
+function wearPut(){   // 珠串戴在框線的手腕上，再把畫面放大到手腕
+  const g = wGuide(), P = x => ({ x: Math.max(0, Math.min(wPhoto.width, (x - wView.x) / wView.s)), y: Math.max(0, Math.min(wPhoto.height, (g.y - wView.y) / wView.s)) }); wA = P(g.x - g.w / 2); wB = P(g.x + g.w / 2);
+  wK = wCoin ? g.w / WRIST / wView.s : 0; wMode = "wear"; wearUI(); wearText(); wearNear();
+}
+function wearNear(){   // 手腕固定放大成畫面寬的 46%，手拍得遠近都一樣大；戴很多串就縮到全部看得到
+  const w = $("wScene").clientWidth, h = $("wScene").clientHeight, q = wRing(), s = Math.min(w * .46 / (q.k * WRIST), Math.max(h - 130, h * .55) / (q.len * q.k)); wView = { s, x: w / 2 - q.mx * s, y: (h - 10) / 2 - q.my * s, w, h }; wFit(); wearGo();
+}
+async function wearLoad(file){   // 不能在網頁裡開相機時：用手機相機拍，再自己對框線
+  if (!file) return; const url = URL.createObjectURL(file), im = new Image();
+  try { im.src = url; await im.decode(); } catch { URL.revokeObjectURL(url); wearStart(); wSay("這張照片打不開，請再拍一次。", true); return; }
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); wearStop(); wearPhoto(c); wSay(W_MSG); wMode = "align"; wearUI(); $("wSnap").disabled = false; wFit(true); wearText();
+}
+$("wSnap").addEventListener("click", wearSnap); $("wCoin").addEventListener("click", () => { wCoin = !wCoin; wearUI(); }); $("wFlip").addEventListener("click", () => $("wOut").classList.toggle("flip"));
+document.addEventListener("visibilitychange", () => { if (document.hidden && wMode === "cam") wearStart(); });
+window.onLock = () => { netClose(); if (wMode === "cam") wearStart(); };   // 待機就關掉相機
 { // 手勢：拉圓點對手腕、拖珠串移動、拖空白處移動照片、兩指放大縮小照片
-  const c = $("wCv"), P = new Map(); let mode = "", last = null; const at = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const c = $("wCv"), P = new Map(); let mode = "", last = null, tap = null; const at = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const pinch = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
-  const zoom = (x, y, k) => { const lo = Math.min(wView.w / wPhoto.width, wView.h / wPhoto.height), hi = Math.max(wView.w / wPhoto.width, wView.h / wPhoto.height) * 6, s = Math.max(lo, Math.min(hi, wView.s * k)); k = s / wView.s; wView.x = x - (x - wView.x) * k; wView.y = y - (y - wView.y) * k; wView.s = s; };
+  const zoom = (x, y, k) => { const lo = Math.min(wView.w / wPhoto.width, wView.h / wPhoto.height) * (wMode === "align" ? .5 : 1), hi = Math.max(wView.w / wPhoto.width, wView.h / wPhoto.height) * 9, s = Math.max(lo, Math.min(hi, wView.s * k)); k = s / wView.s; wView.x = x - (x - wView.x) * k; wView.y = y - (y - wView.y) * k; wView.s = s; };
   c.addEventListener("pointerdown", e => {
     if (!wItem || !wView || P.size > 1) return; const p = at(e); P.set(e.pointerId, p); try { c.setPointerCapture(e.pointerId); } catch {} last = p;
-    if (P.size === 2) { mode = "zoom"; last = pinch(); return; }
-    const ring = wRing(), [k1, k2] = wKnobs(ring), d1 = Math.hypot(p.x - k1.x, p.y - k1.y), d2 = Math.hypot(p.x - k2.x, p.y - k2.y);
+    tap = null; if (P.size === 2) { mode = "zoom"; last = pinch(); return; }
+    if (wMode === "align") { mode = "pan"; return; } const ring = wRing(), [k1, k2] = wKnobs(ring), d1 = Math.hypot(p.x - k1.x, p.y - k1.y), d2 = Math.hypot(p.x - k2.x, p.y - k2.y);
     if (Math.min(d1, d2) < 36) { mode = d1 < d2 ? "a" : "b"; return; }
-    const qx = (p.x - wView.x) / wView.s - ring.cx, qy = (p.y - wView.y) / wView.s - ring.cy; mode = Math.abs(qx * ring.u.x + qy * ring.u.y) < ring.a * ring.k + ring.R * ring.k && Math.abs(qx * ring.v.x + qy * ring.v.y) < (ring.half + 4) * ring.k + 16 / wView.s ? "move" : "pan";
+    const qx = (p.x - wView.x) / wView.s - ring.cx, qy = (p.y - wView.y) / wView.s - ring.cy; tap = { ...p, q: ring.bands.findIndex(o => { const d = (qx * ring.v.x + qy * ring.v.y) / ring.k; return d >= o.top && d < o.top + o.h + .4; }) }; mode = Math.abs(qx * ring.u.x + qy * ring.u.y) < ring.a * ring.k + ring.R * ring.k && Math.abs(qx * ring.v.x + qy * ring.v.y - ring.mid * ring.k) < (ring.half + 4) * ring.k + 16 / wView.s ? "move" : "pan";
   });
   c.addEventListener("pointermove", e => {
     if (!P.has(e.pointerId)) return; const p = at(e); P.set(e.pointerId, p);
     if (mode === "zoom") { if (P.size < 2) return; const n = pinch(); wView.x += n.x - last.x; wView.y += n.y - last.y; zoom(n.x, n.y, n.d / last.d); last = n; wearGo(); return; }
-    const dx = p.x - last.x, dy = p.y - last.y; last = p;
+    if (tap) { if (Math.hypot(p.x - tap.x, p.y - tap.y) < 6) return; tap = null; } const dx = p.x - last.x, dy = p.y - last.y; last = p;
     if (mode === "pan") { wView.x += dx; wView.y += dy; }
     else { const mv = (o, s) => { o.x = Math.max(0, Math.min(wPhoto.width, o.x + dx / wView.s * s)); o.y = Math.max(0, Math.min(wPhoto.height, o.y + dy / wView.s * s)); };
-      if (mode === "a" || mode === "b") { const o = mode === "a" ? wA : wB, q = { ...o }; mv(o, 1); if (Math.hypot(wA.x - wB.x, wA.y - wB.y) * wView.s < 40) Object.assign(o, q); } else if (mode === "move") { mv(wA, 1); mv(wB, 1); }
+      if (mode === "a" || mode === "b") { const o = mode === "a" ? wA : wB, q = { ...o }; mv(o, 1); const d = Math.hypot(wA.x - wB.x, wA.y - wB.y); if (d * wView.s < 40 || (wK && (d < 36 * wK || d > 100 * wK))) Object.assign(o, q); } else if (mode === "move") { mv(wA, 1); mv(wB, 1); }
       wAdj = true; $("wHint").hidden = true; }
     wearGo();
   });
-  const up = e => { if (!P.delete(e.pointerId)) return; if (P.size) { mode = "pan"; last = [...P.values()][0]; } else mode = ""; };
+  const up = e => { if (!P.delete(e.pointerId)) return; if (tap && mode === "move" && e.type === "pointerup" && tap.q >= 0 && tap.q !== wCur) wearPick(tap.q); tap = null; if (P.size) { mode = "pan"; last = [...P.values()][0]; } else { if (wK && (mode === "a" || mode === "b")) wearText(); else if ((mode === "a" || mode === "b") && Math.hypot(wA.x - wB.x, wA.y - wB.y) * wView.s < wView.w * .34) wearNear(); mode = ""; } };   // 手腕拉得很小就自動放大
   c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
   c.addEventListener("wheel", e => { if (!wView) return; e.preventDefault(); const p = at(e); zoom(p.x, p.y, Math.exp(-e.deltaY * .0015)); wearGo(); }, { passive: false });
 }
 const wIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function wearKeep(){   // 照片＋珠串＋品名＋標誌，合成一張
-  if (!wPhoto || !wItem) return; const c = document.createElement("canvas"); c.width = wPhoto.width; c.height = wPhoto.height; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; wPaint(g);
-  const W = c.width, H = c.height, m = Math.min(W, H), bar = m * .13, gr = g.createLinearGradient(0, H - bar * 1.5, 0, H); gr.addColorStop(0, "rgba(29,17,10,0)"); gr.addColorStop(1, "rgba(29,17,10,.82)"); g.fillStyle = gr; g.fillRect(0, H - bar * 1.5, W, bar * 1.5);
+  if (!wPhoto || !wItem) return; const c = document.createElement("canvas"), m = Math.min(wPhoto.width, wPhoto.height), names = new Map(); for (const x of wSet) if (x.item) names.set(wNameOf(x), (names.get(wNameOf(x)) || 0) + 1);
+  const many = wSet.length > 1, rows = [...names].map(([t, n]) => t + (n > 1 ? `　${n} 串` : "")), add = many ? Math.round(m * Math.max(.17, .06 + rows.length * .058)) : 0; c.width = wPhoto.width; c.height = wPhoto.height + add; const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  g.save(); g.beginPath(); g.rect(0, 0, c.width, wPhoto.height); g.clip(); wPaint(g); g.restore(); if (add) { g.fillStyle = "#2a1a11"; g.fillRect(0, wPhoto.height, c.width, add); }   // 戴很多串：品名寫在照片下面，不蓋到珠子
+  const W = c.width, H = c.height, bar = add ? 0 : m * .13, gr = g.createLinearGradient(0, H - bar * 1.5, 0, H); gr.addColorStop(0, "rgba(29,17,10,0)"); gr.addColorStop(1, "rgba(29,17,10,.82)"); g.fillStyle = gr; g.fillRect(0, H - bar * 1.5, W, bar * 1.5);
   const lw = m * .17, lk = lw / 1577, ly = H - m * .03 - 802 * lk; g.save(); g.translate(W - m * .035 - lw, ly); g.scale(lk, lk); for (const p of document.querySelectorAll("#lockT .logo path")) { const q = new Path2D(p.getAttribute("d")); if (p.getAttribute("fill") !== "none") { g.fillStyle = "#f0cd9a"; g.fill(q); } else { g.strokeStyle = "#f0cd9a"; g.lineWidth = 17; g.lineCap = g.lineJoin = "round"; g.stroke(q); } } g.restore();
-  g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; const txt = (wVarN && /道木/.test(wVarN) ? wVarN.replace("款", "") : wName + (wVarN ? " " + wVarN : "")) + " " + wItem.mm + "mm"; let fs = m * .05; g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; const room = W - lw - m * .11, tw = g.measureText(txt).width; if (tw > room) { fs *= room / tw; g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; } g.fillText(txt, m * .035, H - m * .04);
+  g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; rows.forEach((txt, i) => { let fs = m * (many ? .042 : .05); g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; const room = W - lw - m * .11, tw = g.measureText(txt).width; if (tw > room) { fs *= room / tw; g.font = `700 ${fs}px "Noto Sans TC",sans-serif`; } g.fillText(txt, m * .035, many ? wPhoto.height + m * (.073 + i * .058) : H - m * .04); });
   wUrl = c.toDataURL("image/jpeg", .9); const bin = atob(wUrl.split(",")[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); wBlob = new File([u8], "原木香試戴.jpg", { type: "image/jpeg" });
   $("wImg").src = wUrl; $("wTip").textContent = wIOS ? "按「存到手機」再選「儲存影像」，或長按照片也可以存。" : "按「存到手機」，或長按照片也可以存。"; $("wSave").hidden = false; $("wDown").focus();
 }
@@ -1639,18 +1707,23 @@ async function wearDown(){
   if (wIOS && navigator.canShare && navigator.canShare({ files: [wBlob] })) { try { await navigator.share({ files: [wBlob] }); } catch (e) { if (e.name !== "AbortError") $("wTip").textContent = "這裡不能直接存，請長按照片，再選儲存。"; } return; }
   const a = document.createElement("a"), u = URL.createObjectURL(wBlob); a.href = u; a.download = wBlob.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); $("wTip").textContent = "已經下載。相簿裡找不到的話，請長按照片再存一次。";
 }
-function wearShow(on){ const was = !$("wearPage").hidden; $("wearPage").hidden = !on; if (on === was) return; $("wSave").hidden = true; if (on) { wearUI(); if (wPhoto) wearText(); } }
-function wearReset(){ wPhoto = wThumb = wView = wA = wB = wItem = wBlob = null; wUrl = ""; $("wImg").removeAttribute("src"); wName = Object.keys(WOOD)[0]; wVarN = ""; wMm = 12; $("wSave").hidden = true; $("wCv").width = 1; wearUI(); }
+function wearShow(on){ const was = !$("wearPage").hidden; $("wearPage").hidden = !on; if (on === was) return; $("wSave").hidden = true; if (on) { wearUI(); if (wPhoto) wearText(); } else if (wMode === "cam") wearStart(); else wTry++; }
+function wearReset(){ wearStop(); wMode = "start"; wNoCam = false; wCoin = true; wK = 0; wSay(W_MSG); $("wOut").classList.remove("flip"); wPhoto = wThumb = wView = wA = wB = wItem = wBlob = null; wSet = []; wCur = wLen = 0; wUrl = ""; $("wImg").removeAttribute("src"); wName = Object.keys(WOOD)[0]; wVarN = ""; wMm = 12; $("wSave").hidden = true; $("wCv").width = 1; wearUI(); }
 $("wearBtn").addEventListener("click", () => { history.pushState({ v: "class" }, "", WEAR); setSub(null); scrollTo(0, 0); });
-$("wShoot").addEventListener("click", () => $("wCam").click());
+$("wShoot").addEventListener("click", wearCam);
 $("wCam").addEventListener("change", () => { const f = $("wCam").files[0]; $("wCam").value = ""; wearLoad(f); });
-$("wAgain").addEventListener("click", () => { wPhoto = null; wearUI(); });
+$("wAgain").addEventListener("click", () => { const again = wMode === "wear"; wearStart(); if (again) wearCam(); });
 $("wBead").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wName = b.dataset.n; wVarN = ""; wItem = null; wearText(); $("wVar").scrollLeft = $("wSize").scrollLeft = 0; });
+$("wOn").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.add) { wSet.push({ ...wSet[wCur] }); wearPick(wSet.length - 1); $("wOn").scrollLeft = 9999; }   // 先多戴一串一樣的，再換珠子
+  else if (b.dataset.off) { wSet.splice(wCur, 1); wearPick(Math.max(0, wCur - 1)); } else wearPick(+b.dataset.i);
+});
 $("wVar").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wVarN = b.dataset.v; wItem = null; wearText(); });
 $("wSize").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wItem = wSpecs(wName).find(s => s.it.s === b.dataset.s); if (wItem.n < 100) wMm = wItem.mm; const x = $("wSize").scrollLeft; wearText(); $("wSize").scrollLeft = x; });
 $("wSee").addEventListener("click", () => { const n = wName; leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => keyOf(it) === "佛珠|" + n), n); setBack(true); });
 $("wKeep").addEventListener("click", wearKeep); $("wBack").addEventListener("click", () => { $("wSave").hidden = true; $("wKeep").focus(); }); $("wDown").addEventListener("click", wearDown);
-if (window.ResizeObserver) new ResizeObserver(wearGo).observe($("wScene"));
+if (window.ResizeObserver) new ResizeObserver(() => { if (wMode === "cam" || wMode === "align") wearGuide(); wearGo(); }).observe($("wScene"));
 // ── 盤珠（#roll）：挑一串 108 顆的佛珠，手指往下撥，過一顆算一顆，滿 108 算一圈 ──
 let rName = "", rItem = null, rPos = 0, rCount = 0, rGoal = null, rDrag = null, rRaf = 0, rLast = 0;
 const rSpecs = name => wSpecs(name).filter(s => s.n === 108).sort((a, b) => a.v.localeCompare(b.v, "zh-Hant") || a.mm - b.mm);
