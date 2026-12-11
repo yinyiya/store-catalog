@@ -62,7 +62,7 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .tag .ft .deal{margin-top:0}
 .scent{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--dealbg);color:var(--ink,inherit);font-size:15px;line-height:1.6}
 .scent b{display:block;font-size:13px;color:var(--deal);margin-bottom:2px}
-.tag .scent1{margin:0 12px 10px}
+.tag .scent1{margin:0 12px 10px;white-space:pre-line}
 .scent1[hidden]{display:none}
 .tag summary{flex-wrap:wrap}
 .tag summary .sbtn{display:block;width:fit-content;margin:2px 0 0;text-align:left}
@@ -993,7 +993,35 @@ SCENT["野生新山檀香"] = SCENT["西澳新山檀香"] = SCENT["新山檀香"
 SCENT["古邦老樹頭檀香"] = SCENT["古邦老山檀香樹頭"];
 SCENT["新山老樹頭檀香"] = SCENT["西澳新山老樹頭檀香"];
 SCENT["老東加檀香 破天香"] = SCENT["老東加檀香"];
-const scentOf = g => SCENT_CATS.has(g.kind) ? SCENT[g.base] || "" : "";
+// 佛珠：戴在手上聞的味道，跟點香的味道不同，所以另外寫（官網佛珠頁文字濃縮）
+const BEAD_SCENT = {
+  "黃金綠棋楠": "一開始甘甜帶清涼，接著是涼涼的花蜜香，最後收在溫潤的木質香。",
+  "印度老山檀香": "濃厚的檀香帶奶香，還有一點像焦糖的甜香，香氣持久綿長。",
+  "老東加檀香樹頭": "濃郁的藥香，夾著柔和溫潤的奶香，香氣很直接。",
+  "澳洲老山檀香": "綿密香濃的奶香，沉穩厚實，越聞越上癮。",
+  "雪梨老山檀香": "保留老山檀香的濃郁奶香和甜味，多了一股清新的果香。",
+  "百年香柏": "溫潤的木香帶甘甜果香，醇厚不張揚，餘香沉穩。",
+  "巴拉圭綠檀": "酸酸甜甜的梅子香，尾韻帶一點溫潤的奶香。",
+  "台灣肖楠": "濃郁的肖楠香，清香中帶微微甘甜，聞了讓人安定。",
+  "越南肖楠 沉水級": "聞起來有股甜甜的木香，底韻卻很穩，有肖楠木的深沉韻味，是會越聞越上癮的厚實甜香。",
+  "肖楠烏木": "清香中帶點甜。黃油款微微涼意，像薄荷葉；黑油款厚實沉穩，帶乾燥藥材的味道。",
+  "六道木、九道木": "帶有淡淡的焦糖香。",
+  "秘魯聖木": "像椰奶一樣溫潤的甜香，帶有薄荷的清涼。",
+  "印尼沉水降真": "帶一點小茴香與可可的香氣，尾韻是順滑的奶香甜味。",
+  "古崖柏": "清涼的藥草香，像青草茶，乾淨舒服，一聞就很明顯。",
+  "琥珀木": "乾淨清透的松脂香，帶一點蜂膠般的厚實氣息，味道濃烈、穿透力強。",
+  "野生西澳新山檀香": "清新的柑橘果香，帶點萊姆味，底韻是沉穩的木質香。",
+  "台灣檜木": "清新的甜香帶檸檬草本味，厚實濃郁，像走在阿里山的森林裡。",
+  "緬甸小葉降真": "一般款是甜潤清雅的花香；精品款是濃郁厚實的藥香。",
+  "越南肖楠手排": "聞起來有股甜甜的木香，底韻卻很穩，有肖楠木的深沉韻味，是會越聞越上癮的厚實甜香。",
+  "澳洲老山檀香手排": "綿密香濃的奶香，沉穩厚實，越聞越上癮。",
+  "東非老山檀香": "淡淡的柑橘微酸，又帶甜味的檀香，乾淨有層次。",
+  "印度老山檀香根風化料": "濃厚的檀香帶奶香甜韻，還有一點像焦糖的甜香，飽滿撲鼻。",
+  "黃肉肖楠": "清甜的香氣，帶沉穩溫潤的木質底韻。",
+  "小葉紫檀": "超爆星：金星密布、星點閃耀\n爆星：金星顯眼分佈\n多星：星點適中，紋理自然\n帶星：局部有星點點綴\n無星：無明顯金星，紋理簡潔"   // 使用者提供：星點等級，不是氣味
+};
+const introOf = g => g.kind === "佛珠" && g.base === "小葉紫檀" ? "款式介紹" : "香味介紹";
+const scentOf = g => g.kind === "佛珠" ? BEAD_SCENT[g.base] || "" : SCENT_CATS.has(g.kind) ? SCENT[g.base] || "" : "";
 const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
 // 原木藝品：卡片封面用官網商品的封面圖
 [["Q版小媽祖", "53/53f93abbe875e6afdb3935da98aa549c"], ["Q版西遊記", "a8/a805a988e6e6b87c0565555a271ee771"], ["百年崖柏", "bb/bbcf108f9f15b49354515b2258b1b75e"], ["百年香柏", "71/713b5345cbdff173cbf81318ab1e6b70"], ["黃肉肖楠", "e5/e54fe692a69b16fda40f571c8f8b29c3"], ["三國志", "9b/9b1633d9296949dddcde671ca417933b"], ["檀香迷你公仔", "e3/e3db4fe30a2d4f829e5b8f99986041ce"]]
@@ -1081,7 +1109,7 @@ function render(){
         <span class="meta">${range(g)}<span class="cnt">${esc(s.spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : ""}</span>
       </span>
     </div>
-    <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">香味介紹 ${isReco(g) ? "▴" : "▾"}</button>` : ""}</span>${stepper(s.s)}</div>
+    <div class="ft"><span class="ftl">${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">${introOf(g)} ${isReco(g) ? "▴" : "▾"}</button>` : ""}</span>${stepper(s.s)}</div>
     ${scentOf(g) ? `<div class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</div>` : ""}
   </div>`; };
   $("list").innerHTML = gs.length ? gs.map(g => g.specs.length === 1 && !g.specs[0].w ? one(g) : `<details class="tag${g.out ? " out" : ""}" data-k="${esc(g.key)}"${OPEN.has(g.key) || gs.length === 1 ? " open" : ""}>
@@ -1089,7 +1117,7 @@ function render(){
       <span class="ph"${g.img ? ` style="background-image:url('${esc(g.img)}')"` : ""}>${g.img ? "" : esc(g.kind || g.base.slice(0, 2))}</span>
       <span class="sm"><span class="kd">${esc(g.kind)}${isReco(g) ? `<span class="reco">店家推薦</span>` : ""}</span><h3>${esc(g.base)}</h3>
         <span class="meta">${range(g)}<span class="cnt">${g.specs.length > 1 ? g.specs.length + " 種規格" : esc(g.specs[0].spec)}</span>${g.out ? `<span class="all-out">缺貨</span>` : g.nOut ? `<span class="some-out">${g.nOut} 項缺貨</span>` : ""}</span>
-        ${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">香味介紹 ${isReco(g) ? "▴" : "▾"}</button>` : ""}
+        ${scentOf(g) ? `<button type="button" class="sbtn" aria-expanded="${isReco(g)}">${introOf(g)} ${isReco(g) ? "▴" : "▾"}</button>` : ""}
       </span>
       <span class="chev" aria-hidden="true"></span>
       ${scentOf(g) ? `<span class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</span>` : ""}
@@ -1846,7 +1874,7 @@ $("list").addEventListener("click", e => {
   if (e.target.closest("summary .scent1")) { e.preventDefault(); return; }   // 點說明文字不會打開規格
   const b = e.target.closest(".sbtn"); if (!b) return; e.preventDefault();
   const box = b.closest(".tag").querySelector(".scent1"); box.hidden = !box.hidden;
-  b.setAttribute("aria-expanded", !box.hidden); b.textContent = box.hidden ? "香味介紹 ▾" : "香味介紹 ▴"; });
+  b.setAttribute("aria-expanded", !box.hidden); b.textContent = b.textContent.slice(0, 4) + (box.hidden ? " ▾" : " ▴"); });
 // 往下滑超過一個畫面就在右下角顯示「↑」，點了回到最上面
 const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
