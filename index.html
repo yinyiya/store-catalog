@@ -379,6 +379,7 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 /* 鈎絲（#hook） */
 #hkScene{cursor:default}#hookPage [hidden]{display:none}#hkCv{pointer-events:auto;touch-action:none}#hookPage .whint{max-width:none;right:auto}#hookPage .bpanel p{min-height:2.9em;margin-bottom:8px}#hookPage .sres .num{grid-row:span 4}
 #hookPage .sgrid h3{text-align:center}.kgot{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;color:#e8d9c8}.scene .kgot canvas{position:static;width:40px;height:40px}.kgots{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:8px 2px}
+.kzoom{position:absolute;z-index:1;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px}.kzoom button{width:46px;height:46px;padding:0;border:1px solid #ffffff4d;border-radius:50%;background:#1d110ac7;color:#f8e3c0;font:700 22px/1 inherit;font-family:inherit;cursor:pointer}.kzoom button:disabled{opacity:.4}
 .pickbg{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;background:#0009}
 .pickbg[hidden]{display:none}
 .pick1{display:flex;flex-direction:column;width:100%;max-width:640px;height:84vh;height:84dvh;margin:0 auto;border-radius:18px 18px 0 0;background:#fbf7f1;color:#3d2619;overflow:hidden}
@@ -586,6 +587,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
     <div class="burn" id="hookPage" hidden>
       <div class="scene" id="hkScene"><canvas id="hkGl" aria-hidden="true"></canvas><canvas id="hkCv" role="img" aria-label="藏著綠棋楠沉香油線的木頭"></canvas>
         <p class="whint" id="hkMeter" role="status" hidden></p><p class="sstep" id="hkBug" role="status" hidden></p>
+        <div class="kzoom" id="hkZoom" hidden><button type="button" id="hkZin" aria-label="放大">＋</button><button type="button" id="hkZout" aria-label="縮小">－</button></div>
         <div class="spick" id="hkPick"><h2>選一塊木頭</h2><p>每塊裡面都藏著不同形體的綠棋楠沉香，<br>鈎開才知道是什麼，最後幫你打分數。</p><div class="sgrid" id="hkGrid"></div></div>
       </div>
       <div class="bpanel" id="hkPanel" hidden><div>
@@ -2156,7 +2158,7 @@ $("sealBtn").addEventListener("click", () => { sg = null; history.pushState({ v:
 if (window.ResizeObserver) new ResizeObserver(() => { if (sg) { sDirty = true; sealGo(); } }).observe($("sCv"));
 // ── 鈎絲（#hook）：一塊立體的木頭，可以轉、每一面都能鈎；鈎掉樹皮和白木絲，留下裡面的黑色油線 ──
 // 木頭切成 88×184×72 個小方塊，每格記兩個值（.5＝表面）：D 白木、O 油線；L 是離樹皮多深。y 軸＝木紋方向
-const KX = 88, KY = 184, KZ = 72, KC = KX * KY * KZ, KD = .01, KE = .16, KCAM = 4.2, kI = (x, y, z) => (z * KY + y) * KX + x;
+const KX = 88, KY = 184, KZ = 72, KC = KX * KY * KZ, KD = .01, KE = .16, KCAM = 4.2, K_BUGS = 6, kI = (x, y, z) => (z * KY + y) * KX + x;
 let kg = null, kRaf = 0, kPrev = 0, kPtr = null, kGL, kCurl = [], kBits = [];
 // 藏在木頭裡的形體：每一串是 [x,y,z,粗細]；e 是橢圓球 [x,y,z,rx,ry,rz]
 const K_SHAPE = [
@@ -2173,14 +2175,14 @@ const K_SHAPE = [
   ["花苞", [[[.05, .76, 0, .05], [0, .34, 0, .07]], ["e", 0, .0, 0, .14, .36, .13], [[.06, .24, .05, .09], [.25, -.04, .1, .06], [.27, -.28, .08, .03]], [[-.06, .24, .05, .09], [-.25, -.04, .1, .06], [-.27, -.28, .08, .03]], [[0, .24, -.06, .09], [.06, -.02, -.21, .06], [.07, -.26, -.2, .03]], [[0, .26, .08, .08], [0, .04, .2, .06], [-.02, -.18, .21, .03]]]],
   ["兔子", [["e", 0, .34, -.02, .22, .27, .2], ["e", 0, -.07, .05, .16, .17, .16], [[-.06, -.2, .04, .06], [-.12, -.42, 0, .055], [-.13, -.68, -.04, .035]], [[.06, -.2, .04, .06], [.12, -.42, 0, .055], [.16, -.66, .02, .035]], ["e", .03, .46, -.2, .08, .08, .07], [[-.12, .52, .08, .07], [-.14, .58, .17, .05]], [[.12, .52, .08, .07], [.14, .58, .17, .05]]]]
 ];
-const K_TIP = ["用大鈎順著木紋上下拉，把樹皮和白木絲鈎掉。在木頭旁邊滑動，可以轉到別面。", "看到黑色油線了！換小鈎慢慢鈎。太快或橫著拉，油線會被刮掉。", "沉香蟲跑出來了！快用手指點牠抓走，不然牠會一直吃油脂。", "有沉香蟲躲在背面吃油脂！轉動木頭把牠找出來。", "差不多鈎乾淨了。每一面都轉過去看看，就可以按「鈎好了」。"];
+const K_TIP = ["用大鈎順著木紋上下拉，把樹皮和白木絲鈎掉。要鈎別面，先按「轉動」。", "看到黑色油線了！放大一點，換小鈎慢慢鈎。太快或橫著拉，會刮掉油線。", "沉香蟲跑出來了！快用手指點牠抓走，不然牠會一直吃油脂。", "有沉香蟲躲在背面吃油脂！按「轉動」把牠找出來。", "差不多鈎乾淨了。每一面都轉過去看看，就可以按「鈎好了」。", "木頭鈎得差不多了，沉香蟲還沒抓完，按「轉動」找找看。"];
 const kGot = () => { try { return JSON.parse(localStorage.getItem("hookGot")) || []; } catch { return []; } };
 const kMul = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z], kInv = (m, x, y, z) => [m[0] * x + m[3] * y + m[6] * z, m[1] * x + m[4] * y + m[7] * z, m[2] * x + m[5] * y + m[8] * z];
 function hookTurn(){ const s = kg, a = Math.cos(s.yaw), b = Math.sin(s.yaw), c = Math.cos(s.pit), d = Math.sin(s.pit); s.m = [a, 0, b, d * b, c, -d * a, -c * b, d, c * a]; s.redraw = true; }
 // ── 選木頭（盲盒）──
 function hookPick(){
   kg = null; kPtr = null; kCurl = []; kBits = []; const got = kGot(), kinds = K_SHAPE.map((_, i) => i); for (let i = kinds.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
-  $("hkPick").hidden = false; $("hkPick").scrollTop = 0; $("hkPanel").hidden = $("hkMeter").hidden = $("hkBug").hidden = true; const g = $("hkGrid"); g.textContent = "";
+  $("hkPick").hidden = false; $("hkPick").scrollTop = 0; $("hkPanel").hidden = $("hkZoom").hidden = $("hkMeter").hidden = $("hkBug").hidden = true; const g = $("hkGrid"); g.textContent = "";
   for (let i = 0; i < 6; i++) { const b = document.createElement("button"), c = document.createElement("canvas"); b.type = "button"; hookLog(c); b.append(c, `第 ${i + 1} 塊`); b.addEventListener("click", () => hookNew(kinds[i])); g.append(b); }
   const h = document.createElement("h3"); h.textContent = `已鈎出 ${got.length}／${K_SHAPE.length} 種形體`; const z = document.createElement("div"); z.className = "kgots"; g.append(h, z);
   K_SHAPE.forEach((p, i) => { const d = document.createElement("div"), c = document.createElement("canvas"), ok = got.includes(i); d.className = "kgot"; hookIcon(c, i, ok); d.append(c, ok ? p[0] : "？"); z.append(d); });
@@ -2196,7 +2198,7 @@ function hookIcon(c, i, ok){
 }
 // ── 做出一塊木頭：外面是樹皮和白木，裡面藏一個形體（同一種形體每次的彎度、大小也不一樣）──
 function hookNew(kind){
-  const s = kg = { kind, D: new Float32Array(KC), O: new Float32Array(KC), L: new Uint8Array(KC), M: new Uint8Array(KC), F: new Float32Array(KX * KZ * 2), tool: "big", now: 0, play: 0, dist: 0, along: 0, worms: [], born: 0, caught: 0, next: 9 + Math.random() * 4, tip: 0, hit: 0, yaw: -.35, pit: .12, full: true, box: null }, { D, O, L, M, F } = s, rnd = (a, b) => a + Math.random() * (b - a);
+  const s = kg = { kind, D: new Float32Array(KC), O: new Float32Array(KC), L: new Uint8Array(KC), M: new Uint8Array(KC), F: new Float32Array(KX * KZ * 2), tool: "big", now: 0, play: 0, dist: 0, along: 0, worms: [], born: 0, caught: 0, next: 5 + Math.random() * 3, tip: 0, hit: 0, yaw: -.35, pit: .12, z: 1, ox: 0, oy: 0, full: true, box: null }, { D, O, L, M, F } = s, rnd = (a, b) => a + Math.random() * (b - a);
   const fl = Math.random() < .5 ? -1 : 1, fz = Math.random() < .5 ? -1 : 1, sx = rnd(.86, 1.06), sy = rnd(.92, 1.06), an = rnd(-.45, .45), ca = Math.cos(an), sa = Math.sin(an), bd = rnd(-.05, .05), be = rnd(0, 6), tr = (x, y, z) => { x = x * fl * sx + bd * Math.sin(y * 2.4 + be); z = z * fz * sx; return [x * ca + z * sa, y * sy, z * ca - x * sa]; };
   const prim = K_SHAPE[kind][1].map(p => p[0] === "e" ? { e: [...tr(p[1], p[2], p[3]), p[4] * rnd(.9, 1.08), p[5] * rnd(.92, 1.06), p[6] * rnd(.9, 1.08)] } : { c: p.map(q => [...tr(q[0] + rnd(-.018, .018), q[1] + rnd(-.02, .02), q[2] + rnd(-.018, .018)), Math.max(.028, q[3] * rnd(.88, 1.14))]) });
   let ov = 1; for (const p of prim) for (const [x, z, r] of p.e ? [[p.e[0], p.e[2], Math.max(p.e[3], p.e[5]) * .9]] : p.c.map(q => [q[0], q[2], q[3]])) ov = Math.max(ov, Math.hypot(x / .365, z / .29) * (1 + r / Math.max(.12, Math.hypot(x, z)))); ov = Math.min(1.5, ov);   // 太寬就縮小一點，確保整個藏在木頭裡
@@ -2210,12 +2212,12 @@ function hookNew(kind){
   // 蟲洞：從樹皮一路鑽到油線
   const f = prim[0].e || prim[0].c[Math.min(1, prim[0].c.length - 1)], hx = f[0], hy = f[1]; for (let z = KZ >> 1; z < KZ; z++) { if ((z + .5) * KD - .36 < f[2]) continue; for (let y = 0; y < KY; y++) for (let x = 0; x < KX; x++) { const v = .5 + (Math.hypot((x + .5) * KD - .44 - hx, ((y + .5) * KD - .92 - hy) * .75) - .032) / KE, k = kI(x, y, z); if (v < D[k]) D[k] = Math.max(0, v); } } s.hole = [hx, hy];
   let nw = 0, ne = 0, nr = 0; for (let k = 0; k < KC; k++) { if (O[k] > .5) { M[k] = 3; nr++; } else if (D[k] > .5) { if (O[k] > .24 && O[k] < .46) { M[k] = 2; ne++; } else M[k] = 1; nw++; } } Object.assign(s, { nw, ne, nr, w0: nw, e0: ne, r0: nr });
-  kCurl = []; kBits = []; kPtr = null; $("hkPick").hidden = true; $("hkPanel").hidden = false; $("hkT").textContent = "鈎絲"; $("hkRes").hidden = $("hkAlt").hidden = true; $("hkTools").hidden = false; $("hkGo").textContent = "鈎好了"; $("hkGo").disabled = true; hookTurn(); hookTip(0); hookTool(); hookCount(); hookMeter(); hookGo();
+  kCurl = []; kBits = []; kPtr = null; $("hkPick").hidden = true; $("hkPanel").hidden = $("hkZoom").hidden = false; hookZoom(1); $("hkT").textContent = "鈎絲"; $("hkRes").hidden = $("hkAlt").hidden = true; $("hkTools").hidden = false; $("hkGo").textContent = "鈎好了"; $("hkGo").disabled = true; hookTurn(); hookTip(0); hookTool(); hookCount(); hookMeter(); hookGo();
 }
 function hookTip(i){ kg.tip = i; $("hkTip").textContent = K_TIP[i]; }
 function hookTool(){ $("hkTools").innerHTML = `<div role="group">${[["turn", "轉動"], ["big", "大鈎"], ["small", "小鈎"]].map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${kg.tool === v}">${n}</button>`).join("")}</div>`; }
 function hookCount(){ const s = kg; s.left = s.nw / s.w0; s.keep = s.nr / s.r0; s.edge = s.ne / s.e0; }
-function hookMeter(){ const s = kg, m = $("hkMeter"), p = v => Math.round(v * 100) + "%", t = s.hit > s.now ? s.snap ? "油線斷了一塊！" : "鈎到油線了！" : s.bite > s.now ? "沉香蟲在吃油脂！" : `白木剩 ${s.left > 0 && s.left < .01 ? "1%" : p(s.left)}・油線 ${p(s.keep)}`; m.hidden = false; if (m.textContent !== t) m.textContent = t; const b = $("hkBug"), c = `抓蟲 ${s.caught} / ${s.born}`; b.hidden = !s.born; if (b.textContent !== c) b.textContent = c; }
+function hookMeter(){ const s = kg, m = $("hkMeter"), p = v => Math.round(v * 100) + "%", t = s.hit > s.now ? s.snap ? "油線斷了一塊！" : "鈎到油線了！" : s.bite > s.now ? "沉香蟲在吃油脂！" : `白木剩 ${s.left > 0 && s.left < .01 ? "1%" : p(s.left)}・油線 ${p(s.keep)}`; m.hidden = false; if (m.textContent !== t) m.textContent = t; const b = $("hkBug"), c = `抓蟲 ${s.caught} / ${K_BUGS}`; b.hidden = false; if (b.textContent !== c) b.textContent = c; }
 // ── 立體計算 ──
 function kVal(x, y, z, o){ x = (x + .44) / KD - .5; y = (y + .92) / KD - .5; z = (z + .36) / KD - .5; if (!(x >= 0 && y >= 0 && z >= 0) || x >= KX - 1 || y >= KY - 1 || z >= KZ - 1) return 0; const a = x | 0, b = y | 0, c = z | 0, u = x - a, v = y - b, w = z - c, { D, O } = kg, k = kI(a, b, c), g = i => o ? O[i] : D[i] > O[i] ? D[i] : O[i], l = i => (g(i) * (1 - u) + g(i + 1) * u) * (1 - v) + (g(i + KX) * (1 - u) + g(i + KX + 1) * u) * v; return l(k) * (1 - w) + l(k + KX * KY) * w; }
 function kNor(x, y, z){ const e = .014, a = kVal(x - e, y, z) - kVal(x + e, y, z), b = kVal(x, y - e, z) - kVal(x, y + e, z), c = kVal(x, y, z - e) - kVal(x, y, z + e), l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; }
@@ -2245,9 +2247,11 @@ function hookLoose(){   // 跟油線分開的木塊會自己掉下來，不用�
 }
 function hookShed(x, y){ const c = kg && kg.curl; if (!c) return; kg.curl = null; if (c.len < .06) return; kCurl.push({ ...c, x, y, vx: (Math.random() - .5) * .5 + c.t * .2, vy: -.55 - Math.random() * .3, r: Math.random() * 6, vr: (Math.random() - .5) * 7, a: 0 }); if (kCurl.length > 14) kCurl.shift(); }
 // ── 沉香蟲：在木頭表面爬，會躲到背面 ──
-function hookBug(){ const s = kg; s.born++; const [x, y] = s.hole; let z = .35; while (z > -.3 && Math.max(kVal(x + .05, y, z), kVal(x, y, z)) < .5) z -= .01; s.worms.push({ p: [x, y, z], h: [Math.random() - .5, Math.random() - .5, 0], a: 0, body: [] }); hookBuzz([20, 40, 20]); s.warn = s.now + 5; }
+function hookBug(){ const s = kg; s.born++; let [x, y] = s.hole, z = .35; while (z > 0 && Math.max(kVal(x + .05, y, z), kVal(x, y, z)) < .5) z -= .01;
+  for (let i = 0; i < 80 && z <= 0; i++) { const a = Math.random() * 6.283, v = Math.random() * 1.4 - .7; for (let r = .5; r > 0; r -= .01) if (kVal(Math.cos(a) * r, v, Math.sin(a) * r) >= .5) { x = Math.cos(a) * r; y = v; z = Math.sin(a) * r; i = 99; break; } }   // 蟲洞已經被鈎掉，就從別的地方鑽出來
+   s.worms.push({ p: [x, y, z], h: [Math.random() - .5, Math.random() - .5, 0], a: 0, body: [] }); hookBuzz([20, 40, 20]); s.warn = s.now + 5; }
 function hookWorms(dt){
-  const s = kg, { D, O, M } = s; if (s.play > s.next && s.born < 8 && s.left > .015) { hookBug(); s.next = s.play + 8 + Math.random() * 7; }
+  const s = kg, { D, O, M } = s; if (s.play > s.next && s.born < K_BUGS) { hookBug(); s.next = s.play + (s.left < .12 ? 2.5 : 6 + Math.random() * 4); }
   for (const w of s.worms) { w.a += dt; if (w.got) { w.got += dt; continue; } let p = w.p; const n = kNor(...p);
     if (w.eat > 0) { w.eat -= dt; w.mun = 1; const c = [(p[0] + .44) / KD, (p[1] + .92) / KD, (p[2] + .36) / KD].map((v, i) => Math.max(8, Math.min([KX, KY, KZ][i] - 9, v | 0))); for (let z = -7; z <= 7; z++) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = (x * x + y * y + z * z) / 49; if (d >= 1) continue; const k = kI(c[0] + x, c[1] + y, c[2] + z), a = O[k], b = D[k]; if (b >= .5) { D[k] = b - dt * 1.4 * (1 - d); if (D[k] < .5 && M[k] && M[k] < 3) { s.nw--; if (M[k] === 2) s.ne--; } } else if (a > 0) { O[k] = Math.max(0, a - dt * 1.2 * (1 - d)); if (a > .5 && O[k] <= .5) { s.nr--; s.ate = (s.ate || 0) + 1; s.bite = s.now + .5; } } } kBox(...c.map(v => v - 7), ...c.map(v => v + 7)); }
     else { w.mun = 0; let h = w.h, k = h[0] * n[0] + h[1] * n[1] + h[2] * n[2]; h = h.map((v, i) => v - n[i] * k); const l = Math.hypot(...h); h = l < .01 ? [0, 1, 0] : h.map(v => v / l); const e = [n[1] * h[2] - n[2] * h[1], n[2] * h[0] - n[0] * h[2], n[0] * h[1] - n[1] * h[0]]; let best = -9, bo = 0; for (const o of [0, .4, -.4, 1, -1, 1.8, -1.8]) { const c = Math.cos(o) * .08, d = Math.sin(o) * .08, x = p[0] + h[0] * c + e[0] * d, y = p[1] + h[1] * c + e[1] * d, z = p[2] + h[2] * c + e[2] * d, g = kVal(x, y, z, 1) * 1.2 + (Math.abs(y) > .8 ? -2 : 0) + (kVal(x - n[0] * .03, y - n[1] * .03, z - n[2] * .03) > .4 ? .4 : 0) - Math.abs(o) * .12 + Math.random() * .35; if (g > best) { best = g; bo = o; } } const t = Math.max(-4 * dt, Math.min(4 * dt, bo)), c = Math.cos(t), d = Math.sin(t); w.h = h = h.map((v, i) => v * c + e[i] * d);
@@ -2257,19 +2261,19 @@ function hookWorms(dt){
 }
 function hookCatch(x, y, k){ const s = kg; let b = null, bd = Math.max(.085, 30 / k); for (const w of s.worms) if (!w.got && w.see) for (const p of w.body) { const q = kProj(...p), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; b = w; } } if (!b) return false; b.got = .001; s.caught++; hookBuzz(18); hookMeter(); return true; }
 // ── 評分 ──
-function hookScore(){ const s = kg; hookCount(); const clean = clamp01(1 - Math.pow(s.left, .6)) * .5 + clamp01(1 - s.edge * 1.15) * .5, keep = clamp01((s.keep - .45) / .47), grain = s.dist ? clamp01((s.along / s.dist - .4) / .5) : 0, bug = s.born ? s.caught / s.born : 1; s.sc = { clean, keep, grain, bug, all: Math.max(1, Math.round((34 * clean + 40 * Math.pow(keep, 1.5) + 12 * grain + 14 * bug) * (.12 + .88 * clean) * (.25 + .75 * Math.min(1, keep * 2)))) }; return s.sc; }
+function hookScore(){ const s = kg; hookCount(); const clean = clamp01(1 - Math.pow(s.left, .6)) * .5 + clamp01(1 - s.edge * 1.15) * .5, keep = clamp01((s.keep - .45) / .47), grain = s.dist ? clamp01((s.along / s.dist - .4) / .5) : 0, bug = s.caught / K_BUGS; s.sc = { clean, keep, grain, bug, all: Math.max(1, Math.round((34 * clean + 40 * Math.pow(keep, 1.5) + 12 * grain + 14 * bug) * (.12 + .88 * clean) * (.25 + .75 * Math.min(1, keep * 2)))) }; return s.sc; }
 function hookDone(){
   hookLoose(); const s = kg, c = hookScore(), v = c.all, name = v >= 92 ? "鈎絲師傅" : v >= 80 ? "手藝很好" : v >= 65 ? "有模有樣" : v >= 45 ? "再練一下" : "多試幾次", bar = (n, x) => `<div class="sbar"><span>${n}</span><i style="--v:${Math.round(x * 100)}%"></i><b>${Math.round(x * 100)}</b></div>`, ok = s.keep > .45 && c.clean > .68, got = kGot(), fresh = ok && !got.includes(s.kind);
   if (fresh) try { localStorage.setItem("hookGot", JSON.stringify([...got, s.kind])); } catch {}
-  s.done = true; s.idle = 0; kPtr = null; $("hkT").textContent = s.keep < .2 ? "油線幾乎刮光了" : ok ? `鈎出來了：${K_SHAPE[s.kind][0]}` : s.keep > .45 ? "還看不出是什麼形體" : "形體被鈎壞了"; $("hkRes").innerHTML = `<div class="num" role="status">${v}<small>${name}</small></div>` + bar("白木鈎淨", c.clean) + bar("油線完整", c.keep) + bar("順著木紋", c.grain) + bar("抓沉香蟲", c.bug); $("hkRes").hidden = false;
-  const w = [["clean", c.clean], ["keep", c.keep], ["grain", c.grain], ["bug", c.bug]].sort((a, b) => a[1] - b[1]), one = { clean: "油線旁邊還有白木。每一面都轉過去，用小鈎慢慢鈎乾淨。", keep: "油線被刮掉不少。看到黑色就換小鈎，放慢一點。", grain: "下次順著木紋上下拉，不要橫著拉。", bug: "沉香蟲要快點抓，牠會躲到背面吃油脂。" }, ate = Math.round((s.ate || 0) / s.r0 * 100);
+  s.done = true; s.idle = 0; kPtr = null; hookZoom(1); $("hkT").textContent = s.keep < .2 ? "油線幾乎刮光了" : ok ? `鈎出來了：${K_SHAPE[s.kind][0]}` : s.keep > .45 ? "還看不出是什麼形體" : "形體被鈎壞了"; $("hkRes").innerHTML = `<div class="num" role="status">${v}<small>${name}</small></div>` + bar("白木鈎淨", c.clean) + bar("油線完整", c.keep) + bar("順著木紋", c.grain) + bar("抓沉香蟲", c.bug); $("hkRes").hidden = false;
+  const w = [["clean", c.clean], ["keep", c.keep], ["grain", c.grain], ["bug", c.bug]].sort((a, b) => a[1] - b[1]), one = { clean: "油線旁邊還有白木。每一面都轉過去，用小鈎慢慢鈎乾淨。", keep: "油線被刮掉不少。看到黑色就換小鈎，放慢一點。", grain: "下次順著木紋上下拉，不要橫著拉。", bug: `一共有 ${K_BUGS} 隻沉香蟲，全部抓完再按「鈎好了」。` }, ate = Math.round((s.ate || 0) / s.r0 * 100);
   $("hkTip").textContent = v >= 90 ? "又乾淨又完整！留下來的黑色部分，就是綠棋楠沉香味道最好的地方。" : (ate > 0 ? `沉香蟲吃掉了 ${ate}% 的油脂。` : "") + (ate > 0 && w[0][0] === "bug" ? "下次看到就快點抓走，記得轉到背面找。" : one[w[0][0]]); $("hkTools").hidden = $("hkBug").hidden = true; $("hkMeter").hidden = false; $("hkMeter").textContent = fresh ? `新的形體！已鈎出 ${got.length + 1}／${K_SHAPE.length} 種` : "用手指轉轉看"; $("hkAlt").hidden = false; $("hkGo").disabled = false; $("hkGo").textContent = "再選一塊"; s.worms = []; hookGo();
 }
 // ── 畫面 ──
 function hookGl(){
   if (kGL !== undefined) return kGL; const gl = $("hkGl").getContext("webgl", { alpha: false, antialias: false }); if (!gl) return kGL = null;
   const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;uniform vec2 s;varying vec2 v;void main(){v=vec2(p.x,-p.y)*s;gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;uniform vec2 s;uniform vec2 o;varying vec2 v;void main(){v=vec2(p.x,-p.y)*s+o;gl_Position=vec4(p,0.,1.);}"));
   gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D a;uniform mat3 m;uniform float dn;
 const vec3 HB=vec3(.44,.92,.36);
 vec3 F(vec3 q){vec3 g=(q+HB)*100.-.5;float z=clamp(g.z,0.,71.),z0=floor(z),z1=min(z0+1.,71.);vec2 p=clamp(g.xy,vec2(0.),vec2(87.,183.))+.5;float r0=floor((z0+.5)/9.),r1=floor((z1+.5)/9.);vec2 k=vec2(792.,1472.);return mix(texture2D(a,(p+vec2((z0-r0*9.)*88.,r0*184.))/k).rgb,texture2D(a,(p+vec2((z1-r1*9.)*88.,r1*184.))/k).rgb,z-z0);}
@@ -2283,42 +2287,47 @@ void main(){
  if(t<te){for(int i=0;i<90;i++){float d=(.5-S(ro+rd*t))*.16;if(d<.0012){ok=true;break;}t+=max(d*.85,.0035);if(t>te)break;}}
  if(ok){for(int i=0;i<3;i++)t+=(.5-S(ro+rd*t))*.11;vec3 q=ro+rd*t,f=F(q);vec2 e=vec2(.011,0.);vec3 N=vec3(S(q-e.xyy)-S(q+e.xyy),S(q-e.yxy)-S(q+e.yxy),S(q-e.yyx)-S(q+e.yyx));N=normalize(N+1e-5);vec3 G=N;
   vec3 L=normalize(m*vec3(-.55,-.6,.72)),V=-rd;float ao=clamp(1.-(S(q+N*.045)-.22)*1.1,0.,1.)*.6+.4*clamp(1.-(S(q+N*.09)-.02)*1.2,0.,1.);float sw=1.-.55*smoothstep(.3,.55,S(q+L*.09))-.3*smoothstep(.3,.55,S(q+L*.2));
-  float f1=n(vec3(q.x*85.,q.y*3.5,q.z*85.)),f2=n(vec3(q.x*210.,q.y*8.,q.z*210.)),fb=f1*.6+f2*.4,g1=n(q*95.),g2=n(q*210.+5.);
+  float f1=n(vec3(q.x*85.,q.y*3.5,q.z*85.)),f2=n(vec3(q.x*210.,q.y*8.,q.z*210.)),fb=f1*.6+f2*.4,g1,g2,g3;vec3 qr=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*q;g1=n(qr*95.);g2=n(qr*210.+5.);g3=n(qr.zxy*430.+9.);
   float mr=smoothstep(-.03,.03,f.g-f.r+(f1-.5)*.03),bk=1.-smoothstep(.60,.66,f.b+(g1-.5)*.05);float en=smoothstep(.6,.9,abs(G.y))*(1.-mr);
-  vec3 Nw=normalize(N+vec3(f1-.5,0.,f2-.5)*.75*(1.-en)),Nr=normalize(N+(vec3(g1,n(q*95.+31.),n(q*95.+67.))-.5)*.85+(vec3(g2,f2,n(q*210.+40.))-.5)*.45),Nb=normalize(N+(vec3(g1,n(q*60.+31.),n(q*60.+67.))-.5)*.9);
+  vec3 Nw=normalize(N+vec3(f1-.5,0.,f2-.5)*.75*(1.-en)),Nr=normalize(N+(vec3(g1,n(qr*95.+31.),n(qr*95.+67.))-.5)*.85+(vec3(g2,f2,n(q*210.+40.))-.5)*.45),Nb=normalize(N+(vec3(g1,n(qr*60.+31.),n(qr*60.+67.))-.5)*.9+(vec3(g3,g2,n(qr*430.+50.))-.5)*.6);
   vec3 wo=mix(vec3(.78,.60,.36),vec3(.985,.89,.69),fb);wo=mix(wo,vec3(.86,.70,.45),en*(.5+.5*sin(length(q.xz*vec2(1.,1.23))*150.+f1*2.)));wo=mix(wo,vec3(.47,.28,.12),clamp(smoothstep(.16,.5,f.g)*(.55+.6*f1),0.,.88));
   vec3 re=mix(vec3(.05,.034,.024),vec3(.30,.175,.085),pow(g1*.6+f1*.4,2.));re=mix(re,vec3(.60,.39,.17),smoothstep(.6,.85,g2*.45+f1*.55)*.6);re*=1.+dn*.55;
-  float lc=smoothstep(.52,.66,n(q*9.+3.)*.6+n(q*26.)*.4);vec3 ba=mix(vec3(.20,.175,.115),vec3(.38,.345,.24),g1*.5+n(q*vec3(30.,60.,30.))*.5);ba=mix(ba,vec3(.56,.60,.47),lc*.75);ba*=1.-.5*smoothstep(.78,.86,n(vec3(q.x*9.,q.y*70.,q.z*9.)));
+  float lc=smoothstep(.52,.66,n(qr*9.+3.)*.55+n(qr*26.)*.32+g1*.08+g3*.05);vec3 ba=mix(vec3(.20,.175,.115),vec3(.38,.345,.24),g1*.5+n(q*vec3(30.,60.,30.))*.5);ba=mix(ba,vec3(.56,.60,.47),lc*.75)*(.74+.3*g3+.22*g2);ba*=1.-.5*smoothstep(.78,.86,n(vec3(q.x*9.,q.y*70.,q.z*9.)));
   Nw=mix(mix(Nw,Nb,bk),Nr,mr);vec3 al=mix(mix(wo,ba,bk),re,mr);float df=max(0.,dot(Nw,L)),rm=pow(1.-max(0.,dot(N,V)),3.);vec3 H=normalize(L+V);float sp=pow(max(0.,dot(Nw,H)),mix(14.,34.,mr));
   c=al*(.34*mix(.5,1.,ao)+.95*df*sw)*mix(.6,1.,ao)+vec3(1.,.86,.62)*sp*sw*mix(.05,.55,mr)+vec3(.9,.7,.45)*rm*mix(.08,.2,mr)*ao;}
  gl_FragColor=vec4(pow(c,vec3(.92)),1.);}`));
   gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x); const U = n => gl.getUniformLocation(pr, n);
   if (!hookGl.on) { hookGl.on = 1; $("hkGl").addEventListener("webglcontextlost", e => { e.preventDefault(); kGL = null; }); $("hkGl").addEventListener("webglcontextrestored", () => { kGL = undefined; if (kg) { kg.full = kg.redraw = true; hookGo(); } }); }
-  return kGL = { gl, s: U("s"), m: U("m"), dn: U("dn"), q: 1.5, buf: new Uint8Array(KX * KY * 4) };
+  return kGL = { gl, s: U("s"), o: U("o"), m: U("m"), dn: U("dn"), q: 1.5, buf: new Uint8Array(KX * KY * 4) };
 }
 function hookTex(){   // 72 片切面排成 9×8 的大圖，只把有改到的地方送去畫
   const { gl, buf } = kGL, s = kg, { D, O, L } = s, [x0, y0, z0, x1, y1, z1] = s.full ? [0, 0, 0, KX - 1, KY - 1, KZ - 1] : s.box; if (s.full) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, KX * 9, KY * 8, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const w = x1 - x0 + 1, h = y1 - y0 + 1, b = buf.subarray(0, w * h * 4);
   for (let z = z0; z <= z1; z++) { let i = 0; for (let y = y0; y <= y1; y++) { let k = kI(x0, y, z); for (let x = 0; x < w; x++, k++, i += 4) { b[i] = D[k] * 255; b[i + 1] = O[k] * 255; b[i + 2] = L[k]; b[i + 3] = 255; } } gl.texSubImage2D(gl.TEXTURE_2D, 0, (z % 9) * KX + x0, (z / 9 | 0) * KY + y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); } s.full = false; s.box = null;
 }
-const kView = () => { const c = $("hkCv"), w = c.clientWidth, h = c.clientHeight; return { w, h, k: Math.min(w / 1.12, h / 1.96) }; };
+const kView = () => { const c = $("hkCv"), w = c.clientWidth, h = c.clientHeight; const b = Math.min(w / 1.12, h / 1.96), s = kg || { z: 1, ox: 0, oy: 0 }; return { w, h, b, k: b * s.z, ox: s.ox, oy: s.oy }; };
+const K_ZMAX = 3;
+function hookZoom(z, x = 0, y = 0){   // 放大縮小；(x,y) 是離畫面中間多少像素的地方，放大後那一點還在原位
+  const s = kg; if (!s) return; const { b } = kView(), n = Math.max(1, Math.min(K_ZMAX, z)); s.ox += x / b * (1 / s.z - 1 / n); s.oy += y / b * (1 / s.z - 1 / n); s.z = n; hookPan(0, 0); $("hkZout").disabled = n <= 1; $("hkZin").disabled = n >= K_ZMAX;
+}
+function hookPan(x, y){ const s = kg, { b } = kView(), f = 1 - 1 / s.z; s.ox = Math.max(-.5 * f, Math.min(.5 * f, s.ox - x / b / s.z)); s.oy = Math.max(-.98 * f, Math.min(.98 * f, s.oy - y / b / s.z)); s.redraw = true; s.idle = 0; hookGo(); }
 function hookDraw(){
-  const G = hookGl(), c = $("hkCv"), { w, h, k } = kView(); if (!w || !h) return; const s = kg, dp = Math.min(2.5, devicePixelRatio || 1); if (c.width !== Math.round(w * dp) || c.height !== Math.round(h * dp)) { c.width = Math.round(w * dp); c.height = Math.round(h * dp); s.redraw = true; }
-  if (G && s.redraw) { const { gl } = G, e = $("hkGl"), q = Math.min(dp, G.q), X = Math.round(w * q), Y = Math.round(h * q); if (e.width !== X || e.height !== Y) { e.width = X; e.height = Y; } if (s.full || s.box) hookTex(); gl.viewport(0, 0, X, Y); gl.uniform2f(G.s, w / 2 / k, h / 2 / k); gl.uniformMatrix3fv(G.m, false, s.m); gl.uniform1f(G.dn, s.dn || 0); gl.drawArrays(gl.TRIANGLES, 0, 3); s.redraw = false; }
-  const g = c.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2); g.lineCap = g.lineJoin = "round";
+  const G = hookGl(), c = $("hkCv"), { w, h, k, ox, oy } = kView(); if (!w || !h) return; const s = kg, dp = Math.min(2.5, devicePixelRatio || 1); if (c.width !== Math.round(w * dp) || c.height !== Math.round(h * dp)) { c.width = Math.round(w * dp); c.height = Math.round(h * dp); s.redraw = true; }
+  if (G && s.redraw) { const { gl } = G, e = $("hkGl"), q = Math.min(dp, G.q), X = Math.round(w * q), Y = Math.round(h * q); if (e.width !== X || e.height !== Y) { e.width = X; e.height = Y; } if (s.full || s.box) hookTex(); gl.viewport(0, 0, X, Y); gl.uniform2f(G.s, w / 2 / k, h / 2 / k); gl.uniform2f(G.o, ox, oy); gl.uniformMatrix3fv(G.m, false, s.m); gl.uniform1f(G.dn, s.dn || 0); gl.drawArrays(gl.TRIANGLES, 0, 3); s.redraw = false; }
+  const g = c.getContext("2d"); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2 - ox * k, h / 2 - oy * k); g.lineCap = g.lineJoin = "round";
   for (const b of s.worms) if (b.got || b.see) hookWorm(g, { ...b, body: b.body.map(p => kProj(...p)), d: 0 }, k);
   for (const q of kCurl) { g.save(); g.globalAlpha = Math.min(1, (1.5 - q.a) * 2); g.translate(q.x * k, q.y * k); g.rotate(q.r); hookStrand(g, q, k); g.restore(); }
   for (const q of kBits) { g.globalAlpha = Math.max(0, 1 - q.a); g.fillStyle = "#1a0f08"; g.beginPath(); g.arc(q.x * k, q.y * k, q.z, 0, 7); g.fill(); } g.globalAlpha = 1;
-  if (kPtr && !kPtr.turn) { const x = kPtr.x * k, y = kPtr.y * k; if (s.curl) { g.save(); g.translate(x, y - 3); hookStrand(g, s.curl, k); g.restore(); } hookKnife(g, x, y, k); }
+  if (kPtr && !kPtr.turn && !kPtr.two) { const x = kPtr.x * k, y = kPtr.y * k; if (s.curl) { g.save(); g.translate(x, y - 3); hookStrand(g, s.curl, k); g.restore(); } hookKnife(g, x, y, k); }
 }
 function hookStrand(g, c, k){   // 鈎起來的木絲：越長捲越多圈
-  const n = Math.min(60, 8 + c.len * 90 | 0), wd = Math.max(2.5, c.w * k * .34), col = c.bark > c.n * .5 ? ["#4a4733", "#8d8b70"] : c.dark > c.n * .5 ? ["#8a6234", "#d9b277"] : ["#c79d60", "#f8e6bd"]; let x = 0, y = 0, a = -1.57; const P = []; for (let i = 0; i < n; i++) { P.push([x, y]); const r = wd * (3.4 - i / n * 2.1); a += c.t * 3.6 / r; x += Math.cos(a) * 3.6; y += Math.sin(a) * 3.6; }
+  const n = Math.min(60, 8 + c.len * 90 | 0), wd = Math.min(15, Math.max(2.5, c.w * k * .34)), col = c.bark > c.n * .5 ? ["#4a4733", "#8d8b70"] : c.dark > c.n * .5 ? ["#8a6234", "#d9b277"] : ["#c79d60", "#f8e6bd"]; let x = 0, y = 0, a = -1.57; const P = []; for (let i = 0; i < n; i++) { P.push([x, y]); const r = wd * (3.4 - i / n * 2.1); a += c.t * 3.6 / r; x += Math.cos(a) * 3.6; y += Math.sin(a) * 3.6; }
   for (const [t, f] of [[wd + 1.5, "#2b1a0e88"], [wd, col[0]], [wd * .6, col[1]]]) { g.strokeStyle = f; g.lineWidth = t; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
 }
 function hookKnife(g, x, y, k){   // 鈎刀：扁鋼條，前端彎一個小鈎
-  const b = kg.tool === "big", t = b ? 15 : 8, r = (b ? .085 : .036) * k; g.save(); g.translate(x, y); g.shadowColor = "#000a"; g.shadowBlur = 9; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
-  const q = g.createLinearGradient(0, -t, t * .7, t); q.addColorStop(0, "#f2f3f3"); q.addColorStop(.35, "#9aa0a3"); q.addColorStop(.7, "#5a6063"); q.addColorStop(1, "#2e3335"); g.strokeStyle = q; g.lineWidth = t; g.lineCap = "butt"; g.beginPath(); g.moveTo(r * .2, -2); g.quadraticCurveTo(r * 1.1, -t * 1.2, r * 2 + 18, t * .4); g.lineTo(k * .62, k * .4); g.stroke();
-  g.shadowColor = "transparent"; g.strokeStyle = "#ffffff80"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r * .9, -t * .95); g.quadraticCurveTo(r * 1.4, -t * 1.1, r * 2 + 20, -t * .1); g.lineTo(k * .62, k * .4 - t * .5); g.stroke(); g.strokeStyle = "#e9eced"; g.lineWidth = b ? 5 : 3.5; g.lineCap = "round"; g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, r * .55, r, 0); g.stroke(); g.strokeStyle = "#2e3335"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r, -2.5); g.quadraticCurveTo(0, r * .5 - 2.5, r, -2.5); g.stroke(); g.restore();
+  const b = kg.tool === "big", hx = Math.max(kView().b * .62, (b ? .17 : .072) * k + 70), hy = hx * .645, t = b ? 15 : 8, r = (b ? .085 : .036) * k; g.save(); g.translate(x, y); g.shadowColor = "#000a"; g.shadowBlur = 9; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+  const q = g.createLinearGradient(0, -t, t * .7, t); q.addColorStop(0, "#f2f3f3"); q.addColorStop(.35, "#9aa0a3"); q.addColorStop(.7, "#5a6063"); q.addColorStop(1, "#2e3335"); g.strokeStyle = q; g.lineWidth = t; g.lineCap = "butt"; g.beginPath(); g.moveTo(r * .2, -2); g.quadraticCurveTo(r * 1.1, -t * 1.2, r * 2 + 18, t * .4); g.lineTo(hx, hy); g.stroke();
+  g.shadowColor = "transparent"; g.strokeStyle = "#ffffff80"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r * .9, -t * .95); g.quadraticCurveTo(r * 1.4, -t * 1.1, r * 2 + 20, -t * .1); g.lineTo(hx, hy - t * .5); g.stroke(); g.strokeStyle = "#e9eced"; g.lineWidth = b ? 5 : 3.5; g.lineCap = "round"; g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, r * .55, r, 0); g.stroke(); g.strokeStyle = "#2e3335"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r, -2.5); g.quadraticCurveTo(0, r * .5 - 2.5, r, -2.5); g.stroke(); g.restore();
 }
 function hookWorm(g, w, k){
   const n = w.body.length, r0 = Math.max(6.5, k * .032); if (!n) return; g.save(); if (w.got) { g.globalAlpha = Math.max(0, 1 - w.got / .7); g.translate(0, -w.got * 130 + w.got * w.got * 60); const p = w.body[0]; g.translate(p[0] * k, p[1] * k); g.rotate(w.got * 9); g.translate(-p[0] * k, -p[1] * k); }
@@ -2330,23 +2339,28 @@ function hookWorm(g, w, k){
 function hookStep(now){
   kRaf = 0; const s = kg; if (!s || $("hookPage").hidden) return; const raw = now - kPrev, dt = Math.max(.004, Math.min(.045, raw / 1000)); kPrev = now; s.now += dt; const p = kPtr;
   if (kGL && s.now > .5) { s.slow = (s.slow || 16) * .92 + Math.min(80, raw) * .08; if (s.slow > 34 && kGL.q > .7) { kGL.q *= .8; s.slow = 16; s.redraw = true; } }   // 手機比較慢就自動降低畫質，維持順暢
-  if (p && p.turn) { const dx = p.tx - p.x, dy = p.ty - p.y; if (dx || dy) { s.yaw += dx * 2.6; if (!p.side) s.pit = Math.max(-1.1, Math.min(1.1, s.pit - dy * 1.7)); p.x = p.tx; p.y = p.ty; hookTurn(); } s.idle = 0; }
+  if (p && p.turn) { const b = kView().b, dx = (p.tx - p.x) / b, dy = (p.ty - p.y) / b; if (dx || dy) { s.yaw += dx * 2.6; if (s.z > 1.02) hookPan(0, p.ty - p.y); else s.pit = Math.max(-1.1, Math.min(1.1, s.pit - dy * 1.7)); p.x = p.tx; p.y = p.ty; hookTurn(); } s.idle = 0; }
   if (!s.done) { if (s.dist > .3) s.play += dt; hookWorms(dt);
-    if (p && !p.turn) { const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy); p.v = p.v * .7 + d / dt * .3; if (d > .0015) { const n = Math.max(1, Math.min(26, Math.ceil(d / .022))), x0 = p.x, y0 = p.y, o = kInv(s.m, dx / d, dy / d, 0), al = Math.min(1, Math.abs(o[1]) / Math.max(.3, Math.abs(s.m[4]))); for (let i = 1; i <= n; i++) { p.x = x0 + dx * i / n; p.y = y0 + dy * i / n; const h = kRay(p.x, p.y); if (h) hookCut(h, al, d / n, p.v); } } }
+    if (p && p.two) s.idle = 0; else if (p && !p.turn && p.wait > 0) { p.wait -= dt; p.x = p.tx; p.y = p.ty; } else if (p && !p.turn) { const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy); p.v = p.v * .7 + d / dt * .3; if (d > .0015) { const n = Math.max(1, Math.min(26, Math.ceil(d / .022))), x0 = p.x, y0 = p.y, o = kInv(s.m, dx / d, dy / d, 0), al = Math.min(1, Math.abs(o[1]) / Math.max(.3, Math.abs(s.m[4]))); for (let i = 1; i <= n; i++) { p.x = x0 + dx * i / n; p.y = y0 + dy * i / n; const h = kRay(p.x, p.y); if (h) hookCut(h, al, d / n, p.v); } } }
     if (s.now > (s.mt || 0)) { s.mt = s.now + .2; hookCount(); hookMeter(); if (s.left < .72) $("hkGo").disabled = false;
-      const live = s.worms.filter(w => !w.got), t = live.some(w => !w.see && w.a > 1) ? 3 : live.length && s.warn > s.now ? 2 : s.left < .03 && s.edge < .2 ? 4 : s.left < .55 ? 1 : 0; if (t !== s.tip) hookTip(t); if (s.keep < .02) hookDone(); } }
+      const live = s.worms.filter(w => !w.got), t = live.some(w => !w.see && w.a > 1) ? 3 : live.length && s.warn > s.now ? 2 : s.left < .03 && s.edge < .2 ? s.caught < K_BUGS ? 5 : 4 : s.left < .55 ? 1 : 0; if (t !== s.tip) hookTip(t); if (s.keep < .02) hookDone(); } }
   else { if ((s.dn || 0) < 1) { s.dn = calm.matches ? 1 : Math.min(1, (s.dn || 0) + dt * 1.6); s.redraw = true; } s.idle += dt; if (!p && s.idle < 25 && !calm.matches) { s.yaw += dt * .55; s.pit += (.12 - s.pit) * Math.min(1, dt * 3); hookTurn(); } }
   for (const q of kCurl) { q.a += dt; q.vy += dt * 2.6; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; } kCurl = kCurl.filter(q => q.a < 1.5); for (const q of kBits) { q.a += dt * 1.4; q.vy += dt * 3; q.x += q.vx * dt; q.y += q.vy * dt; } kBits = kBits.filter(q => q.a < 1);
   hookDraw(); if (p || kCurl.length || kBits.length || (s.done ? s.dn < 1 || s.idle < 25 && !calm.matches : s.dist > .3)) kRaf = requestAnimationFrame(hookStep);
 }
 function hookGo(){ if (!kRaf) { kPrev = performance.now() - 16; kRaf = requestAnimationFrame(hookStep); } }
 {
-  const c = $("hkCv"), at = (e, up) => { const r = c.getBoundingClientRect(), { w, h, k } = kView(); return [(e.clientX - r.left - w / 2) / k, (e.clientY - r.top - h / 2 - (up && e.pointerType !== "mouse" ? 44 : 0)) / k, k]; };   // 用手指時鈎刀往上移，才看得到鈎在哪
+  const c = $("hkCv"), pts = new Map(), raw = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left - c.clientWidth / 2, e.clientY - r.top - c.clientHeight / 2]; }, at = ([x, y], up) => { const { k, ox, oy } = kView(); return [x / k + ox, (y - (up ? 44 : 0)) / k + oy, k]; };   // 用手指時鈎刀往上移，才看得到鈎在哪
+  const two = () => { const [a, b] = [...pts.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
   for (const ev of ["touchstart", "contextmenu"]) c.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  c.addEventListener("pointerdown", e => { if (!kg) return; const [bx, by, k] = at(e, false); if (!kg.done && hookCatch(bx, by, k)) return; if (kPtr) { if (!kPtr.turn) { hookShed(kPtr.x, kPtr.y); kPtr = { id: e.pointerId, turn: true, x: bx, y: by, tx: bx, ty: by }; } return; }   // 放第二根手指也可以轉
-    const [x, y] = at(e, true); try { c.setPointerCapture(e.pointerId); } catch {} const turn = kg.done || kg.tool === "turn" || ![[0, 0], [0, .07], [0, -.07], [.05, 0], [-.05, 0]].some(([i, j]) => kRay(x + i, y + j)) && !kRay(bx, by); kPtr = turn ? { id: e.pointerId, turn, side: !kg.done && kg.tool !== "turn", x: bx, y: by, tx: bx, ty: by } : { id: e.pointerId, x, y, tx: x, ty: y, v: 0 }; hookGo(); });
-  c.addEventListener("pointermove", e => { if (kPtr && e.pointerId === kPtr.id) [kPtr.tx, kPtr.ty] = at(e, !kPtr.turn); });
-  const up = e => { if (kPtr && e.pointerId === kPtr.id) { if (kg && !kPtr.turn) { hookShed(kPtr.x, kPtr.y); if (kg.left < .75) hookLoose(); } kPtr = null; hookGo(); } }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  c.addEventListener("pointerdown", e => { if (!kg) return; const p = raw(e), [bx, by, k] = at(p); if (e.isPrimary) pts.clear(); if (!pts.size && !kg.done && hookCatch(bx, by, k)) return; if (pts.size > 1) return; pts.set(e.pointerId, p); try { c.setPointerCapture(e.pointerId); } catch {}
+    if (pts.size === 2) { if (kPtr && !kPtr.turn) hookShed(kPtr.x, kPtr.y); kPtr = { two: two() }; hookGo(); return; }   // 兩根手指：開合放大縮小，一起移動就移動畫面
+    const t = e.pointerType !== "mouse", [x, y] = at(p, t), turn = kg.done || kg.tool === "turn";   // 只有按「轉動」才會轉
+     kPtr = turn ? { id: e.pointerId, turn, x: p[0], y: p[1], tx: p[0], ty: p[1] } : { id: e.pointerId, t, x, y, tx: x, ty: y, v: 0, wait: t ? .09 : 0 }; hookGo(); });
+  c.addEventListener("pointermove", e => { if (!kg || !kPtr || !pts.has(e.pointerId)) return; const p = raw(e); pts.set(e.pointerId, p); if (kPtr.two) { const a = kPtr.two, b = two(), flat = kg.z <= 1.02, dx = b[0] - a[0], dy = b[1] - a[1]; hookZoom(kg.z * b[2] / a[2], b[0], b[1]); if (flat && kg.z <= 1.02 && (kg.done || kg.tool === "turn")) { const u = kView().b; kg.yaw += dx / u * 2.6; kg.pit = Math.max(-1.1, Math.min(1.1, kg.pit - dy / u * 1.7)); hookTurn(); } else hookPan(dx, dy); kPtr.two = b; } else if (kPtr.turn) { kPtr.tx = p[0]; kPtr.ty = p[1]; } else [kPtr.tx, kPtr.ty] = at(p, kPtr.t); });
+  const up = e => { if (!pts.delete(e.pointerId) || !kPtr) return; if (kg && !kPtr.turn && !kPtr.two) { hookShed(kPtr.x, kPtr.y); if (kg.left < .75) hookLoose(); } kPtr = null; hookGo(); }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  c.addEventListener("wheel", e => { if (!kg) return; e.preventDefault(); hookZoom(kg.z * Math.exp(-e.deltaY * .0015), ...raw(e)); }, { passive: false });
+  $("hkZin").addEventListener("click", () => hookZoom(kg.z * 1.5)); $("hkZout").addEventListener("click", () => hookZoom(kg.z / 1.5 < 1.1 ? 1 : kg.z / 1.5));
 }
 $("hkGo").addEventListener("click", () => { if (!kg || kg.done) hookPick(); else hookDone(); });
 $("hkAlt").addEventListener("click", () => { leaveForItems(); setCat(null); $("q").value = ""; show(DATA.filter(it => it.n.includes("綠棋楠")), "綠棋楠沉香"); setBack(true); });
