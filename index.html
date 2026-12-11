@@ -2210,7 +2210,7 @@ function hookNew(kind){
   for (let i = 0; i < F.length; i++) F[i] = Math.random(); for (let i = F.length - 2; i >= 0; i--) F[i] = F[i] * .6 + F[i + 1] * .4;   // 木紋粗細
   const pa = rnd(0, 6), pb = rnd(0, 6), pc = rnd(0, 6); for (let z = 0, k = 0; z < KZ; z++) { const pz = (z + .5) * KD - .36; for (let y = 0; y < KY; y++) { const py = (y + .5) * KD - .92, w = 1 + .035 * Math.sin(py * 3 + pa), bx = .02 * Math.sin(py * 2.2 + pb), bz = .02 * Math.cos(py * 1.9 + pc); for (let x = 0; x < KX; x++, k++) { const px = (x + .5) * KD - .44, u = (px - bx) / .4, v = (pz - bz) / .325, dr = (w - .02 + .03 * u * v - Math.sqrt(u * u + v * v)) * .35, de = .86 - Math.abs(py) + (F[x + z * KX] - .5) * .012; L[k] = Math.max(0, Math.min(255, (.5 + dr / KE) * 255)); const d = .5 + Math.min(dr, de) / KE; D[k] = d < 0 ? 0 : d > 1 ? 1 : d; if (O[k] > 0 && dr < .115) O[k] = Math.max(0, Math.min(O[k], .5 + (dr - .035) / KE)); } } }
   // 蟲洞：從樹皮一路鑽到油線
-  const f = prim[0].e || prim[0].c[Math.min(1, prim[0].c.length - 1)], hx = f[0], hy = f[1]; for (let z = KZ >> 1; z < KZ; z++) { if ((z + .5) * KD - .36 < f[2]) continue; for (let y = 0; y < KY; y++) for (let x = 0; x < KX; x++) { const v = .5 + (Math.hypot((x + .5) * KD - .44 - hx, ((y + .5) * KD - .92 - hy) * .75) - .032) / KE, k = kI(x, y, z); if (v < D[k]) D[k] = Math.max(0, v); } } s.hole = [hx, hy];
+  const f = prim[0].e || prim[0].c[Math.min(1, prim[0].c.length - 1)], hx = f[0], hy = f[1]; for (let z = KZ >> 1; z < KZ; z++) { if ((z + .5) * KD - .36 < f[2]) continue; for (let y = 0; y < KY; y++) for (let x = 0; x < KX; x++) { const v = .5 + (Math.hypot((x + .5) * KD - .44 - hx, ((y + .5) * KD - .92 - hy) * .75) - .032) / KE, k = kI(x, y, z); if (v < D[k]) D[k] = Math.max(0, v); } } s.spots = hookSpots();
   let nw = 0, ne = 0, nr = 0; for (let k = 0; k < KC; k++) { if (O[k] > .5) { M[k] = 3; nr++; } else if (D[k] > .5) { if (O[k] > .24 && O[k] < .46) { M[k] = 2; ne++; } else M[k] = 1; nw++; } } Object.assign(s, { nw, ne, nr, w0: nw, e0: ne, r0: nr });
   kCurl = []; kBits = []; kPtr = null; $("hkPick").hidden = true; $("hkPanel").hidden = $("hkZoom").hidden = false; hookZoom(1); $("hkT").textContent = "鈎絲"; $("hkRes").hidden = $("hkAlt").hidden = true; $("hkTools").hidden = false; $("hkGo").textContent = "鈎好了"; $("hkGo").disabled = true; hookTurn(); hookTip(0); hookTool(); hookCount(); hookMeter(); hookGo();
 }
@@ -2247,9 +2247,17 @@ function hookLoose(){   // 跟油線分開的木塊會自己掉下來，不用�
 }
 function hookShed(x, y){ const c = kg && kg.curl; if (!c) return; kg.curl = null; if (c.len < .06) return; kCurl.push({ ...c, x, y, vx: (Math.random() - .5) * .5 + c.t * .2, vy: -.55 - Math.random() * .3, r: Math.random() * 6, vr: (Math.random() - .5) * 7, a: 0 }); if (kCurl.length > 14) kCurl.shift(); }
 // ── 沉香蟲：在木頭表面爬，會躲到背面 ──
-function hookBug(){ const s = kg; s.born++; let [x, y] = s.hole, z = .35; while (z > 0 && Math.max(kVal(x + .05, y, z), kVal(x, y, z)) < .5) z -= .01;
-  for (let i = 0; i < 80 && z <= 0; i++) { const a = Math.random() * 6.283, v = Math.random() * 1.4 - .7; for (let r = .5; r > 0; r -= .01) if (kVal(Math.cos(a) * r, v, Math.sin(a) * r) >= .5) { x = Math.cos(a) * r; y = v; z = Math.sin(a) * r; i = 99; break; } }   // 蟲洞已經被鈎掉，就從別的地方鑽出來
-   s.worms.push({ p: [x, y, z], h: [Math.random() - .5, Math.random() - .5, 0], a: 0, body: [] }); hookBuzz([20, 40, 20]); s.warn = s.now + 5; }
+function hookSpots(){   // 先排好每隻蟲從哪裡鑽出來：繞著木頭一圈、高低錯開，不會擠在一起
+  const n = K_BUGS, t = Math.random() * 6.283, hs = Array.from({ length: n }, (_, i) => -.68 + 1.36 * (i + .2 + Math.random() * .6) / n); for (let i = n - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [hs[i], hs[k]] = [hs[k], hs[i]]; } return hs.map((y, i) => [t + i * 2.4 + (Math.random() - .5) * .5, y]);
+}
+function hookBug(){
+  const s = kg, { D, O, M } = s, hit = (a, y) => { for (let r = .5; r > 0; r -= .01) { const x = Math.cos(a) * r, z = Math.sin(a) * r; if (kVal(x, y, z) >= .5) return [x, y, z]; } return null; }, [a, y] = s.spots[s.born]; let p = hit(a, y);
+  for (let i = 1; i < 120 && !p; i++) p = hit(a + (Math.random() - .5) * i * .06, Math.max(-.75, Math.min(.75, y + (Math.random() - .5) * i * .02)));   // 那裡已經鈎空了，就找附近還有木頭的地方
+  if (!p) { const k = O.findIndex(v => v > .5); if (k < 0) return; p = [(k % KX + .5) * KD - .44, ((k / KX | 0) % KY + .5) * KD - .92, ((k / KX / KY | 0) + .5) * KD - .36]; }
+  s.born++; const c = [(p[0] + .44) / KD, (p[1] + .92) / KD, (p[2] + .36) / KD].map((v, i) => Math.max(8, Math.min([KX, KY, KZ][i] - 9, v | 0)));
+  for (let z = -7; z <= 7; z++) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const k = kI(c[0] + x, c[1] + y, c[2] + z), v = Math.max(0, .5 + (Math.hypot(x, y * .8, z) * KD - .034) / KE); if (v < D[k]) { if (D[k] > .5 && v <= .5 && M[k] && M[k] < 3) { s.nw--; if (M[k] === 2) s.ne--; } D[k] = v; } } kBox(...c.map(v => v - 7), ...c.map(v => v + 7));   // 鑽出一個小蟲洞
+  s.worms.push({ p, h: [Math.random() - .5, Math.random() - .5, Math.random() - .5], a: 0, body: [] }); hookBuzz([20, 40, 20]); s.warn = s.now + 5;
+}
 function hookWorms(dt){
   const s = kg, { D, O, M } = s; if (s.play > s.next && s.born < K_BUGS) { hookBug(); s.next = s.play + (s.left < .12 ? 2.5 : 6 + Math.random() * 4); }
   for (const w of s.worms) { w.a += dt; if (w.got) { w.got += dt; continue; } let p = w.p; const n = kNor(...p);
