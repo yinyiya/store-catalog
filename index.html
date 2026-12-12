@@ -782,6 +782,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + Number(n).toLocaleString("en-US");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+try { if (navigator.storage && navigator.storage.persist && !/Firefox|FxiOS/.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch {}   // 請手機把清單和鈎絲收藏留著，空間不夠時也不要自動清掉（Firefox 會跳詢問視窗，所以不問）
 const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉","精油","佛珠","香具","原木藝品","蚊香","元寶香","蓮花香","倒流香","香篆","佛牌","保養用品","茶具","茶葉","樹脂","原料","其他"];
 
 let DATA = [], onlyStock = store.get("onlyStock", false), stock = {}, shown = [], runId = 0, label = "";
@@ -1099,17 +1100,18 @@ const FIXED_SPEC_ORDER = {
   "樹脂|安息香": ["爪哇島款 20g/袋", "爪哇島款 100g/袋", "香草款 20g/袋", "香草款 100g/袋", "蘇門答臘款 20g/袋", "蘇門答臘款 100g/袋"],
   "原木藝品|招財掛件": ["古崖柏招財福袋款", "古崖柏招財龍龜款", "古崖柏富甲天下款", "綠檀招財福袋款", "綠檀招財龍龜款", "綠檀富甲天下款"]
 };
-const LAST = new Set(["臥香|臥香體驗包", "擴香機|無水擴香機"]);   // 固定排在最下面的卡片
+const LAST = new Set(["臥香|臥香體驗包"]);   // 固定排在最下面的卡片
+const TOP = new Set(["擴香機|無水擴香機"]);   // 固定排在最上面的卡片
 const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 // 有套組的卡片：先列「只買機器」，再依 h（套組類別）分段。w 是內容物：[名稱, 條碼]；多個 [名稱, 條碼] 包成一組代表「選 1 款」
-const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"] };
+const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"] };
 const oil = o => `<span${avail(o[1]) === false ? ` class="no"` : ""}>${esc(o[0])}${avail(o[1]) === false ? "（缺貨）" : ""}</span>`;
 const oils = w => w.map(o => Array.isArray(o[0]) ? `<span class="pick">${o.map(oil).join("<i>或</i>")}<i>選 1 款</i></span>` : oil(o)).join("");
-const setRow = s => `<div class="sp set"><span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
+const setRow = s => `<div class="sp set">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 const specRows = ss => { const a = ss.filter(s => !s.w);
   if (a.length === ss.length) return a.map(specRow).join("");
-  return (a.length ? `<h4 class="sech">只買機器</h4>${a.map(specRow).join("")}` : "") + Object.keys(SETH).map(h => { const b = ss.filter(s => s.h === h);
+  return (a.length ? `<h4 class="sech">${/擴香機/.test(ss[0].n) ? "只買機器" : "只買香爐"}</h4>${a.map(specRow).join("")}` : "") + Object.keys(SETH).map(h => { const b = ss.filter(s => s.h === h);
     return b.length ? `<h4 class="sech">${SETH[h][0]}<small>${SETH[h][1]}</small></h4>${b.map(setRow).join("")}` : ""; }).join(""); };
 const specRow = s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 function render(){
@@ -1155,7 +1157,7 @@ function render(){
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
     g.hr = Math.max(0, ...g.specs.map(s => +((s.spec.match(/(\d+(?:\.\d+)?)H/) || [])[1] || 0)));
     return g;
-  }).sort((a,b) => guideRank(a) - guideRank(b) || LAST.has(a.key) - LAST.has(b.key) || (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
+  }).sort((a,b) => guideRank(a) - guideRank(b) || TOP.has(b.key) - TOP.has(a.key) || LAST.has(a.key) - LAST.has(b.key) || (a.kind === "香具" && b.kind === "香具" ? !!a.img - !!b.img : 0) || (PRICE_SORT.has(a.kind) && a.kind === b.kind ? sortKey(a) - sortKey(b) : b.hr - a.hr) || a.out - b.out || a.base.localeCompare(b.base, "zh-Hant"));
   const range = g => !g.lo ? "" : `<span class="pr">${g.lo === g.hi ? money(g.lo) : money(g.lo) + " ~ " + money(g.hi)}</span>`;
   // 只有一個品項：不做下拉，直接在卡片上顯示優惠與「加入清單」
   const one = g => { const s = g.specs[0]; return `<div class="tag one${g.out ? " out" : ""}" data-k="${esc(g.key)}">
