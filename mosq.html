@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>噴蚊子（雛形）</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#13200f;color:#f4ecdf;font-family:system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#3d2619}
+header a{padding:7px 12px;border-radius:10px;background:#e8b75f;color:#3d2619;font-weight:700;text-decoration:none}
+header h1{margin:0;font-size:19px}
+.hud{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;background:#1c2b15;font-size:15px}
+.hud b{font-size:18px;color:#ffe9b0}.hud .hp{letter-spacing:1px;color:#ff7a6b}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.burners{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#2a1a11}
+.burners button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 8px;border:1px solid #ffffff3d;border-radius:12px;background:#3a2419;color:#f6ede3;font:inherit;font-size:13px;line-height:1.25;cursor:pointer;overflow:hidden}
+.burners img{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.burners .bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ff9b3d}
+.burners button.on{border-color:#ff9b3d;background:#5a3216;box-shadow:0 0 14px #ff9b3d88}
+.burners button.on::after{content:"燃燒中";position:absolute;top:4px;right:4px;padding:0 5px;border-radius:6px;background:#ff9b3d;color:#3d2619;font-size:11px;font-weight:700}
+.burners button.ign img{animation:ign .7s ease-out}.burners button.ign::before{content:"🔥";position:absolute;left:50%;top:10px;z-index:1;font-size:26px;transform:translateX(-50%);animation:fl .7s ease-out forwards;pointer-events:none}
+@keyframes ign{0%{transform:scale(1)}35%{transform:scale(1.15);filter:brightness(1.7) drop-shadow(0 0 10px #ff9b3d)}100%{transform:scale(1)}}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}30%{opacity:1;transform:translate(-50%,-4px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-22px) scale(.7)}}
+.burners button.out{animation:blink .8s infinite}
+@keyframes blink{50%{border-color:#ffe9b0;background:#4a2e1c}}
+.ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:#0d150acc;text-align:center}
+.ov[hidden]{display:none}
+.ov h2{margin:0;font-size:24px;color:#ffe9b0}.ov p{margin:0;max-width:330px;font-size:15px;line-height:1.55;color:#e8e0cf}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:340px}
+.lv button{padding:10px 0 6px;border:1px solid #e8b75f;border-radius:12px;background:#3a2419;color:#ffe9b0;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.lv button small{display:block;font-size:11px;color:#e8b75f}
+.lv button:disabled{opacity:.35}
+.btns{display:flex;gap:10px;width:100%;max-width:330px}
+.btns button{flex:1;min-height:48px;border:1px solid #e8b75f;border-radius:12px;background:transparent;color:#ffe9b0;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.btns button.go{background:#e8b75f;color:#3d2619}
+.tip{position:absolute;left:50%;top:8px;z-index:2;transform:translateX(-50%);max-width:92%;padding:5px 12px;border-radius:99px;background:#000a;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.ov p b.big{display:block;margin-bottom:4px;font-size:30px;color:#ffe9b0}
+.shop{width:100%;max-width:340px;text-align:left}.shop h3{margin:2px 0 6px;font-size:15px;color:#e8b75f;text-align:center}
+.shop .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shop a{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #ffffff33;border-radius:12px;background:#2a1a11;color:#f6ede3;text-decoration:none;font-size:13px;line-height:1.3}
+.shop img{flex:none;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#fff}.shop a b{display:block;color:#ffe9b0;font-size:14px}
+.ov{overflow-y:auto;justify-content:safe center}
+.sum{width:100%;max-width:330px;padding:10px 12px;border:1px solid #e8b75f66;border-radius:12px;background:#2a1a11}
+.sum table{width:100%;border-collapse:collapse;font-size:14px}.sum td{padding:2px 4px;text-align:left}.sum td+td{text-align:right}.sum tr.t td{padding-top:6px;border-top:1px solid #ffffff33;font-size:17px;font-weight:700;color:#ffe9b0}
+.sum form{display:flex;gap:8px;margin-top:10px}.sum input{flex:1;min-width:0;padding:9px 10px;border:1px solid #ffffff55;border-radius:10px;background:#1c120c;color:#fff;font:inherit;font-size:16px}
+.sum form button{padding:0 14px;border:0;border-radius:10px;background:#e8b75f;color:#3d2619;font:inherit;font-weight:700}.sum small{display:block;margin-top:5px;font-size:12px;color:#cdb89c}
+.rk{width:100%;max-width:330px;margin:0;padding:0;list-style:none;counter-reset:r}
+.rk li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #ffffff1a;font-size:15px;counter-increment:r}
+.rk li::before{content:counter(r);width:26px;font-weight:700;color:#e8b75f;text-align:center}.rk li:nth-child(1)::before{content:"🥇"}.rk li:nth-child(2)::before{content:"🥈"}.rk li:nth-child(3)::before{content:"🥉"}
+.rk li span{flex:1;text-align:left}.rk li b{color:#ffe9b0}.rk li.me{border-radius:10px;background:#e8b75f33}
+.btns button{padding:0 6px}
+.flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(transparent 40%,#ff2a1a99);opacity:0;transition:opacity .25s}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><a href="index.html#class">‹ 返回</a><h1>噴蚊子</h1></header>
+  <div class="hud"><span>第 <b id="hLv">1</b> 關</span><span>⏱ <b id="hTime">40</b></span><span>分數 <b id="hGot">0</b><small id="hCombo"></small> / <span id="hGoal">0</span></span><span class="hp" id="hHp">♥♥♥♥♥</span></div>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="噴蚊子遊戲畫面"></canvas>
+    <div class="tip" id="tip"></div>
+    <div class="flash" id="flash"></div>
+    <div class="ov" id="ovStart">
+      <h2>噴蚊子</h2>
+      <p>草叢裡躲著蚊子。點下面的<b>蚊香</b>把蚊子燻出來，再用<b>防蚊液</b>噴掉牠們！</p>
+      <p>蚊香燒得很快，熄了要再點。<br>冒煙的那一排，<b>按住就能一直噴</b>。</p>
+      <div class="lv" id="lvBox"></div>
+      <div class="btns"><button type="button" id="oRank">🏆 總分排行榜</button></div>
+    </div>
+    <div class="ov" id="ovEnd" hidden>
+      <h2 id="eT"></h2><p id="eP"></p>
+      <div class="sum" id="eSum" hidden></div>
+      <div class="shop" id="eShop" hidden><h3>遊戲裡用到的防蚊好物</h3><div class="row" id="eItems"></div></div>
+      <div class="btns"><button type="button" id="eLv">選關卡</button><button type="button" id="eAgain">再玩一次</button><button type="button" class="go" id="eGo">下一關</button></div>
+    </div>
+    <div class="ov" id="ovRank" hidden>
+      <h2>🏆 總分排行榜</h2><p>五關各自最高分加起來的總分</p>
+      <ol class="rk" id="rkList"></ol><p id="rkMsg"></p>
+      <div class="btns"><button type="button" class="go" id="rkBack">返回</button></div>
+    </div>
+  </div>
+  <div class="burners" id="burners"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// 三款蚊香：放在三排草叢底下。str＝點著時蚊子跑出來快幾倍，burn＝燒幾秒（乘上關卡的基本秒數）
+const COILS = [
+  { name: "艾檜防蚊香環", img: "img/class/huan.jpg", str: 3.2, burn: 1, kind: "coil" },
+  { name: "艾草薰香", img: "img/class/xun.jpg", str: 2.4, burn: 1.4, kind: "coil" },
+  { name: "艾草蚊香棒", img: "img/class/bang.jpg", str: 2.8, burn: .8, kind: "stick" }
+];
+// 五關：time 秒數、pass 過關分數、every 沒點蚊香時每排多久跑出一隻、stay 停多久就來叮、burn 蚊香基本燒幾秒、move 蚊子會不會亂飛
+const LV = [
+  { time: 40, pass: 400, every: 12, stay: 3.4, burn: 6, move: 0 },
+  { time: 40, pass: 550, every: 10, stay: 3.0, burn: 5, move: 0 },
+  { time: 45, pass: 800, every: 8.5, stay: 2.6, burn: 4.5, move: .5 },
+  { time: 45, pass: 1300, every: 6.5, stay: 1.6, burn: 3, move: 1.8, hp: 3, r: .8, hold: .15 },   // 第 4、5 關：蚊子停很短、亂飛、只能被叮 3 次,
+  { time: 50, pass: 1700, every: 5.5, stay: 1.4, burn: 2.5, move: 2.6, hp: 3, r: .65, hold: .2 }   // 噴的範圍比較小、按住噴也比較慢
+];
+const HP = 5, KEY = "mosqBest";
+const cv = $("cv"), g = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1, lv = 0, G = null, raf = 0, last = 0, ptr = null;
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+let best = load(KEY), topPts = load(KEY + "Pts");   // best＝每關最多幾顆星，top＝每關最高分
+const mult = () => G.combo >= 10 ? 3 : G.combo >= 5 ? 2 : 1;
+
+function size(){ const r = $("stage").getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (!raf) draw(); }
+addEventListener("resize", size);
+const bush = (c, r) => ({ x: (c + .5) * W / 3, y: H * (.2 + r * .28) });
+
+// ── 蚊香按鈕 ──
+COILS.forEach((k, i) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<img src="${k.img}" alt=""><span>${k.name}</span><i class="bar"></i>`; b.addEventListener("click", () => light(i)); $("burners").append(b); });
+function light(i){ if (!G || G.over) return; const k = COILS[i]; G.fire[i] = LV[lv].burn * k.burn; G.fireMax[i] = G.fire[i]; G.ign[i] = .7; spark(i); const b = $("burners").children[i]; b.classList.remove("ign"); void b.offsetWidth; b.classList.add("ign"); G.spawn[i] = Math.min(G.spawn[i], .35); tip(`${k.kind === "stick" ? "點燃一柱" : "點燃一環"}${k.name}，蚊子被燻出來了！`); navigator.vibrate?.(15); }
+
+// ── 關卡選單 ──
+function menu(){
+  const open = Math.max(best.length, topPts.length);   // 玩過幾關（有分數紀錄也算），下一關就打開
+  $("lvBox").innerHTML = LV.map((L, i) => `<button type="button" data-i="${i}" ${i > open ? "disabled" : ""}>${i + 1}<small>${best[i] ? "★".repeat(best[i]) : i > open ? "未開放" : "　"}</small></button>`).join("");
+  $("ovStart").hidden = false; $("ovEnd").hidden = $("ovRank").hidden = true;
+}
+$("lvBox").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b && !b.disabled) start(+b.dataset.i); });
+$("eLv").addEventListener("click", menu);
+$("eAgain").addEventListener("click", () => start(lv));
+$("eGo").addEventListener("click", () => start(Math.min(lv + 1, LV.length - 1)));
+
+// ── 總分排行榜：放在「插一支香」的連線中心，只存暱稱和總分 ──
+const RANK_URL = "https://incense-room.qwe871126.workers.dev/rank";
+const myId = (() => { let s = localStorage.getItem("mosqId"); if (!s) { s = Math.random().toString(36).slice(2, 12).padEnd(10, "0"); try { localStorage.setItem("mosqId", s); } catch {} } return s; })();
+const escH = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+async function rankShow(post){
+  $("ovStart").hidden = $("ovEnd").hidden = true; $("ovRank").hidden = false; $("rkList").innerHTML = ""; $("rkMsg").textContent = "讀取中…";
+  try {
+    const r = await fetch(RANK_URL, post ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(post) } : {});
+    if (!r.ok) throw 0; const d = await r.json();
+    $("rkList").innerHTML = d.top.map((e, i) => `<li${d.rank === i + 1 ? ' class="me"' : ""}><span>${escH(e.name)}</span><b>${e.total.toLocaleString()} 分</b></li>`).join("") || "";
+    $("rkMsg").textContent = !d.top.length ? "還沒有人上榜，快來當第一名！" : d.rank > 20 ? `你是第 ${d.rank} 名，${d.mine.toLocaleString()} 分` : d.rank ? `你是第 ${d.rank} 名！` : "";
+  } catch { $("rkMsg").textContent = location.hostname.endsWith("github.io") ? "排行榜暫時連不上，等一下再試試看。" : "排行榜要放到正式網頁才連得上（這台電腦上的測試版看不到）。"; }
+}
+$("oRank").addEventListener("click", () => rankShow());
+$("rkBack").addEventListener("click", menu);
+// 第 5 關結束：把五關各自的最高分加起來算總分，可以填暱稱登上排行榜
+function sumShow(){
+  const pts = LV.map((_, i) => topPts[i] || 0), total = pts.reduce((a, b) => a + b, 0);
+  $("eSum").innerHTML = `<table>${pts.map((p, i) => `<tr><td>第 ${i + 1} 關最高分</td><td>${p.toLocaleString()}</td></tr>`).join("")}<tr class="t"><td>總分</td><td>${total.toLocaleString()}</td></tr></table>
+    <form id="rkForm"><input id="rkName" maxlength="6" placeholder="輸入暱稱（6 個字內）" value="${escH(localStorage.getItem("mosqName") || "")}" autocomplete="off"><button type="submit">登上排行榜</button></form><small>請用暱稱，不要填真實姓名或電話。</small>`;
+  $("eSum").hidden = false;
+  $("rkForm").addEventListener("submit", e => { e.preventDefault(); const name = $("rkName").value.trim(); if (!name) { $("rkName").focus(); return; } try { localStorage.setItem("mosqName", name); } catch {} rankShow({ id: myId, name, pts }); });
+}
+
+function start(i){
+  lv = i; const L = LV[i];
+  G = { t: L.time, got: 0, pts: 0, combo: 0, hp: L.hp || HP, mhp: L.hp || HP, mos: [], fx: [], smoke: [], fire: [0, 0, 0], fireMax: [1, 1, 1], ign: [0, 0, 0], spawn: [1.2, 2.4, 3.6].map(x => x * L.every / 5), cd: 0, puff: 0, over: false, win: false, bit: 0 };
+  $("ovStart").hidden = $("ovEnd").hidden = true; $("hLv").textContent = i + 1; $("hGoal").textContent = L.pass; hud();
+  tip(i === 0 ? "先點一個蚊香，把蚊子燻出來" : `第 ${i + 1} 關：拿到 ${L.pass} 分過關`);
+  last = performance.now(); if (!raf) raf = requestAnimationFrame(step);
+}
+function hud(){ $("hTime").textContent = Math.ceil(G.t); $("hGot").textContent = G.pts; $("hCombo").textContent = G.combo >= 5 ? ` 連噴×${mult()}` : ""; $("hHp").textContent = "♥".repeat(G.hp) + "♡".repeat(G.mhp - G.hp); }
+let tipT = 0; function tip(s){ const e = $("tip"); e.textContent = s; e.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => e.style.opacity = 0, 2200); }
+
+// ── 噴防蚊液 ──
+const colOf = x => Math.max(0, Math.min(2, Math.floor(x / (W / 3))));
+function spray(x, y){
+  const R = Math.max(42, W * .12) * (LV[lv].r || 1);
+  for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, d = Math.random() * R; G.fx.push({ x: x + 34, y: y + 30, tx: x + Math.cos(a) * d, ty: y + Math.sin(a) * d, t: 0, life: .35 + Math.random() * .2 }); }
+  // 計分：一隻 10 分；連續噴到 5 隻以上分數×2、10 隻以上×3；一次噴到好幾隻，每多一隻再加 10 分
+  let hit = 0; for (const m of G.mos) if (!m.dead && Math.hypot(m.x - x, m.y - y) < R + m.s) { m.dead = .001; hit++; G.got++; G.combo++; const p = 10 * mult() + (hit > 1 ? 10 : 0); G.pts += p; G.fx.push({ txt: `+${p}`, x: m.x, y: m.y, t: 0, life: .8 }); }
+  if (hit) { navigator.vibrate?.(hit > 1 ? [10, 30, 10] : 10); hud(); }
+}
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener("pointerdown", e => { if (!G || G.over) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} const [x, y] = pos(e); ptr = { x, y, id: e.pointerId };
+  if (G.cd <= 0) { spray(x, y); G.cd = .45; G.puff = .2; } else if (!(G.fire[colOf(x)] > 0)) tip("防蚊液要再按一下壓頭…或點蚊香就能一直噴"); });
+cv.addEventListener("pointermove", e => { if (ptr && e.pointerId === ptr.id) [ptr.x, ptr.y] = pos(e); });
+for (const ev of ["pointerup", "pointercancel"]) cv.addEventListener(ev, e => { if (ptr && e.pointerId === ptr.id) ptr = null; });
+cv.addEventListener("contextmenu", e => e.preventDefault());
+
+// ── 主迴圈 ──
+function step(now){
+  raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; if (!G) return; const L = LV[lv];
+  if (!G.over) {
+    G.t -= dt; G.cd -= dt; G.puff -= dt; for (let c = 0; c < 3; c++) G.ign[c] -= dt;
+    // 冒煙的那一排：按住就能一直噴
+    if (ptr && G.fire[colOf(ptr.x)] > 0 && G.cd <= 0) { spray(ptr.x, ptr.y); G.cd = LV[lv].hold || .09; G.puff = .1; }
+    for (let c = 0; c < 3; c++) {
+      const on = G.fire[c] > 0; if (on) { G.fire[c] -= dt; if (G.fire[c] <= 0) tip(`${COILS[c].name}燒完了，快再點一次！`); if (Math.random() < dt * 10) G.smoke.push({ x: (c + .5) * W / 3 + (Math.random() - .5) * W / 4, y: H + 10, t: 0, r: 14 + Math.random() * 16 }); }
+      G.spawn[c] -= dt * (on ? COILS[c].str : 1);
+      if (G.spawn[c] <= 0) { G.spawn[c] = L.every * (.7 + Math.random() * .6);
+        const free = [0, 1, 2].filter(r => !G.mos.some(m => !m.dead && m.c === c && m.r === r));
+        if (free.length) { const r = free[Math.random() * free.length | 0], b = bush(c, r); G.mos.push({ c, r, x: b.x, y: b.y, by: b.y, ph: 0, t: 0, stay: L.stay * (.85 + Math.random() * .3), s: Math.max(16, W * .05), dead: 0, a: Math.random() * 6, vx: (Math.random() - .5) * L.move * W * .25 }); }
+      }
+      const btn = $("burners").children[c]; btn.classList.toggle("on", on); btn.classList.toggle("out", !on && G.t < L.time - 3); btn.querySelector(".bar").style.width = on ? G.fire[c] / G.fireMax[c] * 100 + "%" : "0";
+    }
+    for (const m of G.mos) {
+      m.a += dt; if (m.dead) { m.dead += dt; m.y += dt * 260 * m.dead; continue; }
+      m.t += dt;
+      if (m.ph === 0) { m.y = m.by - Math.min(1, m.t / .35) * H * .09; if (m.t > .35) { m.ph = 1; m.t = 0; } }
+      else if (m.ph === 1) { m.x += m.vx * dt; const lo = m.c * W / 3 + m.s, hi = (m.c + 1) * W / 3 - m.s; if (m.x < lo || m.x > hi) { m.vx *= -1; m.x = Math.max(lo, Math.min(hi, m.x)); } m.y = m.by - H * .09 + Math.sin(m.a * 5) * 6; if (m.t > m.stay) { m.ph = 2; m.t = 0; } }
+      else { m.s *= 1 + dt * 2.2; m.y += Math.sin(m.a * 30) * 2; if (m.t > .6) { m.dead = -1; G.hp--; G.combo = 0; G.pts = Math.max(0, G.pts - 20); G.fx.push({ txt: "-20", x: m.x, y: m.y + 40, t: 0, life: .9, bad: 1 }); hud(); $("flash").style.opacity = 1; setTimeout(() => $("flash").style.opacity = 0, 220); navigator.vibrate?.(60); if (G.hp <= 0) end(false); } }
+    }
+    G.mos = G.mos.filter(m => m.dead >= 0 && m.dead < 1.2 && m.y < H + 60);
+    if (Math.floor(G.t + dt) !== Math.floor(G.t)) hud();
+    if (G.t <= 0) end(G.pts >= L.pass);
+  }
+  for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < f.life);
+  for (const s of G.smoke) { s.t += dt; s.y -= dt * H * .32; s.x += Math.sin(s.t * 3 + s.r) * dt * 20; s.r += dt * 14; } G.smoke = G.smoke.filter(s => s.t < 3);
+  draw(); if (!G.over || G.fx.length || G.mos.length) raf = requestAnimationFrame(step);
+}
+// 結束畫面附上防蚊液和三款蚊香，點了開門市選品頁查這個商品
+const SHOP = [["4711475208032", "蚊不了我"], ["4711438887052", "艾檜防蚊香環"], ["4711438887090", "艾草薰香"], ["4711475202924", "艾草蚊香棒"]];
+fetch("data.json").then(r => r.json()).then(d => { const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+  $("eItems").innerHTML = SHOP.map(([s, q]) => { const it = d.find(x => x.s === s); if (!it) return ""; const n = it.n.replace(/^蚊香\s+/, "");
+    return `<a href="index.html?find=${encodeURIComponent(q)}"><img src="${esc(it.si || it.i)}" alt="" loading="lazy"><span><b>$${Number(it.p).toLocaleString()}</b>${esc(n)}</span></a>`; }).join("");
+  $("eShop").hidden = !$("eItems").innerHTML; }).catch(() => {});
+function end(win){
+  if (G.over) return; G.over = true; G.win = win; ptr = null; const L = LV[lv];
+  const star = win ? (G.pts >= L.pass * 1.6 ? 3 : G.pts >= L.pass * 1.3 ? 2 : 1) : 0;   // 星星看分數：過關 1 顆、1.3 倍 2 顆、1.6 倍 3 顆
+  if (G.pts > (topPts[lv] || 0)) { topPts[lv] = G.pts; try { localStorage.setItem(KEY + "Pts", JSON.stringify(topPts)); } catch {} }
+  best[lv] = Math.max(best[lv] || 0, star); try { localStorage.setItem(KEY, JSON.stringify(best)); } catch {}   // 玩過就開下一關，沒過關記 0 顆星
+  $("eT").textContent = win ? `過關！${"★".repeat(star)}${"☆".repeat(3 - star)}` : G.hp <= 0 ? "被叮太多包了…" : "差一點點！";
+  $("eP").innerHTML = `<b class="big">${G.pts} 分</b>` + (win ? `第 ${lv + 1} 關過關分數 ${L.pass}，噴掉 ${G.got} 隻蚊子。最高 ${topPts[lv]} 分。` + (lv === LV.length - 1 ? "五關全破，夏天不怕蚊子了！" : "") : `過關要 ${L.pass} 分。記得一直補點蚊香，冒煙的那一排可以按住一直噴；連續噴到分數會加倍。`);
+  $("eGo").hidden = lv >= LV.length - 1; $("eSum").hidden = true; if (lv === LV.length - 1) sumShow(); $("ovEnd").hidden = false;
+  for (const b of $("burners").children) b.classList.remove("on", "out");
+}
+
+// ── 點蚊香的小動畫 ──
+// 蚊香放在每一排最下面：環狀的會從外圈往內燒，蚊香棒從上往下燒；剛點的時候有火柴的火苗和火星
+const inc = c => ({ x: (c + .5) * W / 3, y: H - 26 });
+function emberAt(c, p){   // p：燒掉多少（0～1），回傳紅點的位置
+  const { x, y } = inc(c);
+  if (COILS[c].kind === "stick") return { x: x + 4, y: y - 44 * (1 - p) - 4 };
+  const a = p * 6.28 * 2.6, r = 17 * (1 - p * .82); return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .5 - 6 };
+}
+function spark(c){ const p = G.fire[c] > 0 ? 1 - G.fire[c] / G.fireMax[c] : 0, e = emberAt(c, p); for (let k = 0; k < 18; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 60 + Math.random() * 120; G.fx.push({ sp: Math.random(), x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: .45 + Math.random() * .35 }); } }
+function drawIncense(c){
+  const { x, y } = inc(c), on = G.fire[c] > 0, p = on ? 1 - G.fire[c] / G.fireMax[c] : 0, stick = COILS[c].kind === "stick", t = performance.now() / 1000;
+  g.save(); g.fillStyle = "#0008"; g.beginPath(); g.ellipse(x, y + 4, 26, 6, 0, 0, 7); g.fill();
+  if (stick) {   // 蚊香棒：插在小座上，上面是灰，下面是綠色的香
+    g.fillStyle = "#6b4a2b"; g.beginPath(); g.ellipse(x + 4, y + 1, 10, 4, 0, 0, 7); g.fill();
+    const top = y - 44 * (1 - p) - 4; g.lineCap = "round"; g.lineWidth = 4;
+    g.strokeStyle = on ? "#556b2f" : "#4b5e2a"; g.beginPath(); g.moveTo(x + 4, y); g.lineTo(x + 4, top); g.stroke();
+    if (on) { g.strokeStyle = "#bdb8ad"; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x + 4, top); g.lineTo(x + 5, top - 5); g.stroke(); }
+  } else {   // 蚊香環：一圈一圈的螺旋，燒過的地方變成灰
+    g.lineWidth = 3.4; g.lineCap = "round"; const N = 70;
+    for (let i = 0; i < N; i++) { const q0 = i / N, q1 = (i + 1) / N, a = q0 * 6.28 * 2.6, b = q1 * 6.28 * 2.6, r0 = 17 * (1 - q0 * .82), r1 = 17 * (1 - q1 * .82);
+      g.strokeStyle = on && q1 <= p ? "rgba(200,196,186,.55)" : "#4f6230"; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0 * .5 - 6); g.lineTo(x + Math.cos(b) * r1, y + Math.sin(b) * r1 * .5 - 6); g.stroke(); }
+  }
+  if (on) {   // 紅紅的火點，一閃一閃
+    const e = emberAt(c, p), gl = 5 + Math.sin(t * 9 + c) * 1.5, q = g.createRadialGradient(e.x, e.y, 0, e.x, e.y, gl * 3);
+    q.addColorStop(0, "rgba(255,220,120,1)"); q.addColorStop(.25, "rgba(255,120,40,.9)"); q.addColorStop(1, "rgba(255,80,20,0)"); g.fillStyle = q; g.beginPath(); g.arc(e.x, e.y, gl * 3, 0, 7); g.fill();
+    if (Math.random() < .25) G.smoke.push({ x: e.x, y: e.y - 4, t: 0, r: 4 + Math.random() * 4 });
+  }
+  if (G.ign[c] > 0) {   // 剛點火：火柴伸過來，冒出火苗
+    const k = 1 - G.ign[c] / .7, e = emberAt(c, p), fl = Math.sin(Math.min(1, k * 1.4) * Math.PI) * 16 + 4;
+    g.strokeStyle = "#c79d60"; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + 38 - k * 14, e.y + 22 - k * 8); g.lineTo(e.x + 8, e.y + 3); g.stroke();
+    g.fillStyle = "#8b2d1a"; g.beginPath(); g.arc(e.x + 7, e.y + 2, 3, 0, 7); g.fill();
+    const q = g.createRadialGradient(e.x + 4, e.y - fl * .3, 1, e.x + 4, e.y - fl * .4, fl); q.addColorStop(0, "rgba(255,250,200,.95)"); q.addColorStop(.4, "rgba(255,170,50,.85)"); q.addColorStop(1, "rgba(255,90,20,0)");
+    g.fillStyle = q; g.beginPath(); g.moveTo(e.x + 4, e.y - fl * 1.3 + Math.sin(t * 30) * 2); g.quadraticCurveTo(e.x + 4 + fl * .55, e.y - fl * .2, e.x + 4, e.y + 3); g.quadraticCurveTo(e.x + 4 - fl * .55, e.y - fl * .2, e.x + 4, e.y - fl * 1.3); g.fill();
+  }
+  g.restore();
+}
+// ── 畫面 ──
+function drawBush(x, y, s){
+  g.fillStyle = "#0b1608"; g.beginPath(); g.ellipse(x, y + s * .35, s * 1.15, s * .3, 0, 0, 7); g.fill();
+  for (const [dx, dy, r, c] of [[-.7, .05, .55, "#2e5a22"], [.7, .05, .55, "#2e5a22"], [-.35, -.2, .6, "#3f7a2c"], [.35, -.2, .6, "#3f7a2c"], [0, -.4, .55, "#4f8f35"]]) { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }
+  g.fillStyle = "#14280f"; g.beginPath(); g.ellipse(x, y + s * .05, s * .38, s * .14, 0, 0, 7); g.fill();
+}
+function drawMos(m){
+  const s = m.s; g.save(); g.translate(m.x, m.y); if (m.dead > 0) { g.rotate(m.dead * 6); g.globalAlpha = Math.max(0, 1 - m.dead); }
+  const f = Math.sin(m.a * 60) * .5 + .5;
+  g.fillStyle = `rgba(220,235,255,${.35 + f * .25})`; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * s * .55, -s * .35, s * .65, s * .22, sd * (.5 + f * .4), 0, 7); g.fill(); }
+  g.strokeStyle = "#1a120c"; g.lineWidth = Math.max(1, s * .07); g.lineCap = "round";
+  for (const sd of [-1, 1]) for (const k of [-.3, .1, .45]) { g.beginPath(); g.moveTo(0, k * s); g.lineTo(sd * s * .8, k * s + s * .25); g.lineTo(sd * s * 1.05, k * s + s * .75); g.stroke(); }
+  g.fillStyle = "#2a1c12"; g.beginPath(); g.ellipse(0, -s * .2, s * .22, s * .3, 0, 0, 7); g.fill();
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#f2efe6" : "#1a120c"; g.beginPath(); g.ellipse(0, s * (.18 + i * .2), s * .2 * (1 - i * .12), s * .12, 0, 0, 7); g.fill(); }
+  g.fillStyle = "#1a120c"; g.beginPath(); g.arc(0, -s * .58, s * .17, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -s * .7); g.lineTo(0, -s * 1.2); g.stroke();
+  g.fillStyle = "#ff4d3d"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(sd * s * .09, -s * .62, s * .06, 0, 7); g.fill(); }
+  g.restore();
+}
+function drawBottle(x, y, push){
+  g.save(); g.translate(x + 34, y + 30); g.rotate(-.65); const p = push > 0 ? 4 : 0;
+  g.fillStyle = "#0006"; g.beginPath(); g.ellipse(6, 62, 20, 6, 0, 0, 7); g.fill();
+  g.fillStyle = "#f3f6f2"; g.strokeStyle = "#7b8a78"; g.lineWidth = 1.5; g.beginPath(); g.roundRect(-15, 4, 30, 58, 7); g.fill(); g.stroke();
+  g.fillStyle = "#3f7a2c"; g.fillRect(-15, 20, 30, 24); g.fillStyle = "#fff"; g.font = "bold 8px sans-serif"; g.textAlign = "center"; g.fillText("蚊不了我", 0, 30); g.font = "7px sans-serif"; g.fillText("防蚊液", 0, 40);
+  g.fillStyle = "#e8b75f"; g.fillRect(-7, -4 + p, 14, 9); g.fillStyle = "#c9933a"; g.beginPath(); g.roundRect(-9, -12 + p, 18, 9, 3); g.fill(); g.fillRect(-14, -10 + p, 7, 4);
+  g.restore();
+}
+function draw(){
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1b2c3a"); bg.addColorStop(.45, "#203a1c"); bg.addColorStop(1, "#142410"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (!G) return;
+  for (let c = 0; c < 3; c++) if (G.fire[c] > 0) { const q = g.createLinearGradient(0, H, 0, 0); q.addColorStop(0, "rgba(255,155,61,.25)"); q.addColorStop(1, "rgba(255,155,61,0)"); g.fillStyle = q; g.fillRect(c * W / 3, 0, W / 3, H); }
+  g.strokeStyle = "#ffffff10"; g.lineWidth = 1; for (const c of [1, 2]) { g.beginPath(); g.moveTo(c * W / 3, 0); g.lineTo(c * W / 3, H); g.stroke(); }
+  const s = Math.min(W / 3 * .36, H * .1);
+  const live = G.mos.filter(m => !(m.ph === 2 && !m.dead));
+  for (let r = 0; r < 3; r++) { for (const m of live) if (m.r === r && m.ph === 0 && !m.dead) drawMos(m); for (let c = 0; c < 3; c++) { const b = bush(c, r); drawBush(b.x, b.y, s); } }
+  for (let c = 0; c < 3; c++) drawIncense(c);
+  for (const sm of G.smoke) { g.fillStyle = `rgba(225,225,215,${.13 * (1 - sm.t / 3)})`; g.beginPath(); g.arc(sm.x, sm.y, sm.r, 0, 7); g.fill(); }
+  for (const m of G.mos) if (m.ph !== 0 || m.dead) drawMos(m);
+  for (const f of G.fx) { const k = f.t / f.life; if (f.sp) { const x = f.x + f.vx * f.t, y = f.y + f.vy * f.t + 260 * f.t * f.t; g.fillStyle = `rgba(255,${180 + (f.sp * 60 | 0)},70,${1 - k})`; g.beginPath(); g.arc(x, y, 2.4 * (1 - k) + .6, 0, 7); g.fill(); continue; } if (f.txt) { g.globalAlpha = 1 - k; g.fillStyle = f.bad ? "#ff6b5b" : "#ffe08a"; g.font = "bold 18px sans-serif"; g.textAlign = "center"; g.fillText(f.txt, f.x, f.y - k * 40); g.globalAlpha = 1; continue; } const x = f.x + (f.tx - f.x) * Math.min(1, k * 2.2), y = f.y + (f.ty - f.y) * Math.min(1, k * 2.2); g.fillStyle = `rgba(200,240,255,${.7 * (1 - k)})`; g.beginPath(); g.arc(x, y, 4 + k * 10, 0, 7); g.fill(); }
+  if (ptr && !G.over) { g.strokeStyle = G.fire[colOf(ptr.x)] > 0 ? "#ff9b3d" : "#ffffff88"; g.lineWidth = 2; g.setLineDash([5, 5]); g.beginPath(); g.arc(ptr.x, ptr.y, Math.max(42, W * .12) * (LV[lv].r || 1), 0, 7); g.stroke(); g.setLineDash([]); drawBottle(ptr.x, ptr.y, G.puff); }
+  else if (!G.over) drawBottle(W - 70, H - 110, 0);
+}
+size(); menu(); if (/[?&]test/.test(location.search)) window.__G = () => G;   // 測試用
+</script>
+</body>
+</html>
