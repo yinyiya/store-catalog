@@ -1982,7 +1982,7 @@ const S_TXT = {
   ash: ["1", "鋪香灰", "手指按住香爐慢慢移動，把香灰倒進去。倒 10% 以上就可以繼續，倒得越平均越好壓。"],
   press: ["2", "用灰壓壓平", "輕輕畫圈，從中間往外壓。太快會拖出痕跡，停太久會壓出凹洞。"],
   place: ["3", "放上香篆", "拖到香爐正中間，再按「放下去」。放下去就不能移動了。"],
-  fill: ["4", "填香粉", "倒粉填滿溝槽，用香鏟鏟平，旁邊多的粉用湯匙撈起來。粉會越鏟越實，要補幾次。"],
+  fill: ["4", "填香粉", "倒粉填滿溝槽，用香鏟鏟平，旁邊多的粉用湯匙撈起來。粉會越鏟越實，要補幾次。湯匙不要停在溝槽上，香粉會慢慢凹下去。"],
   tap: ["5", "輕敲四邊", "提起來之前，先輕敲香篆的四個邊，香粉比較好脫模。"],
   lift: ["5", "提起香篆", "按住香篆，慢慢、垂直往上拉。手歪了，香粉會跟著歪；手一抖，線條就會倒。"],
   fire: ["6", "點香", "把火移到香粉上，停一下就會點著。"]
@@ -1999,7 +1999,7 @@ function sealPhase(ph){
 // 量平不平：起伏越大分數越低（爐邊不算）
 function sealFlat(){ let n = 0, a = 0, b = 0; const A = sg.A; for (let j = 4; j < XN; j += 2) for (let i = 4; i < XN; i += 2) { const x = i / 128 - 1, y = j / 128 - 1; if (x * x + y * y > .8) continue; const v = A[j * XN + i]; n++; a += v; b += v * v; } return Math.exp(-Math.max(0, Math.sqrt(Math.max(0, b / n - a * a / n / n)) - .02) / .11); }
 const sDens = c => .62 + .38 * c;   // 鬆的粉只有六成實，抹過、壓過才會變實
-function sealFill(){ const { Q, C, M } = sg; let n = 0, f = 0, k = 0, u = 0; for (let i = 0; i < XC; i++) if (sg.mo[i]) { if (M[i] > .5) { n++; f += Math.min(1, Q[i] * sDens(C[i]) / .95); } else { k++; u += Math.min(.4, Q[i]); } } return [f / Math.max(1, n), clamp01(1 - u / k / .16)]; }
+function sealFill(){ const { Q, C, M } = sg; let n = 0, f = 0, k = 0, u = 0; for (let i = 0; i < XC; i++) if (sg.mo[i]) { if (M[i] > .5) { n++; f += Math.min(1, Q[i] * sDens(C[i]) / .8); } else { k++; u += Math.min(.4, Q[i]); } } return [f / Math.max(1, n), clamp01(1 - u / k / .16)]; }
 function sealMeter(){
   const m = $("sMeter"), s = sg, pc = v => Math.round(v * 100) + "%"; let t = "";
   if (s.ph === "ash") { t = `倒了 ${pc(1 - s.left)}`; if (s.left <= .9) $("sGo").disabled = false; } else if (s.ph === "press") t = `平整 ${pc(s.flat = sealFlat())}`; else if (s.ph === "fill") { const [a, b] = sealFill(); t = `填實 ${pc(a)}・銅面乾淨 ${pc(b)}`; } else if (s.ph === "tap") t = `敲了 ${s.taps} / 4 邊`; else if (s.ph === "lift") { const w = Math.abs(sealOff()), z = s.wob || 0; t = !s.rel ? "" : `拉起 ${pc(Math.min(1, s.li / .95))}・` + (z > .5 ? "手在抖！" : w > .045 ? "歪掉了！" : w > .012 ? "有點歪" : "很穩"); }
@@ -2025,8 +2025,11 @@ function sealDrop(){   // 香篆放下去：記住每一格是溝槽還是銅面
   const s = sg; s.mo = new Uint8Array(XC); for (let j = 0; j < XN; j++) for (let i = 0; i < XN; i++) { const k = j * XN + i, u = ((i + .5) / 128 - 1 - s.mx) / s.R, v = ((j + .5) / 128 - 1 - s.my) / s.R, r = u * u + v * v; if (r < .95 && sIn[k]) { s.mo[k] = 1; s.M[k] = clamp01((sealAt(s.mask, u, v) - .38) / .24); } }
   s.flat = sealFlat(); s.off = Math.hypot(s.mx, s.my);
 }
-function sealScoop(x, y, dt){   // 湯匙：撈起銅面和外圍多的粉；碰到溝槽會挖掉還沒鏟實的粉
-  const { Q, C, M, mo } = sg, e = 1 - Math.exp(-dt * 16); sealBrush(x, y, .1, (k, d) => { const g = mo[k] && M[k] > .5; Q[k] -= Math.max(0, Q[k] - (mo[k] ? M[k] : 0)) * e * (1 - d * .5); if (g) Q[k] -= Q[k] * (1 - C[k] * .8) * dt * .9; });
+function sealScoop(x, y, dt, v){   // 湯匙：撈起銅面和外圍多的粉；停在填好的溝槽上太久，香粉會慢慢凹下去
+  const s = sg, { Q, C, M, mo } = s, e = 1 - Math.exp(-dt * 16); let on = 0;
+  sealBrush(x, y, .1, (k, d) => { const g = mo[k] && M[k] > .5; if (g && Q[k] > .3) on++; Q[k] -= Math.max(0, Q[k] - (mo[k] ? M[k] : 0)) * e * (1 - d * .5); });
+  s.sdw = on && v < .25 ? (s.sdw || 0) + dt : Math.max(0, (s.sdw || 0) - dt * 3);   // 湯匙在溝槽上停了多久
+  if (s.sdw > .45) { const g = dt * Math.min(.35, (s.sdw - .45) * .2); sealBrush(x, y, .085, (k, d) => { if (mo[k] && M[k] > .5) Q[k] = Math.max(.05, Q[k] - g * (1 - d) * (1.2 - C[k] * .4)); }); }   // 越停越深，越壓實的粉凹得越慢
 }
 function sealPowder(x, y, dt){   // 倒香粉
   const s = sg, r = .13, g = dt * 6.5; x += (Math.random() - .5) * .04; y += (Math.random() - .5) * .04;
@@ -2152,11 +2155,11 @@ function sealTool(g, x, y, k, gold){
 }
 // ── 每一格畫面 ──
 function sealStep(now){
-  sRaf = 0; if (!sg || $("sealPage").hidden || !$("sPick").hidden) return; const s = sg, dt = Math.max(.004, Math.min(.045, (now - sPrev) / 1000)); sPrev = now; s.now = (s.now || 0) + dt; s.t += dt; const p = sPtr; let busy = !!p;
+  sRaf = 0; if (!sg || $("sealPage").hidden || !$("sPick").hidden) return; const s = sg, dt = Math.max(.004, Math.min(.045, (now - sPrev) / 1000)); sPrev = now; s.now = (s.now || 0) + dt; s.t += dt; const p = sPtr; let busy = !!p; if (!p) s.sdw = 0;   // 手指放開，湯匙停留重新算
   if (p) { const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = d / dt; p.v = p.v * .7 + v * .3; const st = Math.max(1, Math.min(24, Math.ceil(d / (s.ph === "fill" && s.act === "wipe" ? .011 : .035)))), x0 = p.x, y0 = p.y;
     if (d > .002 && s.ph === "fill") { const a = Math.atan2(dy, dx); s.dir = a; }
     for (let i = 1; i <= st; i++) { const x = x0 + dx * i / st, y = y0 + dy * i / st; p.x = x; p.y = y;
-      if (s.ph === "ash") sealPour(x, y, dt / st); else if (s.ph === "press") sealPress(x, y, dx, dy, dt / st, p.v); else if (s.ph === "fill") { if (s.act === "pour") sealPowder(x, y, dt / st); else if (s.act === "scoop") sealScoop(x, y, dt / st); else if (d > .002) sealWipe(x, y, dx / d, dy / d, p.v); } }
+      if (s.ph === "ash") sealPour(x, y, dt / st); else if (s.ph === "press") sealPress(x, y, dx, dy, dt / st, p.v); else if (s.ph === "fill") { if (s.act === "pour") sealPowder(x, y, dt / st); else if (s.act === "scoop") sealScoop(x, y, dt / st, p.v); else if (d > .002) sealWipe(x, y, dx / d, dy / d, p.v); } }
     if (s.ph === "place") { s.mx += dx; s.my += dy; const l = .985 - s.R, m = Math.hypot(s.mx, s.my); if (m > l) { s.mx *= l / m; s.my *= l / m; } }
     if (s.ph === "lift") sealPull(dx, dy, dt);
     if (s.ph === "fire") { p.hold = (p.hold || 0) + (d < .03 ? dt : 0); if (p.hold > .35 && sealIgnite(p.x, p.y)) p.hold = 0; } }
@@ -2216,6 +2219,7 @@ window.TEST_SEAL = () => sg;
 function sealReset(){ sg = null; sSmoke = []; sPtr = null; if (!$("sealPage").hidden) sealPickShow(); }
 $("sealBtn").addEventListener("click", () => { sg = null; history.pushState({ v: "class" }, "", SEAL); setSub(null); scrollTo(0, 0); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (sg) { sDirty = true; sealGo(); } }).observe($("sCv"));
+if (/[?&]sealtest/.test(location.search)) window.__sg = () => sg;   // 測試用
 // ── 鈎絲（#hook）：一塊立體的木頭，可以轉、每一面都能鈎；鈎掉樹皮和白木絲，留下裡面的黑色油線 ──
 // 木頭切成 88×184×72 個小方塊，每格記兩個值（.5＝表面）：D 白木、O 油線；L 是離樹皮多深。y 軸＝木紋方向
 const KX = 88, KY = 184, KZ = 72, KC = KX * KY * KZ, KD = .01, KE = .16, KCAM = 4.2, K_BUGS = 6, kI = (x, y, z) => (z * KY + y) * KX + x;
