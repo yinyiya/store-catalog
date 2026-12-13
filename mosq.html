@@ -29,6 +29,7 @@ header h1{margin:0;font-size:19px}
 .ov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:#0d150acc;text-align:center}
 .ov[hidden]{display:none}
 .ov h2{margin:0;font-size:24px;color:#ffe9b0}.ov p{margin:0;max-width:330px;font-size:15px;line-height:1.55;color:#e8e0cf}
+.run{max-width:330px}.run span{display:block;margin-top:6px;color:#ffe9b0;font-weight:700}
 .lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:340px}
 .lv button{padding:10px 0 6px;border:1px solid #e8b75f;border-radius:12px;background:#3a2419;color:#ffe9b0;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .lv button small{display:block;font-size:11px;color:#e8b75f}
@@ -67,17 +68,17 @@ header h1{margin:0;font-size:19px}
       <h2>噴蚊子</h2>
       <p>草叢裡躲著蚊子。點下面的<b>蚊香</b>把蚊子燻出來，再用<b>防蚊液</b>噴掉牠們！</p>
       <p>蚊香燒得很快，熄了要再點。<br>冒煙的那一排，<b>按住就能一直噴</b>。</p>
-      <div class="lv" id="lvBox"></div>
-      <div class="btns"><button type="button" id="oRank">🏆 總分排行榜</button></div>
+      <p class="run">第 1～5 關<b>連著玩</b>，五關分數加起來就是總分，登上排行榜跟大家比！<span id="myBest"></span></p>
+      <div class="btns"><button type="button" id="oRank">🏆 排行榜</button><button type="button" class="go" id="oGo">開始挑戰</button></div>
     </div>
     <div class="ov" id="ovEnd" hidden>
       <h2 id="eT"></h2><p id="eP"></p>
       <div class="sum" id="eSum" hidden></div>
       <div class="shop" id="eShop" hidden><h3>遊戲裡用到的防蚊好物</h3><div class="row" id="eItems"></div></div>
-      <div class="btns"><button type="button" id="eLv">選關卡</button><button type="button" id="eAgain">再玩一次</button><button type="button" class="go" id="eGo">下一關</button></div>
+      <div class="btns"><button type="button" id="eHome">回首頁</button><button type="button" class="go" id="eGo">下一關</button><button type="button" class="go" id="eAgain">從第 1 關重新挑戰</button></div>
     </div>
     <div class="ov" id="ovRank" hidden>
-      <h2>🏆 總分排行榜</h2><p>五關各自最高分加起來的總分</p>
+      <h2>🏆 總分排行榜</h2><p>第 1～5 關連著玩的總分，前 100 名</p>
       <ol class="rk" id="rkList"></ol><p id="rkMsg"></p>
       <div class="btns"><button type="button" class="go" id="rkBack">返回</button></div>
     </div>
@@ -117,15 +118,18 @@ COILS.forEach((k, i) => { const b = document.createElement("button"); b.type = "
 function light(i){ if (!G || G.over) return; const k = COILS[i]; G.fire[i] = LV[lv].burn * k.burn; G.fireMax[i] = G.fire[i]; G.ign[i] = .7; spark(i); const b = $("burners").children[i]; b.classList.remove("ign"); void b.offsetWidth; b.classList.add("ign"); G.spawn[i] = Math.min(G.spawn[i], .35); tip(`${k.kind === "stick" ? "點燃一柱" : "點燃一環"}${k.name}，蚊子被燻出來了！`); navigator.vibrate?.(15); }
 
 // ── 關卡選單 ──
+// 一次挑戰＝第 1～5 關連著玩，不能回頭選關；run 記這次每關的分數
+let run = [], myBest = +localStorage.getItem("mosqBestTotal") || 0;
 function menu(){
-  const open = Math.max(best.length, topPts.length);   // 玩過幾關（有分數紀錄也算），下一關就打開
-  $("lvBox").innerHTML = LV.map((L, i) => `<button type="button" data-i="${i}" ${i > open ? "disabled" : ""}>${i + 1}<small>${best[i] ? "★".repeat(best[i]) : i > open ? "未開放" : "　"}</small></button>`).join("");
+  G = null; run = []; $("hLv").textContent = 1; $("hTime").textContent = LV[0].time; $("hGot").textContent = 0; $("hCombo").textContent = ""; $("hGoal").textContent = LV[0].pass; $("tip").textContent = ""; $("myBest").textContent = myBest ? `你的最高總分：${myBest.toLocaleString()} 分` : "";
   $("ovStart").hidden = false; $("ovEnd").hidden = $("ovRank").hidden = true;
+  for (const b of $("burners").children) b.classList.remove("on", "out", "ign"); if (!raf) draw();
 }
-$("lvBox").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b && !b.disabled) start(+b.dataset.i); });
-$("eLv").addEventListener("click", menu);
-$("eAgain").addEventListener("click", () => start(lv));
-$("eGo").addEventListener("click", () => start(Math.min(lv + 1, LV.length - 1)));
+const fresh = () => { run = []; start(0); };
+$("oGo").addEventListener("click", fresh);
+$("eAgain").addEventListener("click", fresh);
+$("eHome").addEventListener("click", menu);
+$("eGo").addEventListener("click", () => start(lv + 1));
 
 // ── 總分排行榜：放在「插一支香」的連線中心，只存暱稱和總分 ──
 const RANK_URL = "https://incense-room.qwe871126.workers.dev/rank";
@@ -137,15 +141,16 @@ async function rankShow(post){
     const r = await fetch(RANK_URL, post ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(post) } : {});
     if (!r.ok) throw 0; const d = await r.json();
     $("rkList").innerHTML = d.top.map((e, i) => `<li${d.rank === i + 1 ? ' class="me"' : ""}><span>${escH(e.name)}</span><b>${e.total.toLocaleString()} 分</b></li>`).join("") || "";
-    $("rkMsg").textContent = !d.top.length ? "還沒有人上榜，快來當第一名！" : d.rank > 20 ? `你是第 ${d.rank} 名，${d.mine.toLocaleString()} 分` : d.rank ? `你是第 ${d.rank} 名！` : "";
+    $("rkMsg").textContent = !d.top.length ? "還沒有人上榜，快來當第一名！" : d.rank > 100 ? `你是第 ${d.rank} 名，${d.mine.toLocaleString()} 分` : d.rank ? `你是第 ${d.rank} 名！` : "";
   } catch { $("rkMsg").textContent = location.hostname.endsWith("github.io") ? "排行榜暫時連不上，等一下再試試看。" : "排行榜要放到正式網頁才連得上（這台電腦上的測試版看不到）。"; }
 }
 $("oRank").addEventListener("click", () => rankShow());
-$("rkBack").addEventListener("click", menu);
-// 第 5 關結束：把五關各自的最高分加起來算總分，可以填暱稱登上排行榜
+$("rkBack").addEventListener("click", () => { if (G && G.over && lv === LV.length - 1) { $("ovRank").hidden = true; $("ovEnd").hidden = false; } else menu(); });
+// 第 5 關結束：把這次五關的分數加起來算總分，可以填暱稱登上排行榜
 function sumShow(){
-  const pts = LV.map((_, i) => topPts[i] || 0), total = pts.reduce((a, b) => a + b, 0);
-  $("eSum").innerHTML = `<table>${pts.map((p, i) => `<tr><td>第 ${i + 1} 關最高分</td><td>${p.toLocaleString()}</td></tr>`).join("")}<tr class="t"><td>總分</td><td>${total.toLocaleString()}</td></tr></table>
+  const pts = LV.map((_, i) => run[i] || 0), total = pts.reduce((a, b) => a + b, 0);
+  if (total > myBest) { myBest = total; try { localStorage.setItem("mosqBestTotal", total); } catch {} }
+  $("eSum").innerHTML = `<table>${pts.map((p, i) => `<tr><td>第 ${i + 1} 關</td><td>${p.toLocaleString()}</td></tr>`).join("")}<tr class="t"><td>總分</td><td>${total.toLocaleString()}</td></tr></table><small>你的最高總分：${myBest.toLocaleString()} 分</small>
     <form id="rkForm"><input id="rkName" maxlength="6" placeholder="輸入暱稱（6 個字內）" value="${escH(localStorage.getItem("mosqName") || "")}" autocomplete="off"><button type="submit">登上排行榜</button></form><small>請用暱稱，不要填真實姓名或電話。</small>`;
   $("eSum").hidden = false;
   $("rkForm").addEventListener("submit", e => { e.preventDefault(); const name = $("rkName").value.trim(); if (!name) { $("rkName").focus(); return; } try { localStorage.setItem("mosqName", name); } catch {} rankShow({ id: myId, name, pts }); });
@@ -217,11 +222,10 @@ fetch("data.json").then(r => r.json()).then(d => { const esc = s => String(s).re
 function end(win){
   if (G.over) return; G.over = true; G.win = win; ptr = null; const L = LV[lv];
   const star = win ? (G.pts >= L.pass * 1.6 ? 3 : G.pts >= L.pass * 1.3 ? 2 : 1) : 0;   // 星星看分數：過關 1 顆、1.3 倍 2 顆、1.6 倍 3 顆
-  if (G.pts > (topPts[lv] || 0)) { topPts[lv] = G.pts; try { localStorage.setItem(KEY + "Pts", JSON.stringify(topPts)); } catch {} }
-  best[lv] = Math.max(best[lv] || 0, star); try { localStorage.setItem(KEY, JSON.stringify(best)); } catch {}   // 玩過就開下一關，沒過關記 0 顆星
-  $("eT").textContent = win ? `過關！${"★".repeat(star)}${"☆".repeat(3 - star)}` : G.hp <= 0 ? "被叮太多包了…" : "差一點點！";
-  $("eP").innerHTML = `<b class="big">${G.pts} 分</b>` + (win ? `第 ${lv + 1} 關過關分數 ${L.pass}，噴掉 ${G.got} 隻蚊子。最高 ${topPts[lv]} 分。` + (lv === LV.length - 1 ? "五關全破，夏天不怕蚊子了！" : "") : `過關要 ${L.pass} 分。記得一直補點蚊香，冒煙的那一排可以按住一直噴；連續噴到分數會加倍。`);
-  $("eGo").hidden = lv >= LV.length - 1; $("eSum").hidden = true; if (lv === LV.length - 1) sumShow(); $("ovEnd").hidden = false;
+  run[lv] = G.pts; const sum = run.reduce((a, b) => a + (b || 0), 0), last = lv === LV.length - 1;
+  $("eT").textContent = `第 ${lv + 1} 關` + (win ? `　${"★".repeat(star)}${"☆".repeat(3 - star)}` : G.hp <= 0 ? "　被叮太多包了…" : "　沒有星星");
+  $("eP").innerHTML = `<b class="big">${G.pts} 分</b>` + (last ? `五關挑戰結束！` : `目前累計 ${sum.toLocaleString()} 分，接著挑戰第 ${lv + 2} 關。`) + (win ? "" : `<br>達到 ${L.pass} 分可以拿星星。記得一直補點蚊香，冒煙的那一排可以按住一直噴。`);
+  $("eGo").hidden = last; $("eAgain").hidden = $("eHome").hidden = !last; $("eSum").hidden = true; if (last) sumShow(); $("ovEnd").hidden = false;
   for (const b of $("burners").children) b.classList.remove("on", "out");
 }
 
