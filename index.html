@@ -263,7 +263,7 @@ body.inclass>header,body.inclass>main{display:none}
 .burnin svg{flex:none;width:38px;height:38px}.burnin::after{content:"›";margin-left:auto;font-size:22px;color:var(--wood2)}
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}   /* 小教室的遊戲排成九宮格 */
 .games .burnin{flex-direction:column;justify-content:flex-start;gap:6px;height:100%;margin:0;padding:12px 6px 10px;text-align:center}
-.games .burnin::after{content:none}.games .burnin svg{width:42px;height:42px}
+.games .burnin::after{content:none}.games a.burnin{text-decoration:none}.games .burnin svg{width:42px;height:42px}
 .games .burnin b{font-size:16px;line-height:1.3;word-break:keep-all}.games .burnin small{margin-top:3px;font-size:12.5px;line-height:1.35;text-wrap:balance}
 html:has(body.burning),body.burning{overflow:hidden;background:#2a1a11}body.burning .cartbar,body.burning .totop{display:none}
 body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;height:min(100svh,var(--see,100svh));display:flex;flex-direction:column;background:#1d110a}
@@ -677,7 +677,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
         </tr></thead>
         <tbody>
           <tr class="lb"><th colspan="2">怎麼用</th></tr>
-          <tr class="tx"><td>黑色面朝上，香品燃燒後直接放在上面使用</td><td>架在香爐上面，讓香懸空燃燒</td></tr>
+          <tr class="tx"><td>黑色面朝上放置香爐，香品燃燒後直接放在上面使用</td><td>架在香爐上面，讓香懸空燃燒</td></tr>
           <tr class="lb"><th colspan="2">主要作用</th></tr>
           <tr class="tx"><td>隔熱，避免香品燃燒直接觸碰香爐而熄滅</td><td>撐起香、讓空氣流通比較好燒</td></tr>
           <tr class="lb"><th colspan="2">優點</th></tr>
@@ -705,6 +705,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
     <button type="button" class="burnin" id="tossBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M17 5C5 8 3 29 16 34C13 25 13 14 17 5Z" fill="#c98a4b"/><path d="M21 4C33 8 35 29 22 33C25 24 25 13 21 4Z" fill="#8d4a25"/><path d="M26 11C29 16 29 22 27 26" fill="none" stroke="#e0a066" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>擲筊</b><small>心裡想好要問的事，搖一搖手機</small></span></button>
     <button type="button" class="burnin" id="sealBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="20" r="15" fill="#d9a955" stroke="#5b3a26" stroke-width="1.6"/><path d="M17 10H12V15H16V19H9M21 10H26V15H22V19H29M10 24H17V30M28 24H21V30M19 8V12" fill="none" stroke="#5b3a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>打香篆</b><small>鋪香灰、填香粉、點香，看你能打幾分</small></span></button>
     <button type="button" class="burnin" id="hookBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M8 5Q19 2 27 6L29 33Q18 37 7 32Z" fill="#f1d9a6" stroke="#5b3a26" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9Q21 14 17 20T19 30Q13 25 14 19T16 9Z" fill="#23140c"/><path d="M11 9V28M24 10V29" stroke="#c79d60" stroke-width="1.4" stroke-linecap="round"/><path d="M21 21Q26 17 29 21L36 27" fill="none" stroke="#6d7477" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>鈎絲</b><small>鈎掉白木絲，找出黑色的綠棋楠沉香</small></span></button>    <button type="button" class="burnin" id="wearBtn"><svg viewBox="0 0 38 38" aria-hidden="true"><g fill="#b4502a" stroke="#6b2712" stroke-width="1.3"><circle cx="19" cy="6" r="4.300"/><circle cx="28.200" cy="9.800" r="4.300"/><circle cx="32" cy="19" r="4.300"/><circle cx="28.200" cy="28.200" r="4.300"/><circle cx="19" cy="32" r="4.300"/><circle cx="9.800" cy="28.200" r="4.300"/><circle cx="6" cy="19" r="4.300"/><circle cx="9.800" cy="9.800" r="4.300"/></g></svg><span><b>試戴佛珠、盤珠</b><small>拍下自己的手戴戴看，或盤 108 顆佛珠</small></span></button>
+    <a class="burnin" id="mosqBtn" href="mosq.html"><svg viewBox="0 0 38 38" aria-hidden="true"><ellipse cx="11" cy="13" rx="8" ry="3.4" fill="#cfe3f2" stroke="#7c95a8" stroke-width="1" transform="rotate(-25 11 13)"/><ellipse cx="25" cy="12" rx="8" ry="3.4" fill="#cfe3f2" stroke="#7c95a8" stroke-width="1" transform="rotate(25 25 12)"/><g stroke="#3d2619" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M17 20L9 23L6 30M17 22L10 28M21 20L29 23L32 30M21 22L28 28M19 13V5"/></g><ellipse cx="19" cy="17" rx="3" ry="4" fill="#3d2619"/><g fill="#3d2619"><ellipse cx="19" cy="23" rx="2.8" ry="1.7"/><ellipse cx="19" cy="29" rx="2.2" ry="1.4"/></g><ellipse cx="19" cy="26" rx="2.6" ry="1.5" fill="#f2efe6" stroke="#3d2619" stroke-width=".6"/><circle cx="19" cy="12" r="2.4" fill="#3d2619"/></svg><span><b>噴蚊子</b><small>點蚊香燻出蚊子，用防蚊液噴掉牠們</small></span></a>
     </div>
     </div>
   </section>
@@ -2491,6 +2492,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText(); if (!$("sealPage").hidden && !sg) sealPickShow();
+  const fq = new URLSearchParams(location.search).get("find"); if (fq) { try { history.replaceState(null, "", location.pathname + location.hash); } catch {} $("q").value = fq; search(fq); }   // 從遊戲點商品過來：直接查這個商品
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
 // 單一規格卡片的「香味介紹」展開／收起
 $("list").addEventListener("click", e => {
