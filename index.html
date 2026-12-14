@@ -423,7 +423,22 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .upd button{min-height:44px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.upd .go{padding:0 18px;background:#fff;color:#14592f}.upd .x{min-width:40px;background:transparent;color:#fff}
 body.has-cart .upd{bottom:calc(78px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) .totop{bottom:calc(100px + env(safe-area-inset-bottom))}body.has-cart:has(.upd:not([hidden])) .totop{bottom:calc(164px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) main{padding-bottom:180px}
 body:has(.burn:not([hidden])) .upd{display:none}
-</style>
+.zod{margin:22px 0 8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.zod h2{margin:0 0 4px;font-size:19px}.zod .zsub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.zgrid button b{font-size:24px;line-height:1.1}.zgrid button small{font-size:12px;color:#fff;border-radius:99px;padding:0 7px}
+.zgrid button[aria-pressed=true]{border-color:var(--price);box-shadow:0 0 0 2px var(--price) inset}
+.zx{background:#222}.zm{background:#4f8f1a}.zh{background:#c8312a}.zt{background:#c99300}.zj{background:#a8892c}
+.zpick{margin-top:14px}.zpick[hidden]{display:none}
+.zcard{width:100%;max-width:340px;aspect-ratio:1;margin:0 auto 12px;border-radius:12px;background-image:url(https://img.cloudimg.in/uploads/shops/6398/products/9e/9e080262baf46f3e54cb6dc8a7c44105.jpg);background-size:300% 400%;background-repeat:no-repeat}
+.zrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.zrow img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+.zrow .zl{flex:none;width:64px;font-size:13px;font-weight:700;text-align:center}.zrow .zl i{display:block;margin:3px auto 0;width:22px;height:22px;line-height:22px;border-radius:50%;color:#fff;font-style:normal;font-size:12px}
+.zrow .zn{flex:1;min-width:0}.zrow .zn b{display:block;font-size:16px}.zrow .zn small{color:var(--price);font-weight:700}
+.zrow .zgo{flex:none;color:var(--mute);font-size:13px}.foldbtn{display:block;width:calc(100% - 24px);margin:4px 12px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--wood2);font:inherit;font-weight:700;cursor:pointer}
+.foldbar{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:7;max-width:calc(100% - 100px);height:52px;padding:0 18px;border:0;border-radius:26px;background:var(--wood2);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 3px 10px #0004;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foldbar[hidden]{display:none}</style>
 </head>
 <body>
 <header id="head">
@@ -452,6 +467,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
   <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
   <div id="status">商品清單載入中…</div>
   <div class="list" id="list"></div>
+  <section class="zod" id="zod" hidden aria-labelledby="zodT"><h2 id="zodT">12 生肖小盤香</h2><p class="zsub">點你的生肖，依五行對應推薦 3 款：利學業、利財富、利健康</p><div class="zgrid" id="zodGrid"></div><div class="zpick" id="zodPick" hidden></div></section>
   <p class="note">價格為官網售價。缺貨狀態定時更新，實際現貨以門市現場為準。</p>
 </main>
   <section class="guide" id="guide" hidden aria-labelledby="guideT">
@@ -922,6 +938,7 @@ function show(items, text, use = null){
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", !!use && b.dataset.u === use.name);
   $("list").classList.add("fresh"); render();
   setTimeout(() => $("list").classList.remove("fresh"), 400);
+  $("zod").hidden = text !== "盤香"; if (text === "盤香") zodDraw();
   status(""); $("ttlName").textContent = text; $("ttlCnt").textContent = items.length + " 項"; $("ttl").hidden = false;
   toItems();
 }
@@ -1165,13 +1182,13 @@ const TOP = new Set(["擴香機|無水擴香機"]);   // 固定排在最上面�
 const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 // 有套組的卡片：先列「只買機器」，再依 h（套組類別）分段。w 是內容物：[名稱, 條碼]；多個 [名稱, 條碼] 包成一組代表「選 1 款」
-const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"] };
+const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"], "除障": ["降真除障 套組", "3 款盤香：降香紫玉髓 2H、宣和內府降真香 2H、印尼沉水降真 4H"], "綠棋楠": ["黃金綠棋楠 套組", "黃金綠棋楠沉香 小盤香、臥香 組合"], "慢生活": ["檀香・慢生活 套組", "3 款盤香：降香紫玉髓 2H、西澳新山老樹頭檀香 2H、野生西澳新山檀香 4H"] };
 const oil = o => `<span${avail(o[1]) === false ? ` class="no"` : ""}>${esc(o[0])}${avail(o[1]) === false ? "（缺貨）" : ""}</span>`;
 const oils = w => w.map(o => Array.isArray(o[0]) ? `<span class="pick">${o.map(oil).join("<i>或</i>")}<i>選 1 款</i></span>` : oil(o)).join("");
 const setRow = s => `<div class="sp set">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 const specRows = ss => { const a = ss.filter(s => !s.w);
   if (a.length === ss.length) return a.map(specRow).join("");
-  return (a.length ? `<h4 class="sech">${/擴香機/.test(ss[0].n) ? "只買機器" : "只買香爐"}</h4>${a.map(specRow).join("")}` : "") + Object.keys(SETH).map(h => { const b = ss.filter(s => s.h === h);
+  return (a.length ? `<h4 class="sech">${/擴香機/.test(ss[0].n) ? "只買機器" : /香爐/.test(ss[0].n) ? "只買香爐" : "單買"}</h4>${a.map(specRow).join("")}` : "") + Object.keys(SETH).map(h => { const b = ss.filter(s => s.h === h);
     return b.length ? `<h4 class="sech">${SETH[h][0]}<small>${SETH[h][1]}</small></h4>${b.map(setRow).join("")}` : ""; }).join(""); };
 const specRow = s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 function render(){
@@ -1241,9 +1258,62 @@ function render(){
       ${scentOf(g) ? `<span class="scent scent1"${isReco(g) ? "" : " hidden"}>${esc(scentOf(g))}</span>` : ""}
     </summary>
     <div class="specs">${specRows(g.specs)}</div>
+    <button type="button" class="foldbtn" data-fold>收起 ▲</button>
   </details>`).join("") : (shown.length ? `<div class="empty">目前都缺貨。關掉「只看有貨」可以看全部。</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
 }
 
+// 12 生肖小盤香：照官網「適合你的生肖盤香」五行對應表；每個生肖 [學業, 財富, 健康]，每款 [條碼, 五行]
+const ZW = { "水": "zx", "木": "zm", "火": "zh", "土": "zt", "金": "zj" };
+const ZOD = [
+  ["鼠", "水", [["4711438880732", "木"], ["4711438880718", "金"], ["4711438880787", "水"]]],
+  ["牛", "土", [["4711438880725", "金"], ["4711438880756", "火"], ["4711438880695", "土"]]],
+  ["虎", "木", [["4711438880671", "火"], ["4711438880787", "水"], ["4711438880688", "木"]]],
+  ["兔", "木", [["4711438880756", "火"], ["4711438880633", "水"], ["4711438880732", "木"]]],
+  ["龍", "土", [["4711438880640", "金"], ["4711438880671", "火"], ["4711438880664", "土"]]],
+  ["蛇", "火", [["4711438880664", "土"], ["4711438880732", "木"], ["4711438880756", "火"]]],
+  ["馬", "火", [["4711438880695", "土"], ["4711438880688", "木"], ["4711438880671", "火"]]],
+  ["羊", "土", [["4711438880725", "金"], ["4711438880756", "火"], ["4711438880695", "土"]]],
+  ["猴", "金", [["4711475208537", "水"], ["4711438880695", "土"], ["4711438880725", "金"]]],
+  ["雞", "金", [["4711438880633", "水"], ["4711438880664", "土"], ["4711438880640", "金"]]],
+  ["狗", "土", [["4711438880701", "金"], ["4711438880756", "火"], ["4711438880664", "土"]]],
+  ["豬", "水", [["4711438880688", "木"], ["4711438880725", "金"], ["4711438880633", "水"]]]
+];
+const ZUSE = ["利學業", "利財富", "利健康"];
+let zodOn = -1;
+function zodDraw(){
+  $("zodGrid").innerHTML = ZOD.map(([a, w], i) => `<button type="button" data-z="${i}" aria-pressed="${i === zodOn}"><b>${a}</b><small class="${ZW[w]}">${w}</small></button>`).join("");
+  const p = $("zodPick"); p.hidden = zodOn < 0; if (zodOn < 0) return;
+  const [a, w, list] = ZOD[zodOn];
+  p.innerHTML = `<div class="zcard" role="img" aria-label="適合生肖${a}的盤香" style="background-position:${(zodOn % 3) * 50}% ${Math.floor(zodOn / 3) * 100 / 3}%"></div>` + list.map(([s, e], k) => {
+    const it = DATA.find(x => x.s === s); if (!it) return "";
+    const n = it.n.split(" ")[1];
+    return `<button type="button" class="zrow" data-q="盤香 ${esc(n)}"><span class="zl">${ZUSE[k]}<i class="${ZW[e]}">${e}</i></span><img src="${esc(it.i)}" alt="" loading="lazy"><span class="zn"><b>${esc(n)}</b><small>${money(it.p)}</small> ${pill(s)}</span><span class="zgo">看商品 ›</span></button>`;
+  }).join("");
+}
+$("zodGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.z; zodOn = zodOn === i ? -1 : i; zodDraw(); if (zodOn >= 0) $("zodPick").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+$("zodPick").addEventListener("click", e => { const b = e.target.closest(".zrow"); if (!b) return; $("q").value = b.dataset.q; search(b.dataset.q); });
+// 打開的商品卡：卡片最下面有「收起 ▲」；往下看到卡片裡面時，左下角也會出現「‹ 收起」，不用滑回上面
+const foldBar = document.createElement("button"); foldBar.type = "button"; foldBar.className = "foldbar"; foldBar.hidden = true; document.body.append(foldBar);
+let foldOn = null;
+function foldCard(d){
+  d.open = false; OPEN.delete(d.dataset.k); foldBar.hidden = true; foldOn = null;
+  headHold(); glide(Math.max(0, Math.round(d.getBoundingClientRect().top + scrollY - 8)));
+}
+function foldCheck(){
+  if (inClass()) { foldBar.hidden = true; return; }
+  let hit = null;
+  for (const d of document.querySelectorAll("#list details.tag[open]")) {
+    const r = d.getBoundingClientRect(), s = d.querySelector("summary").getBoundingClientRect();
+    const fb = d.querySelector(".foldbtn").getBoundingClientRect();
+    if (s.bottom < 40 && fb.top > innerHeight) { hit = d; break; }   // 卡片底下的「收起」已經看得到，就不用再浮一顆
+  }
+  foldOn = hit; foldBar.hidden = !hit;
+  if (hit) foldBar.textContent = "‹ 收起 " + hit.querySelector("summary h3").textContent;
+}
+addEventListener("scroll", foldCheck, { passive: true });
+$("list").addEventListener("toggle", () => setTimeout(foldCheck), true);
+foldBar.addEventListener("click", () => { if (foldOn) foldCard(foldOn); });
+$("list").addEventListener("click", e => { const b = e.target.closest("[data-fold]"); if (!b) return; e.preventDefault(); foldCard(b.closest("details")); });
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
 
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
