@@ -49,6 +49,24 @@ h2{font-size:15px;color:var(--mute);font-weight:500;margin:6px 0 8px}
 #status:empty{display:none}
 .ttl{display:flex;align-items:baseline;gap:10px;margin:22px 0 0;padding:12px 0 0;border-top:2px solid var(--wood2)}
 .ttl[hidden]{display:none}
+/* 一排／兩排切換：只在手機寬度出現，選擇記在這支手機上 */
+#ttlCols{display:none}
+@media(max-width:700px){
+.ttl{flex-wrap:wrap;row-gap:8px}
+.ttl #ttlCols{display:block;margin-left:auto;padding:0 12px}
+.ttl #ttlCols+#ttlBack{margin-left:0}
+.list.two{grid-template-columns:1fr 1fr;gap:8px}
+.list.two>:not(.tag){grid-column:1/-1}
+.list.two>details.tag[open]{grid-column:1/-1}
+.list.two>.tag:not([open])>summary,.list.two>.tag>.hd{flex-direction:column;align-items:stretch;gap:6px;padding:8px;min-height:0;position:relative}
+.list.two>.tag:not([open])>summary .ph,.list.two>.tag>.hd .ph{width:100%;height:auto;aspect-ratio:1/1}
+.list.two>.tag:not([open])>summary .chev{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:#fffd}
+.list.two>.tag:not([open]) h3{font-size:16px}
+.list.two>.tag:not([open]) .meta{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0}
+.list.two>.tag>.ft{flex-direction:column;align-items:stretch;padding:0 8px 8px}
+.list.two>.tag>.ft .btn-add,.list.two>.tag>.ft .step{width:100%;justify-content:center}
+.list.two>.tag .scent1{margin:0 8px 8px}
+}
 .ttl h2{margin:0;font-size:24px;font-weight:800;color:var(--wood);overflow-wrap:anywhere}
 .ttl span{flex:none;font-size:15px;color:var(--mute)}
 .ttl button{flex:none;margin-left:auto;min-height:40px;padding:0 14px;border:1px solid var(--wood2);border-radius:99px;background:#fff;color:var(--wood2);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
@@ -500,7 +518,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
   </div>
   <h2>選分類</h2>
   <div class="cats" id="cats"></div>
-  <div class="ttl" id="ttl" hidden><h2 id="ttlName"></h2><span id="ttlCnt"></span><button type="button" id="ttlBack">換分類 ↑</button></div>
+  <div class="ttl" id="ttl" hidden><h2 id="ttlName"></h2><span id="ttlCnt"></span><button type="button" id="ttlCols" aria-pressed="false">▦ 兩排</button><button type="button" id="ttlBack">換分類 ↑</button></div>
   <p class="ttlnote" id="ttlNote" hidden></p>
   <div class="bar"><span id="fBox" style="display:contents"></span><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
   <div id="status">商品清單載入中…</div>
@@ -2782,6 +2800,9 @@ $("list").addEventListener("click", e => {
 const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
 $("totop").addEventListener("click", () => glide(0));
+const setCols = two => { $("list").classList.toggle("two", two); const b = $("ttlCols"); b.textContent = two ? "☰ 一排" : "▦ 兩排"; b.setAttribute("aria-pressed", two); };
+setCols(localStorage.getItem("listTwo") === "1");
+$("ttlCols").addEventListener("click", () => { const two = !$("list").classList.contains("two"); localStorage.setItem("listTwo", two ? "1" : "0"); setCols(two); });
 $("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else if (history.state && history.state.v === "items") history.back(); else enterClass(); });
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
