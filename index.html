@@ -1495,6 +1495,8 @@ function foldCheck(){
 }
 addEventListener("scroll", foldCheck, { passive: true });
 $("list").addEventListener("toggle", () => setTimeout(foldCheck), true);
+// 兩排時點開的商品會換到下一行變整排寬，自動捲到它的位置，讓它出現在畫面上
+$("list").addEventListener("click", e => { const s = e.target.closest("summary"); if (!s || e.target.closest(".sbtn") || !$("list").classList.contains("two")) return; const d = s.parentElement; setTimeout(() => { if (!d.open || d.parentElement !== $("list")) return; const r = d.getBoundingClientRect(); if (r.top < 8 || r.top > innerHeight * 0.35) glide(scrollY + r.top - 10); }, 30); });
 foldBar.addEventListener("click", () => { if (foldOn) foldCard(foldOn); });
 $("list").addEventListener("click", e => { const b = e.target.closest("[data-fold]"); if (!b) return; e.preventDefault(); foldCard(b.closest("details")); });
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
