@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>噴蚊子（雛形）</title>
+<title>蚊不了我</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#13200f;color:#f4ecdf;font-family:system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -53,23 +53,52 @@ header h1{margin:0;font-size:19px}
 .rk li::before{content:counter(r);width:26px;font-weight:700;color:#e8b75f;text-align:center}.rk li:nth-child(1)::before{content:"🥇"}.rk li:nth-child(2)::before{content:"🥈"}.rk li:nth-child(3)::before{content:"🥉"}
 .rk li span{flex:1;text-align:left}.rk li b{color:#ffe9b0}.rk li.me{border-radius:10px;background:#e8b75f33}
 .btns button{padding:0 6px}
+.how{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px 18px;background:#0d150af2;overflow-y:auto}
+.how[hidden]{display:none}
+.how h2{margin:0;font-size:22px;color:#ffe9b0}
+.how ol{display:flex;flex-direction:column;gap:9px;width:100%;max-width:360px;margin:0;padding:0;list-style:none;counter-reset:h}
+.how li{display:flex;align-items:center;gap:11px;padding:8px 10px;border:1px solid #ffffff26;border-radius:14px;background:#2a1a11;counter-increment:h}
+.how li svg{flex:none;width:108px;height:80px;border-radius:10px;background:linear-gradient(#1b2c3a,#203a1c 55%,#142410)}
+.how li div{font-size:14px;line-height:1.5;color:#e8e0cf;text-align:left}
+.how li div b{display:block;margin-bottom:1px;font-size:15px;color:#ffe9b0}
+.how li div b::before{content:counter(h) ". ";color:#e8b75f}
+.how .btns{max-width:360px}
 .flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(transparent 40%,#ff2a1a99);opacity:0;transition:opacity .25s}
 </style>
 </head>
 <body>
-<div class="app">
-  <header><a href="index.html#class">‹ 返回</a><h1>噴蚊子</h1></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="hB" viewBox="-30 -26 60 40"><ellipse cx="0" cy="9" rx="29" ry="6" fill="#0b1608"/><circle cx="-17" cy="2" r="13" fill="#2e5a22"/><circle cx="17" cy="2" r="13" fill="#2e5a22"/><circle cx="-8" cy="-4" r="14" fill="#3f7a2c"/><circle cx="8" cy="-4" r="14" fill="#3f7a2c"/><circle cx="0" cy="-10" r="13" fill="#4f8f35"/><ellipse cx="0" cy="1" rx="9" ry="3.5" fill="#14280f"/></symbol>
+  <symbol id="hM" viewBox="-12 -14 24 26"><g fill="#dcebff" opacity=".65"><ellipse cx="-6" cy="-4" rx="7" ry="2.6" transform="rotate(-30 -6 -4)"/><ellipse cx="6" cy="-4" rx="7" ry="2.6" transform="rotate(30 6 -4)"/></g><g stroke="#1a120c" stroke-width="1.1" fill="none" stroke-linecap="round"><path d="M0-3l-9 3-2 6M0-3l9 3 2 6M0 1l-9 3-2 6M0 1l9 3 2 6"/><path d="M0-6v-6"/></g><ellipse cx="0" cy="-2" rx="2.6" ry="3.4" fill="#2a1c12"/><g><ellipse cx="0" cy="2.5" rx="2.4" ry="1.5" fill="#f2efe6"/><ellipse cx="0" cy="5" rx="2.1" ry="1.4" fill="#1a120c"/><ellipse cx="0" cy="7.4" rx="1.8" ry="1.3" fill="#f2efe6"/></g><circle cx="0" cy="-6.5" r="2" fill="#1a120c"/><circle cx="-1" cy="-7" r=".7" fill="#ff4d3d"/><circle cx="1" cy="-7" r=".7" fill="#ff4d3d"/></symbol>
+  <symbol id="hS" viewBox="-16 -14 32 70"><rect x="-9" y="-12" width="18" height="9" rx="3" fill="#c9933a"/><rect x="-15" y="-10" width="7" height="4" fill="#c9933a"/><rect x="-7" y="-4" width="14" height="9" fill="#e8b75f"/><rect x="-15" y="4" width="30" height="50" rx="7" fill="#f3f6f2" stroke="#7b8a78" stroke-width="1.5"/><rect x="-15" y="18" width="30" height="22" fill="#3f7a2c"/><text x="0" y="28" fill="#fff" font-size="7.5" font-weight="700" text-anchor="middle">蚊不了我</text><text x="0" y="37" fill="#fff" font-size="6.5" text-anchor="middle">防蚊液</text></symbol>
+  <symbol id="hC" viewBox="-22 -14 44 24"><ellipse cx="0" cy="6" rx="21" ry="5" fill="#0008"/><path d="M-17-4a17 8.5 0 1 1 1 4a13 6.5 0 1 1 -1-4M-9-4a9 4.5 0 1 1 1 3a5 2.5 0 1 1 -1-3" fill="none" stroke="#4f6230" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="hF" viewBox="-11 -4 22 40"><path d="M-7 36V10a7 7 0 0 1 14 0v26z" fill="#f1c7a5" stroke="#c99674" stroke-width="1"/><path d="M-4 6a4 4 0 0 1 8 0v4h-8z" fill="#f7e4d6"/></symbol>
+  <radialGradient id="hG"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ff9a3a"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hP"><stop offset="0" stop-color="#c8f0ff" stop-opacity=".9"/><stop offset="1" stop-color="#c8f0ff" stop-opacity="0"/></radialGradient>
+</defs></svg><div class="app">
+  <header><a href="index.html#class">‹ 返回</a><h1>蚊不了我</h1></header>
   <div class="hud"><span>第 <b id="hLv">1</b> 關</span><span>⏱ <b id="hTime">40</b></span><span>分數 <b id="hGot">0</b><small id="hCombo"></small> / <span id="hGoal">0</span></span><span class="hp" id="hHp">♥♥♥♥♥</span></div>
   <div class="stage" id="stage">
-    <canvas id="cv" aria-label="噴蚊子遊戲畫面"></canvas>
+    <canvas id="cv" aria-label="蚊不了我遊戲畫面"></canvas>
     <div class="tip" id="tip"></div>
     <div class="flash" id="flash"></div>
-    <div class="ov" id="ovStart">
-      <h2>噴蚊子</h2>
+    <div class="how" id="ovHow" hidden>
+      <h2>怎麼玩？</h2>
+      <ol>
+        <li><svg viewBox="0 0 108 80"><rect x="6" y="40" width="96" height="36" rx="8" fill="#3a2419" stroke="#ff9b3d" stroke-width="2"/><use href="#hC" x="30" y="44" width="48" height="26"/><circle cx="54" cy="52" r="9" fill="url(#hG)"/><text x="54" y="22" font-size="20" text-anchor="middle">🔥</text><use href="#hF" x="62" y="50" width="22" height="40"/></svg><div><b>點下面的蚊香</b>畫面最下面有三款蚊香，點一下就點燃。</div></li>
+        <li><svg viewBox="0 0 108 80"><rect x="36" y="0" width="36" height="80" fill="#ff9b3d" opacity=".18"/><g fill="#e1e1d7" opacity=".35"><circle cx="50" cy="66" r="7"/><circle cx="58" cy="54" r="9"/><circle cx="52" cy="40" r="8"/></g><use href="#hB" x="24" y="46" width="60" height="40"/><use href="#hM" x="44" y="14" width="20" height="22"/><use href="#hM" x="66" y="26" width="16" height="18"/><path d="M50 36q4-8 4-14M70 42q2-6 3-12" stroke="#ffe9b0" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/></svg><div><b>蚊子被燻出來</b>點著的那一排會冒煙，草叢裡的蚊子跑得特別快。</div></li>
+        <li><svg viewBox="0 0 108 80"><circle cx="40" cy="34" r="22" fill="url(#hP)"/><circle cx="40" cy="34" r="22" fill="none" stroke="#ffffff99" stroke-width="1.5" stroke-dasharray="4 4"/><use href="#hM" x="30" y="23" width="20" height="22" opacity=".85" transform="rotate(25 40 34)"/><use href="#hS" x="58" y="24" width="28" height="60" transform="rotate(-35 72 54)"/><text x="16" y="74" font-size="12" font-weight="700" fill="#ffe08a">+10</text></svg><div><b>點蚊子噴防蚊液</b>手指點哪裡就噴哪裡，圈圈裡的蚊子都會被噴掉。</div></li>
+        <li><svg viewBox="0 0 108 80"><rect x="36" y="0" width="36" height="80" fill="#ff9b3d" opacity=".22"/><circle cx="54" cy="36" r="20" fill="url(#hP)"/><circle cx="54" cy="36" r="20" fill="none" stroke="#ff9b3d" stroke-width="2" stroke-dasharray="4 4"/><use href="#hM" x="42" y="22" width="16" height="18" opacity=".7"/><use href="#hM" x="54" y="34" width="14" height="16" opacity=".5"/><use href="#hF" x="56" y="46" width="22" height="40"/><text x="16" y="20" font-size="11" font-weight="700" fill="#ffe9b0">按住</text><text x="78" y="20" font-size="11" font-weight="700" fill="#ffe9b0">連噴</text></svg><div><b>冒煙那一排按住連噴</b>在橘色那一排按住不放，防蚊液會一直噴。</div></li>
+        <li><svg viewBox="0 0 108 80"><rect x="8" y="16" width="92" height="44" rx="10" fill="#3a2419" stroke="#ffffff55" stroke-width="1.5"/><use href="#hC" x="30" y="20" width="48" height="26"/><rect x="18" y="50" width="72" height="5" rx="2.5" fill="#ffffff22"/><rect x="18" y="50" width="12" height="5" rx="2.5" fill="#ff9b3d"/><text x="54" y="12" font-size="11" font-weight="700" fill="#ff9b3d" text-anchor="middle">快熄了！再點一次</text><text x="54" y="74" font-size="10" fill="#e8e0cf" text-anchor="middle">⏱ 燒幾秒就熄</text></svg><div><b>蚊香熄了要補點</b>蚊香只燒幾秒，看到熄了就再點，三款可以輪流點。</div></li>
+        <li><svg viewBox="0 0 108 80"><text x="10" y="30" font-size="18" font-weight="800" fill="#ffe08a">連噴×2</text><text x="10" y="50" font-size="12" fill="#e8e0cf">10 隻以上 ×3</text><text x="64" y="72" font-size="16" font-weight="800" fill="#ff6b5b">-20</text><text x="10" y="72" font-size="16">🦟💢</text></svg><div><b>連續噴到分數加倍</b>連續噴到 5 隻每隻 ×2，10 隻 ×3。被叮扣 20 分，被叮太多次這關就提早結束。</div></li>
+        <li><svg viewBox="0 0 108 80"><g font-size="12" font-weight="700" text-anchor="middle"><circle cx="14" cy="22" r="10" fill="#e8b75f"/><text x="14" y="26" fill="#3d2619">1</text><circle cx="34" cy="22" r="10" fill="#e8b75f"/><text x="34" y="26" fill="#3d2619">2</text><circle cx="54" cy="22" r="10" fill="#e8b75f"/><text x="54" y="26" fill="#3d2619">3</text><circle cx="74" cy="22" r="10" fill="#e8b75f"/><text x="74" y="26" fill="#3d2619">4</text><circle cx="94" cy="22" r="10" fill="#e8b75f"/><text x="94" y="26" fill="#3d2619">5</text></g><path d="M24 22h0M44 22h0" stroke="#e8b75f"/><text x="54" y="52" font-size="13" font-weight="800" fill="#ffe9b0" text-anchor="middle">總分</text><text x="54" y="72" font-size="16" text-anchor="middle">🏆</text></svg><div><b>五關連著玩</b>第 1～5 關一路玩下去，五關分數加起來就是總分，可以登上排行榜。</div></li>
+      </ol>
+      <div class="btns"><button type="button" class="go" id="howOk">我知道了</button></div>
+    </div>    <div class="ov" id="ovStart">
+      <h2>蚊不了我</h2>
       <p>草叢裡躲著蚊子。點下面的<b>蚊香</b>把蚊子燻出來，再用<b>防蚊液</b>噴掉牠們！</p>
-      <p>蚊香燒得很快，熄了要再點。<br>冒煙的那一排，<b>按住就能一直噴</b>。</p>
       <p class="run">第 1～5 關<b>連著玩</b>，五關分數加起來就是總分，登上排行榜跟大家比！<span id="myBest"></span></p>
-      <div class="btns"><button type="button" id="oRank">🏆 排行榜</button><button type="button" class="go" id="oGo">開始挑戰</button></div>
+      <div class="btns"><button type="button" id="oHow">📖 怎麼玩</button><button type="button" id="oRank">🏆 排行榜</button></div><div class="btns"><button type="button" class="go" id="oGo">開始挑戰</button></div>
     </div>
     <div class="ov" id="ovEnd" hidden>
       <h2 id="eT"></h2><p id="eP"></p>
@@ -145,6 +174,10 @@ async function rankShow(post){
   } catch { $("rkMsg").textContent = location.hostname.endsWith("github.io") ? "排行榜暫時連不上，等一下再試試看。" : "排行榜要放到正式網頁才連得上（這台電腦上的測試版看不到）。"; }
 }
 $("oRank").addEventListener("click", () => rankShow());
+// 圖解怎麼玩：第一次玩會先自動打開
+$("oHow").addEventListener("click", () => { $("ovHow").hidden = false; $("ovHow").scrollTop = 0; });
+$("howOk").addEventListener("click", () => { $("ovHow").hidden = true; try { localStorage.setItem("mosqHow", "1"); } catch {} });
+if (!localStorage.getItem("mosqHow")) $("ovHow").hidden = false;
 $("rkBack").addEventListener("click", () => { if (G && G.over && lv === LV.length - 1) { $("ovRank").hidden = true; $("ovEnd").hidden = false; } else menu(); });
 // 第 5 關結束：把這次五關的分數加起來算總分，可以填暱稱登上排行榜
 function sumShow(){
