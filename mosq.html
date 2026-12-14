@@ -174,10 +174,9 @@ async function rankShow(post){
   } catch { $("rkMsg").textContent = location.hostname.endsWith("github.io") ? "排行榜暫時連不上，等一下再試試看。" : "排行榜要放到正式網頁才連得上（這台電腦上的測試版看不到）。"; }
 }
 $("oRank").addEventListener("click", () => rankShow());
-// 圖解怎麼玩：第一次玩會先自動打開
+// 圖解怎麼玩：按「怎麼玩」才打開
 $("oHow").addEventListener("click", () => { $("ovHow").hidden = false; $("ovHow").scrollTop = 0; });
 $("howOk").addEventListener("click", () => { $("ovHow").hidden = true; try { localStorage.setItem("mosqHow", "1"); } catch {} });
-if (!localStorage.getItem("mosqHow")) $("ovHow").hidden = false;
 $("rkBack").addEventListener("click", () => { if (G && G.over && lv === LV.length - 1) { $("ovRank").hidden = true; $("ovEnd").hidden = false; } else menu(); });
 // 第 5 關結束：把這次五關的分數加起來算總分，可以填暱稱登上排行榜
 function sumShow(){
