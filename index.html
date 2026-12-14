@@ -423,6 +423,39 @@ body.burning .guide{position:fixed;inset:0 0 auto;min-height:0;height:100vh;heig
 .upd button{min-height:44px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.upd .go{padding:0 18px;background:#fff;color:#14592f}.upd .x{min-width:40px;background:transparent;color:#fff}
 body.has-cart .upd{bottom:calc(78px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) .totop{bottom:calc(100px + env(safe-area-inset-bottom))}body.has-cart:has(.upd:not([hidden])) .totop{bottom:calc(164px + env(safe-area-inset-bottom))}body:has(.upd:not([hidden])) main{padding-bottom:180px}
 body:has(.burn:not([hidden])) .upd{display:none}
+.stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.stgrid button b{font-size:16px}.stgrid button small{font-size:11px;color:var(--mute)}.stgrid button i{font-style:normal;font-size:11px;color:#fff;border-radius:99px;padding:0 7px}
+.stgrid button[aria-pressed=true]{border-color:var(--price);box-shadow:0 0 0 2px var(--price) inset}
+.sf{background:#c8463a}.st{background:#b8860b}.sw{background:#3f8f6a}.sx{background:#3a6fb0}
+.stbox{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:14px 0 4px}
+.sset{flex:1 1 100%;margin-top:4px;padding:12px;border-radius:14px;border:2px solid;background:var(--bg)}
+@media (min-width:640px){.stbox{flex-wrap:nowrap}.sset{flex:0 0 300px;margin-top:0}}
+.sfb{border-color:#c8463a}.stb{border-color:#b8860b}.swb{border-color:#3f8f6a}.sxb{border-color:#3a6fb0}
+.sshead b{display:block;font-size:19px}.sshead span{font-size:13px;color:var(--mute)}
+.ssimg{width:72%;aspect-ratio:.94;margin:8px auto;border-radius:10px;background-size:323%;background-repeat:no-repeat;background-color:#1c2333}
+.sschips{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.schip{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700}.schip img{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.splus{font-size:18px;color:var(--mute)}
+.ssgift{margin:10px 0 4px;padding:6px 10px;border-radius:10px;background:var(--dealbg);color:var(--deal);font-weight:700;text-align:center}
+.ssprice{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:6px 0 8px}.ssprice s{color:var(--mute);font-size:13px}.ssprice b{font-size:24px;color:var(--price)}
+.stgo{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}.stgo .zrow{width:auto;flex:none;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--bg)}
+.stone{margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.skit{margin-top:14px;padding:12px;border:2px solid;border-radius:14px;background:var(--bg)}.kbuy{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.kpr s{color:var(--mute);font-size:13px;margin-right:8px}.kpr b{font-size:24px;color:var(--price)}.skit h4{margin:0 0 10px;font-size:17px}
+.ktrow{display:flex;align-items:center;gap:6px}
+.kt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.kt img{width:100%;max-width:130px;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
+.kt b{font-size:14px}.kt small{font-size:12px;color:var(--mute);line-height:1.3}
+.kbox{display:block;width:62px;aspect-ratio:250/630;border-radius:8px;background-image:url(https://img.cloudimg.in/uploads/shops/6398/products/26/2612d00f3728439ce34808f1f8050ddf.jpg);background-size:400% 300%;background-repeat:no-repeat}.kmini{width:30px;flex:none}
+.kg img{border:2px dashed var(--deal)}.kg b{color:var(--deal)}
+.ktrow{align-items:flex-start}.kp{margin-top:92px}.kt.on .kbox{box-shadow:0 0 0 3px #fff,0 0 0 7px #f39c12,0 4px 14px 6px #f39c1266;margin-bottom:9px}.kt.on b{color:#d35400}.kt.on::before{content:"★ 你的星座";margin-bottom:14px;padding:2px 9px;border-radius:99px;background:#f39c12;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}.kt:not(.on)::before{content:"";height:33px}.skit .kgo{display:inline-block;width:auto;margin-top:5px;padding:4px 9px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12px;white-space:nowrap;color:var(--ink)}
+.kp{flex:none;font-size:20px;font-weight:700;color:var(--mute)}
+.sgo{display:block;width:100%;padding:10px;border:0;border-radius:10px;background:var(--wood2);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.stimg{flex:none;width:96px;aspect-ratio:250/630;border-radius:10px;background-image:url(https://img.cloudimg.in/uploads/shops/6398/products/26/2612d00f3728439ce34808f1f8050ddf.jpg);background-size:400% 300%;background-repeat:no-repeat}
+.sttxt{flex:1;min-width:0}.sttxt h3{margin:0 0 6px;font-size:20px}.sttxt h3 small{font-size:13px;color:var(--mute);font-weight:400}
+.sttag{display:inline-block;color:#fff;font-size:12px;border-radius:99px;padding:1px 9px}
+.sttxt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 6px;font-size:14px}.sttxt dt{color:var(--mute)}.sttxt dd{margin:0;font-weight:700}
+.sttxt p{margin:0;font-size:14px;color:var(--wood2)}
 .zodback{display:block;width:100%;margin:6px 0 10px;padding:12px;border:0;border-radius:12px;background:var(--wood2);color:#fff;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.zodback[hidden]{display:none}
 .zod{margin:6px 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .zod h2{margin:0 0 4px;font-size:19px}.zod .zsub{margin:0 0 12px;color:var(--mute);font-size:14px}
@@ -468,6 +501,7 @@ body:has(.burn:not([hidden])) .upd{display:none}
   <div class="bar"><button class="tg" id="tStock" aria-pressed="false">只看有貨</button></div>
   <div id="status">商品清單載入中…</div>
   <button type="button" class="zodback" id="zodBack" hidden></button>
+  <section class="zod" id="star" hidden aria-labelledby="starT"><h2 id="starT">12 星座能量臥香</h2><p class="zsub">點你的星座，看適合你的臥香香氣</p><div class="stgrid" id="starGrid"></div><div class="zpick" id="starPick" hidden></div></section>
   <section class="zod" id="zod" hidden aria-labelledby="zodT"><h2 id="zodT">12 生肖小盤香</h2><p class="zsub">點你的生肖，依五行對應推薦 3 款：利學業、利財富、利健康</p><div class="zgrid" id="zodGrid"></div><div class="zpick" id="zodPick" hidden></div></section>
   <div class="list" id="list"></div>
   <p class="note">價格為官網售價。缺貨狀態定時更新，實際現貨以門市現場為準。</p>
@@ -941,7 +975,8 @@ function show(items, text, use = null){
   $("list").classList.add("fresh"); render();
   setTimeout(() => $("list").classList.remove("fresh"), 400);
   $("zod").hidden = text !== "盤香"; if (text === "盤香") zodDraw();
-  zodRet = zodNext; zodNext = -1; $("zodBack").hidden = zodRet < 0; if (zodRet >= 0) $("zodBack").textContent = `‹ 回 12 生肖小盤香（${ZOD[zodRet][0]}）`;
+  $("star").hidden = text !== "臥香"; if (text === "臥香") starDraw();
+  backRet = backNext; backNext = null; $("zodBack").hidden = !backRet; if (backRet) $("zodBack").textContent = backRet.txt;
   status(""); $("ttlName").textContent = text; $("ttlCnt").textContent = items.length + " 項"; $("ttl").hidden = false;
   toItems();
 }
@@ -985,7 +1020,7 @@ function search(q){
   const ks = q.toLowerCase().split(/\s+/);
   
   setCat(null);
-  show(DATA.filter(it => ks.every(k => (it.n + " " + it.s).toLowerCase().includes(k))), q);
+  show(DATA.filter(it => !it.x && ks.every(k => (it.n + " " + it.s).toLowerCase().includes(k))), q);
 }
 
 // 我的清單：{條碼: 數量}，存在這支手機；只給門市人員看，不能結帳
@@ -998,7 +1033,7 @@ function stepper(sku){
   return q ? `<span class="step"><button type="button" data-dec="${esc(sku)}" aria-label="減少">−</button><input class="qn" data-qty="${esc(sku)}" value="${q}" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" autocomplete="off" aria-label="數量，可直接輸入"><button type="button" data-inc="${esc(sku)}" aria-label="增加">＋</button></span>`
            : `<button type="button" class="btn-add" data-inc="${esc(sku)}">＋ 加入清單</button>`;
 }
-function setQty(sku, q){ if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); render(); renderCart(); }
+function setQty(sku, q){ if (q > 0) CART[sku] = q; else delete CART[sku]; store.set("cart", CART); render(); renderCart(); try { if (!$("star").hidden && starOn >= 0) starDraw(); } catch {} }
 // 多量優惠：同一品項用「N 盒／罐… 多少錢」和單價搭配出最便宜的算法，回傳 { sum, used: 用到的優惠 }
 const dealN = d => { const m = /^(\d+)(盒|罐|包|瓶|管|入|捆|支)$/.exec(d[0]); return m ? +m[1] : 0; };
 function bestPrice(it, q){
@@ -1185,7 +1220,7 @@ const TOP = new Set(["擴香機|無水擴香機"]);   // 固定排在最上面�
 const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 // 有套組的卡片：先列「只買機器」，再依 h（套組類別）分段。w 是內容物：[名稱, 條碼]；多個 [名稱, 條碼] 包成一組代表「選 1 款」
-const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"], "除障": ["降真除障 套組", "3 款盤香：降香紫玉髓 2H、宣和內府降真香 2H、印尼沉水降真 4H"], "綠棋楠": ["黃金綠棋楠 套組", "黃金綠棋楠沉香 小盤香、臥香 組合"], "慢生活": ["檀香・慢生活 套組", "3 款盤香：降香紫玉髓 2H、西澳新山老樹頭檀香 2H、野生西澳新山檀香 4H"] };
+const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"], "除障": ["降真除障 套組", "3 款盤香：降香紫玉髓 2H、宣和內府降真香 2H、印尼沉水降真 4H"], "星座": ["12 星座能量臥香 星座組", "同一象的 3 個星座臥香各 1 盒"], "綠棋楠": ["黃金綠棋楠 套組", "黃金綠棋楠沉香 小盤香、臥香 組合"], "慢生活": ["檀香・慢生活 套組", "3 款盤香：降香紫玉髓 2H、西澳新山老樹頭檀香 2H、野生西澳新山檀香 4H"] };
 const oil = o => `<span${avail(o[1]) === false ? ` class="no"` : ""}>${esc(o[0])}${avail(o[1]) === false ? "（缺貨）" : ""}</span>`;
 const oils = w => w.map(o => Array.isArray(o[0]) ? `<span class="pick">${o.map(oil).join("<i>或</i>")}<i>選 1 款</i></span>` : oil(o)).join("");
 const setRow = s => `<div class="sp set">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
@@ -1294,10 +1329,59 @@ function zodDraw(){
   }).join("");
 }
 $("zodGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.z; zodOn = zodOn === i ? -1 : i; zodDraw(); if (zodOn >= 0) $("zodPick").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
-$("zodPick").addEventListener("click", e => { const b = e.target.closest(".zrow"); if (!b) return; zodNext = zodOn; $("q").value = b.dataset.q; search(b.dataset.q); });
-// 從生肖頁點「看商品」過去，上面會有「‹ 回 12 生肖」可以回來，生肖還是選好的
-let zodNext = -1, zodRet = -1;
-$("zodBack").addEventListener("click", () => { const i = zodRet; if (i < 0) return; zodOn = i; $("q").value = ""; [...document.querySelectorAll(".cat")].find(c => c.dataset.k === "盤香").click(); });
+$("zodPick").addEventListener("click", e => { const b = e.target.closest(".zrow"); if (!b) return; const i = zodOn; backNext = { cat: "盤香", txt: `‹ 回 12 生肖小盤香（${ZOD[i][0]}）`, set: () => { zodOn = i; } }; $("q").value = b.dataset.q; search(b.dataset.q); });
+
+// 12 星座能量臥香：照官網「12星座香氣對照表」；[星座, 日期, 象, 個性特質, 臥香條碼, 香氣感受, 香味描述]
+const STX = { "火": "sf", "土": "st", "風": "sw", "水": "sx" };
+// 從 1 月排到 12 月（依星座開始的日期）
+const STAR = [
+  ["水瓶", "1/20–2/18", "風", "前衛古怪", "4711438883207", "小茴香氣", "沁涼濃厚的小茴香香氣"],
+  ["雙魚", "2/19–3/20", "水", "浪漫感性", "4711438883023", "黑糖蜜香", "木質清香中聞的到黑糖的甜潤"],
+  ["牡羊", "3/21–4/19", "火", "熱情主動", "4711438883177", "沉穩香甜", "素雅的清甜果香"],
+  ["金牛", "4/20–5/20", "土", "穩重踏實", "4711438883252", "清香柔和", "甜味滿盈的梅子香氣"],
+  ["雙子", "5/21–6/21", "風", "好奇機智", "4711438883146", "木質果香", "柔順醇厚的濃郁果香"],
+  ["巨蟹", "6/22–7/22", "水", "溫柔細膩", "4711438883641", "甘甜藥香", "仙楂糖般的綿延甜香"],
+  ["獅子", "7/23–8/22", "火", "自信耀眼", "4711475207356", "沉穩霸氣", "檀木香與清新奶香交融"],
+  ["處女", "8/23–9/22", "土", "嚴謹理性", "4711438883030", "純淨蜜香", "清甜素雅的蓮花香氣"],
+  ["天秤", "9/23–10/23", "風", "優柔寡斷", "4711475207363", "甘醇沉穩", "沉穩素雅的香甜花香"],
+  ["天蠍", "10/24–11/22", "水", "神秘專注", "4711438883047", "柑橘奶香", "檀木香與果香交融"],
+  ["射手", "11/23–12/21", "火", "樂觀奔放", "4711438882996", "甜涼蜜香", "帶有涼感的花蜜香氣"],
+  ["摩羯", "12/22–1/19", "土", "務實堅毅", "4711438883122", "醇厚甘甜", "沉穩的甘醇木質香"]
+];
+let starOn = -1;
+const STIMG = ["牡羊", "金牛", "雙子", "巨蟹", "獅子", "處女", "天秤", "天蠍", "射手", "摩羯", "水瓶", "雙魚"];   // 官網包裝圖由左上到右下的順序
+// 同一象的星座組：[組名, 原價, 優惠價, 贈品, 套組條碼, 圖片在官網套組圖的哪一格]
+const STSET = { "火": ["火象星座組", 2388, 1388, "葫蘆香插", "STAR-F", "641e99d970271a6e92d2abfeb5e8fb6a", 0], "水": ["水象星座組", 1735, 988, "岫玉香插", "STAR-X", "641e99d970271a6e92d2abfeb5e8fb6a", 1],
+  "風": ["風象星座組", 1735, 988, "岫玉香插", "STAR-W", "6b53ba40ce3fe84c94310880f3d09736", 0], "土": ["土象星座組", 2188, 1388, "葫蘆香插", "STAR-T", "6b53ba40ce3fe84c94310880f3d09736", 1] };
+const SGIFT = { "葫蘆香插": "https://img.cloudimg.in/uploads/shops/6398/products/9b/9b44c816c925a316f4ab37e1c4d2ac40.jpg", "岫玉香插": "https://img.cloudimg.in/uploads/shops/6398/products/fe/fe885825d1419bcf7bfb0c1d177d14f1.jpg" };
+function starSet(e, s, n){
+  const [nm, was, now, gift, sk, img, row] = STSET[e], sku = `${sk}-${s}`, mates = STAR.filter(x => x[2] === e);
+  return `<div class="sset ${STX[e]}b"><div class="sshead"><b>${nm}</b><span>${e}象的 3 個星座，一次帶回家</span></div>
+    <div class="ssimg" role="img" aria-label="${nm}" style="background-image:url(https://img.cloudimg.in/uploads/shops/6398/products/${img.slice(0, 2)}/${img}.jpg);background-position:99% ${row ? 88 : 12}%"></div>
+    <div class="ssgift">🎁 送 ${gift} 1 個</div>
+    <div class="ssprice"><s>原價 ${money(was)}</s><span>只要 <b>${money(now)}</b></span>${pill(sku)}</div>
+    <button type="button" class="sgo" data-q="臥香 ${esc(n)}">看商品 ›</button></div>`;
+}
+function starDraw(){
+  $("starGrid").innerHTML = STAR.map(([a, d, e], i) => `<button type="button" data-s="${i}" aria-pressed="${i === starOn}"><b>${a}座</b><small>${d}</small><i class="${STX[e]}">${e}象</i></button>`).join("");
+  const p = $("starPick"); p.hidden = starOn < 0; if (starOn < 0) return;
+  p.innerHTML = starKit(STAR[starOn][2], STAR[starOn][0]);
+}
+// 選了星座就列出同一象的星座組：3 盒臥香（各自可以看商品）＋贈品，最下面整組加入清單
+const starPos = a => { const i = STIMG.indexOf(a); return `background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 50}%`; };
+function starKit(e, me){
+  const [nm, was, now, gift, sk] = STSET[e], mates = STAR.filter(x => x[2] === e);
+  const box = mates.map(([a, , , , s]) => { const it = DATA.find(x => x.s === s); if (!it) return ""; const n = it.n.split(" ")[1];
+    return `<div class="kt${a === me ? " on" : ""}"><span class="kbox" role="img" aria-label="${a}座的臥香" style="${starPos(a)}"></span><b>${a}座</b><small>${esc(n)}</small>${pill(s)}<button type="button" class="zrow kgo" data-q="臥香 ${esc(n)}">看商品 ›</button></div>`; }).join(`<span class="kp">＋</span>`);
+  return `<div class="skit ${STX[e]}b"><h4>${nm}裡面有</h4><div class="ktrow">${box}<span class="kp">＋</span><div class="kt kg"><img src="${SGIFT[gift]}" alt="" loading="lazy"><b>🎁 贈品</b><small>${gift}</small></div></div>
+    <div class="kbuy"><span class="kpr"><s>原價 ${money(was)}</s>${nm.replace("組", "套組")}只要 <b>${money(now)}</b> ${pill(sk)}</span><span class="add">${stepper(sk)}</span></div></div>`;
+}
+$("starGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.s; starOn = starOn === i ? -1 : i; starDraw(); if (starOn >= 0) $("starPick").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+$("starPick").addEventListener("click", e => { const b = e.target.closest(".zrow, .sgo"); if (!b) return; const i = starOn; backNext = { cat: "臥香", txt: `‹ 回 12 星座能量臥香（${STAR[i][0]}座）`, set: () => { starOn = i; } }; $("q").value = b.dataset.q; search(b.dataset.q); });
+
+// 從生肖／星座頁點「看商品」過去，上面會有「‹ 回…」可以回來，剛剛選的還是選好的
+let backNext = null, backRet = null;
+$("zodBack").addEventListener("click", () => { const r = backRet; if (!r) return; r.set(); $("q").value = ""; [...document.querySelectorAll(".cat")].find(c => c.dataset.k === r.cat).click(); });
 // 打開的商品卡：卡片最下面有「收起 ▲」；往下看到卡片裡面時，左下角也會出現「‹ 收起」，不用滑回上面
 const foldBar = document.createElement("button"); foldBar.type = "button"; foldBar.className = "foldbar"; foldBar.hidden = true; document.body.append(foldBar);
 let foldOn = null;
@@ -1323,7 +1407,7 @@ $("list").addEventListener("click", e => { const b = e.target.closest("[data-fol
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
 
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
-$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => catOf(it) === k), CAT_NAME[k] || k); });
+$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => !it.x && catOf(it) === k), CAT_NAME[k] || k); });
 $("guideUses").innerHTML = GUIDE.map(u => `<button type="button" data-u="${esc(u.name)}" aria-pressed="false">${esc(u.name)}</button>`).join("");
 // 小教室是獨立的一頁（#class）：畫面上的返回鍵和手機的返回鍵都能回來
 const CLASS = "#class", plain = () => location.pathname + location.search;
@@ -2571,7 +2655,7 @@ $("guide").addEventListener("click", e => { const b = e.target.closest("[data-ca
 $("guideUses").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const u = GUIDE.find(x => x.name === b.dataset.u); if (u.groups) return enterSub(u); leaveForItems();
   setCat(null); $("q").value = ""; show(DATA.filter(it => u.cats.includes(catOf(it))), u.name, u); });
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
-for (const el of [$("list"), $("cartbody"), $("subList")]) el.addEventListener("click", e => {
+for (const el of [$("list"), $("cartbody"), $("subList"), $("starPick")]) el.addEventListener("click", e => {
   const b = e.target.closest("[data-inc],[data-dec]"); if (!b) return;
   e.preventDefault();
   const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
