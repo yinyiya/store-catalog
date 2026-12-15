@@ -1145,6 +1145,14 @@ function starCart(sku, BY){
     return `${esc(nm)}${rows}<small class="ckit">・🎁 贈 ${esc(gift)}</small>`;
   } catch { return ""; }
 }
+function kitRows(it, BY){   /* 套組：清單裡把裡面的每一樣品項都列出來 */
+  try {
+    let rows = (it.w || []).map(w => w[0]);
+    if (!rows.length && it.k) rows = it.k.map(x => { const o = BY.get(x[0]); if (!o) return ""; const p = split(o.n); return `${p.base} ${p.spec === "單一規格" ? "" : p.spec}`.trim() + " ×1"; }).filter(Boolean);
+    const gift = ((it.c || "").match(/贈\s*(.+)$/) || [])[1];
+    return rows.map(r => `<small class="ckit">・${esc(r)}</small>`).join("") + (gift ? `<small class="ckit">・🎁 贈 ${esc(gift)}</small>` : "");
+  } catch { return ""; }
+}
 function renderCart(){
   const BY = new Map(DATA.map(it => [it.s, it]));
   const lines = Object.entries(CART).filter(([s]) => BY.has(s)).map(([s, q]) => ({ it: BY.get(s), q, best: bestPrice(BY.get(s), q) }));
@@ -1158,7 +1166,7 @@ function renderCart(){
   $("carttot").hidden = !kinds; $("carttot").innerHTML = `<span>總金額<small>共 ${kinds} 項、${pcs} 件</small>${save ? `<small class="sv">已省 ${money(save)}</small>` : ""}</span><b>${money(total)}</b>`;
   $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
     const kit = starCart(it.s, BY);
-    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
+    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${kitRows(it, BY)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
       ${stepper(it.s)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
       (pair ? `<div class="cl"><span class="nm">茶王紅玉 甜香＋比賽級<small class="sv">搭配優惠</small></span><span class="lt">−${money(pair)}</span></div>` : "") +
       `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
