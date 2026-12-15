@@ -1366,7 +1366,10 @@ function render(){
         for (let i = 0; i < Math.max(na.length, nb.length); i++) { const d = (na[i] ?? 0) - (nb[i] ?? 0); if (d) return d; }
         return 0;
       });
-    } else if (FIXED_SPEC_ORDER[g.key]) {
+    } else if (g.kind === "貢香") {
+      // 貢香：依時間 4H → 6H → 8H → 12H，同一個時間 1斤裝在前、10斤無分裝在後
+      const box = s => /10斤|整箱|無分裝/.test(s.spec) ? 1 : 0, hr = s => +((s.spec.match(/(\d+)\s*H/i) || [])[1] || 99);
+      g.specs.sort((a,b) => hr(a) - hr(b) || box(a) - box(b) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9));    } else if (FIXED_SPEC_ORDER[g.key]) {
       // 指定順序（不照價格）
       const ord = FIXED_SPEC_ORDER[g.key], at = s => { const i = ord.indexOf(s.spec); return i < 0 ? 999 : i; };
       g.specs.sort((a,b) => at(a) - at(b));
