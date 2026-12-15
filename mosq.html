@@ -63,6 +63,18 @@ header h1{margin:0;font-size:19px}
 .how li div b{display:block;margin-bottom:1px;font-size:15px;color:#ffe9b0}
 .how li div b::before{content:counter(h) ". ";color:#e8b75f}
 .how .btns{max-width:360px}
+.buy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px}
+.buy button{min-height:74px;border:1px solid #e8b75f;border-radius:12px;background:transparent;color:#ffe9b0;font:inherit;font-size:13px;line-height:1.35;cursor:pointer}
+.buy button b{display:block;font-size:17px;color:#ff8a7a}
+.buy button[aria-pressed=true]{background:#e8b75f;color:#3d2619}
+.buy button[aria-pressed=true] b{color:#b3261e}
+.buy button:disabled{opacity:.35;cursor:default}
+.buy.lamp,#bBox{grid-template-columns:repeat(3,1fr)}
+.buy.lamp button{min-height:56px}
+.bsum{margin:-4px 0 0;font-size:14px;color:#ffe9b0}
+.bh{margin:4px 0 -4px;font-size:15px;color:#ffe9b0}
+.mikeTip{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:360px;font-size:13px;line-height:1.45;color:#e8e0cf;text-align:left}
+.mikeTip img{width:46px;height:46px;border-radius:50%;border:2px solid #e8b75f;flex:none}
 .flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(transparent 40%,#ff2a1a99);opacity:0;transition:opacity .25s}
 </style>
 </head>
@@ -93,7 +105,7 @@ header h1{margin:0;font-size:19px}
         <li><svg viewBox="0 0 108 80"><text x="10" y="30" font-size="18" font-weight="800" fill="#ffe08a">連噴×2</text><text x="10" y="50" font-size="12" fill="#e8e0cf">10 隻以上 ×3</text><text x="64" y="72" font-size="16" font-weight="800" fill="#ff6b5b">-20</text><text x="10" y="72" font-size="16">🦟💢</text></svg><div><b>連續噴到分數加倍</b>連續噴到 5 隻每隻 ×2，10 隻 ×3。被叮扣 20 分，被叮太多次這關就提早結束。</div></li>
         <li><svg viewBox="0 0 108 80"><g font-size="12" font-weight="700" text-anchor="middle"><circle cx="14" cy="22" r="10" fill="#e8b75f"/><text x="14" y="26" fill="#3d2619">1</text><circle cx="34" cy="22" r="10" fill="#e8b75f"/><text x="34" y="26" fill="#3d2619">2</text><circle cx="54" cy="22" r="10" fill="#e8b75f"/><text x="54" y="26" fill="#3d2619">3</text><circle cx="74" cy="22" r="10" fill="#e8b75f"/><text x="74" y="26" fill="#3d2619">4</text><circle cx="94" cy="22" r="10" fill="#e8b75f"/><text x="94" y="26" fill="#3d2619">5</text></g><path d="M24 22h0M44 22h0" stroke="#e8b75f"/><text x="54" y="52" font-size="13" font-weight="800" fill="#ffe9b0" text-anchor="middle">總分</text><text x="54" y="72" font-size="16" text-anchor="middle">🏆</text></svg><div><b>五關連著玩</b>第 1～5 關一路玩下去，五關分數加起來就是總分，可以登上排行榜。</div></li>
         <li><svg viewBox="0 0 108 80"><text x="4" y="24" font-size="13" font-weight="800" fill="#ffe08a">2 大蚊子</text><text x="4" y="46" font-size="13" font-weight="800" fill="#ffe08a">3 亂飛</text><text x="4" y="68" font-size="13" font-weight="800" fill="#cfe8ff">4 起風 →</text></svg><div><b>第 2～4 關的新花樣</b>第 2 關有大隻母蚊子，要噴 2 下、一隻 30 分。第 3 關有些蚊子會滿場亂飛，要追著噴。第 4 關會起風，蚊香的煙會被吹到旁邊那一排，看好風向再點。</div></li>
-        <li><svg viewBox="0 0 108 80"><rect x="2" y="6" width="34" height="68" rx="4" fill="#04080e"/><rect x="37" y="6" width="34" height="68" rx="4" fill="#2c4a22"/><rect x="72" y="6" width="34" height="68" rx="4" fill="#04080e"/><circle cx="16" cy="34" r="2" fill="#ff4632"/><circle cx="21" cy="34" r="2" fill="#ff4632"/><circle cx="86" cy="50" r="2" fill="#ff4632"/><circle cx="91" cy="50" r="2" fill="#ff4632"/><text x="54" y="40" font-size="16" text-anchor="middle">🦟</text><text x="54" y="68" font-size="14" text-anchor="middle">🔥</text></svg><div><b>第 5 關：黑夜</b>天黑了看不到蚊子，只有點了蚊香的那一排會亮。暗處只看得到蚊子的紅眼睛，要一直補點蚊香照亮。</div></li>
+        <li><svg viewBox="0 0 108 80"><rect x="2" y="6" width="34" height="68" rx="4" fill="#04080e"/><rect x="37" y="6" width="34" height="68" rx="4" fill="#2c4a22"/><rect x="72" y="6" width="34" height="68" rx="4" fill="#04080e"/><circle cx="16" cy="34" r="2" fill="#ff4632"/><circle cx="21" cy="34" r="2" fill="#ff4632"/><circle cx="86" cy="50" r="2" fill="#ff4632"/><circle cx="91" cy="50" r="2" fill="#ff4632"/><text x="54" y="40" font-size="16" text-anchor="middle">🦟</text><text x="54" y="68" font-size="14" text-anchor="middle">🔥</text></svg><div><b>第 5 關：黑夜</b>最後衝刺關，每隻蚊子分數 2 倍！天黑了看不到蚊子，只有點了蚊香的那一排會亮。暗處只看得到蚊子的紅眼睛，要一直補點蚊香照亮。開始前可以用累計分數換愛心（一顆 300 分），或請老闆 Mike 提燈照亮一排（第 1 排 300 分、第 2 排 600 分、第 3 排 900 分）。</div></li>
       </ol>
       <div class="btns"><button type="button" class="go" id="howOk">我知道了</button></div>
     </div>    <div class="ov" id="ovStart">
@@ -107,6 +119,12 @@ header h1{margin:0;font-size:19px}
       <div class="sum" id="eSum" hidden></div>
       <div class="shop" id="eShop" hidden><h3>遊戲裡用到的防蚊好物</h3><div class="row" id="eItems"></div></div>
       <div class="btns"><button type="button" id="eHome">回首頁</button><button type="button" class="go" id="eGo">下一關</button><button type="button" class="go" id="eAgain">從第 1 關重新挑戰</button></div>
+    </div>
+    <div class="ov" id="ovBuy" hidden>
+      <h2>第 5 關開始前</h2><p>天黑了，蚊子很難找！可以用前 4 關的累計分數多換幾顆愛心，換了的分數會從總分扣掉。</p>
+      <h3 class="bh">♥ 多換幾顆愛心</h3><div class="buy" id="bBox"></div>
+      <h3 class="bh">🏮 讓Mike照亮世界</h3><div class="buy lamp" id="bLamp"></div><p class="bsum" id="bLampSum"></p><p id="bMsg"></p>
+      <div class="btns"><button type="button" class="go" id="bGo">開始第 5 關</button></div>
     </div>
     <div class="ov" id="ovRank" hidden>
       <h2>🏆 總分排行榜</h2><p>第 1～5 關連著玩的總分，前 100 名</p>
@@ -131,7 +149,7 @@ const LV = [
   { time: 40, pass: 550, every: 10, stay: 3.0, burn: 5, move: 0, big: .35 },   // 第 2 關：大隻母蚊子，要噴 2 下
   { time: 45, pass: 800, every: 8.5, stay: 2.6, burn: 4.5, move: .5, fly: .4 },   // 第 3 關：有些蚊子會滿場亂飛
   { time: 45, pass: 1300, every: 6.5, stay: 1.6, burn: 3, move: 1.8, hp: 3, r: .8, hold: .15, wind: 1 },   // 第 4 關：起風，煙會被吹到旁邊那一排   // 第 4、5 關：蚊子停很短、亂飛、只能被叮 3 次,
-  { time: 50, pass: 1700, every: 5.5, stay: 1.4, burn: 2.5, move: 2.6, hp: 3, r: .65, hold: .2, night: 1 }   // 噴的範圍比較小、按住噴也比較慢；第 5 關是黑夜：只有點了蚊香的那一排看得到
+  { time: 50, pass: 3000, every: 5.5, stay: 1.4, burn: 2.5, move: 2.6, hp: 3, r: .65, hold: .2, night: 1, x: 2 }   // 噴的範圍比較小、按住噴也比較慢；第 5 關是黑夜：只有點了蚊香的那一排看得到
 ];
 const HP = 5, KEY = "mosqBest";
 const cv = $("cv"), g = cv.getContext("2d");
@@ -153,15 +171,33 @@ function light(i){ if (!G || G.over) return; const k = COILS[i]; G.fire[i] = LV[
 let run = [], myBest = +localStorage.getItem("mosqBestTotal") || 0;
 function menu(){
   G = null; run = []; $("hLv").textContent = 1; $("hTime").textContent = LV[0].time; $("hGot").textContent = 0; $("hCombo").textContent = ""; $("hGoal").textContent = LV[0].pass; $("tip").textContent = ""; $("myBest").textContent = myBest ? `你的最高總分：${myBest.toLocaleString()} 分` : "";
-  $("ovStart").hidden = false; $("ovEnd").hidden = $("ovRank").hidden = true;
+  $("ovStart").hidden = false; $("ovEnd").hidden = $("ovRank").hidden = $("ovBuy").hidden = true;
   for (const b of $("burners").children) b.classList.remove("on", "out", "ign"); if (!raf) draw();
 }
 const fresh = () => { run = []; start(0); };
 $("oGo").addEventListener("click", fresh);
 $("eAgain").addEventListener("click", fresh);
 $("eHome").addEventListener("click", menu);
-$("eGo").addEventListener("click", () => start(lv + 1));
-
+$("eGo").addEventListener("click", () => lv + 1 === LV.length - 1 ? buyShow() : start(lv + 1));
+// 第 5 關開始前：用前 4 關的累計分數換愛心，一顆 300 分，最多 3 顆
+const BUY = [0, 300, 600, 900], LAMP = 300; /* 愛心一顆 300 分、Mike 提燈一排 300 分 */ let buyN = 0, lampOn = [false, false, false];
+// 請老闆 Mike 提燈：選哪一排，Mike 就站在那一排提燈照亮整關，一排 300 分（跟愛心共用前 4 關的累計分數）
+const mikeHead = new Image(); mikeHead.src = "img/mosq/mike_head.png";
+const lampCost = k => LAMP * k * (k + 1) / 2;   /* 提燈越買越貴：1 排 300、2 排 900、3 排 1800 */
+function buyShow(){
+  const have = run.reduce((a, b) => a + (b || 0), 0); let hOn = [false, false, false]; buyN = 0; lampOn = [false, false, false];
+  const cost = () => buyN * LAMP + lampCost(lampOn.filter(Boolean).length);   /* 愛心一顆 300 分；提燈第 1 排 300、第 2 排 600、第 3 排 900 分 */
+  const draw = () => {
+    const left = have - cost(), k = lampOn.filter(Boolean).length, next = LAMP * (k + 1);
+    $("bBox").innerHTML = hOn.map((o, n) => `<button type="button" data-n="${n}" aria-pressed="${o}"${!o && LAMP > left ? " disabled" : ""}><b>♥</b>${LAMP} 分</button>`).join("");
+    $("bLamp").innerHTML = ["左", "中", "右"].map((s, c) => `<button type="button" data-c="${c}" aria-pressed="${lampOn[c]}"${!lampOn[c] && next > left ? " disabled" : ""}><b>🏮 ${s}排</b>${lampOn[c] ? "已選" : k < 3 ? next + " 分" : ""}</button>`).join("");
+    $("bLampSum").textContent = k ? `已選 ${k} 排，共 ${lampCost(k).toLocaleString()} 分` : "第 1 排 300 分、第 2 排 600 分、第 3 排 900 分";
+    $("bMsg").textContent = `目前累計 ${have.toLocaleString()} 分，扣 ${cost().toLocaleString()} 分。第 5 關有 ${LV[LV.length - 1].hp + buyN} 顆愛心` + (k ? `，Mike 幫你照亮${["左", "中", "右"].filter((_, c) => lampOn[c]).join("、")}排` : "");
+  };
+  $("bBox").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const n = +b.dataset.n; hOn[n] = !hOn[n]; buyN = hOn.filter(Boolean).length; draw(); };
+  $("bLamp").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const c = +b.dataset.c; lampOn[c] = !lampOn[c]; draw(); };
+  draw(); $("ovEnd").hidden = true; $("ovBuy").hidden = false;
+}$("bGo").addEventListener("click", () => { $("ovBuy").hidden = true; start(LV.length - 1, buyN, lampOn.slice()); });
 // ── 總分排行榜：放在「插一支香」的連線中心，只存暱稱和總分 ──
 const RANK_URL = "https://incense-room.qwe871126.workers.dev/rank";
 const myId = (() => { let s = localStorage.getItem("mosqId"); if (!s) { s = Math.random().toString(36).slice(2, 12).padEnd(10, "0"); try { localStorage.setItem("mosqId", s); } catch {} } return s; })();
@@ -182,19 +218,19 @@ $("howOk").addEventListener("click", () => { $("ovHow").hidden = true; try { loc
 $("rkBack").addEventListener("click", () => { if (G && G.over && lv === LV.length - 1) { $("ovRank").hidden = true; $("ovEnd").hidden = false; } else menu(); });
 // 第 5 關結束：把這次五關的分數加起來算總分，可以填暱稱登上排行榜
 function sumShow(){
-  const pts = LV.map((_, i) => run[i] || 0), total = pts.reduce((a, b) => a + b, 0);
+  const pts = LV.map((_, i) => run[i] || 0), buy = run.buy || 0, total = Math.max(0, pts.reduce((a, b) => a + b, 0) - buy);
   if (total > myBest) { myBest = total; try { localStorage.setItem("mosqBestTotal", total); } catch {} }
-  $("eSum").innerHTML = `<table>${pts.map((p, i) => `<tr><td>第 ${i + 1} 關</td><td>${p.toLocaleString()}</td></tr>`).join("")}<tr class="t"><td>總分</td><td>${total.toLocaleString()}</td></tr></table><small>你的最高總分：${myBest.toLocaleString()} 分</small>
+  $("eSum").innerHTML = `<table>${pts.map((p, i) => `<tr><td>第 ${i + 1} 關</td><td>${p.toLocaleString()}</td></tr>`).join("")}${buy ? `<tr><td>換愛心・提燈</td><td>-${buy.toLocaleString()}</td></tr>` : ""}<tr class="t"><td>總分</td><td>${total.toLocaleString()}</td></tr></table><small>你的最高總分：${myBest.toLocaleString()} 分</small>
     <form id="rkForm"><input id="rkName" maxlength="6" placeholder="輸入暱稱（6 個字內）" value="${escH(localStorage.getItem("mosqName") || "")}" autocomplete="off"><button type="submit">登上排行榜</button></form><small>請用暱稱，不要填真實姓名或電話。</small>`;
   $("eSum").hidden = false;
-  $("rkForm").addEventListener("submit", e => { e.preventDefault(); const name = $("rkName").value.trim(); if (!name) { $("rkName").focus(); return; } try { localStorage.setItem("mosqName", name); } catch {} rankShow({ id: myId, name, pts }); });
+  $("rkForm").addEventListener("submit", e => { e.preventDefault(); const name = $("rkName").value.trim(); if (!name) { $("rkName").focus(); return; } try { localStorage.setItem("mosqName", name); } catch {} let left = buy; const sent = pts.slice().reverse().map(p => { const d = Math.min(p, left); left -= d; return p - d; }).reverse(); rankShow({ id: myId, name, pts: sent.map(p => Math.min(6000, p)) }); /* 換愛心扣的分數從後面幾關扣，排行榜總分＝畫面上的總分 */ });
 }
 
-function start(i){
-  lv = i; const L = LV[i];
-  G = { t: L.time, got: 0, pts: 0, combo: 0, hp: L.hp || HP, mhp: L.hp || HP, mos: [], fx: [], smoke: [], fire: [0, 0, 0], lit: [0, 0, 0], wind: 0, wt: 2.5, fireMax: [1, 1, 1], ign: [0, 0, 0], spawn: [1.2, 2.4, 3.6].map(x => x * L.every / 5), cd: 0, puff: 0, over: false, win: false, bit: 0 };
+function start(i, extra = 0, lamps = [false, false, false]){
+  lv = i; const L = LV[i]; run.buy = extra * LAMP + lampCost(lamps.filter(Boolean).length);
+  G = { t: L.time, got: 0, pts: 0, combo: 0, hp: (L.hp || HP) + extra, mhp: (L.hp || HP) + extra, mos: [], fx: [], smoke: [], fire: [0, 0, 0], lit: [0, 0, 0], mike: lamps, wind: 0, wt: 2.5, fireMax: [1, 1, 1], ign: [0, 0, 0], spawn: [1.2, 2.4, 3.6].map(x => x * L.every / 5), cd: 0, puff: 0, over: false, win: false, bit: 0 };
   $("ovStart").hidden = $("ovEnd").hidden = true; $("hLv").textContent = i + 1; $("hGoal").textContent = L.pass; hud();
-  tip(i === 0 ? "先點一個蚊香，把蚊子燻出來" : L.big ? "第 2 關：大隻的母蚊子要噴 2 下才會死" : L.fly ? "第 3 關：有些蚊子會滿場亂飛，追著噴！" : L.wind ? "第 4 關：會起風，蚊香的煙會被吹到旁邊那一排" : L.night ? "第 5 關：天黑了！點蚊香才照得亮那一排" : `第 ${i + 1} 關：拿到 ${L.pass} 分過關`);
+  tip(i === 0 ? "先點一個蚊香，把蚊子燻出來" : L.big ? "第 2 關：大隻的母蚊子要噴 2 下才會死" : L.fly ? "第 3 關：有些蚊子會滿場亂飛，追著噴！" : L.wind ? "第 4 關：會起風，蚊香的煙會被吹到旁邊那一排" : L.night ? "最後衝刺！天黑了，點蚊香照亮那一排，蚊子分數 2 倍" : `第 ${i + 1} 關：拿到 ${L.pass} 分過關`);
   last = performance.now(); if (!raf) raf = requestAnimationFrame(step);
 }
 function hud(){ $("hTime").textContent = Math.ceil(G.t); $("hGot").textContent = G.pts; $("hCombo").textContent = G.combo >= 5 ? ` 連噴×${mult()}` : ""; $("hHp").textContent = "♥".repeat(G.hp) + "♡".repeat(G.mhp - G.hp); }
@@ -209,7 +245,7 @@ function spray(x, y){
   const R = Math.max(42, W * .12) * (LV[lv].r || 1);
   for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, d = Math.random() * R; G.fx.push({ x: x + 34, y: y + 30, tx: x + Math.cos(a) * d, ty: y + Math.sin(a) * d, t: 0, life: .35 + Math.random() * .2 }); }
   // 計分：一隻 10 分；連續噴到 5 隻以上分數×2、10 隻以上×3；一次噴到好幾隻，每多一隻再加 10 分
-  let hit = 0; for (const m of G.mos) if (!m.dead && Math.hypot(m.x - x, m.y - y) < R + m.s) { if (m.hpM > 1) { if (m.hitT > 0) continue; m.hpM--; m.hitT = .25; G.fx.push({ txt: "再噴一下！", x: m.x, y: m.y, t: 0, life: .7 }); continue; } m.dead = .001; hit++; G.got++; G.combo++; const p = (m.big ? 30 : 10) * mult() + (hit > 1 ? 10 : 0); G.pts += p; G.fx.push({ txt: `+${p}`, x: m.x, y: m.y, t: 0, life: .8 }); }
+  let hit = 0; for (const m of G.mos) if (!m.dead && Math.hypot(m.x - x, m.y - y) < R + m.s) { if (m.hpM > 1) { if (m.hitT > 0) continue; m.hpM--; m.hitT = .25; G.fx.push({ txt: "再噴一下！", x: m.x, y: m.y, t: 0, life: .7 }); continue; } m.dead = .001; hit++; G.got++; G.combo++; const p = ((m.big ? 30 : 10) * mult() + (hit > 1 ? 10 : 0)) * (LV[lv].x || 1); /* 第 5 關最後衝刺：每隻分數 2 倍 */ G.pts += p; G.fx.push({ txt: `+${p}`, x: m.x, y: m.y, t: 0, life: .8 }); }
   if (hit) { navigator.vibrate?.(hit > 1 ? [10, 30, 10] : 10); hud(); }
 }
 const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -314,15 +350,48 @@ function drawBush(x, y, s){
 }
 function drawMos(m){
   const s = m.s; g.save(); g.translate(m.x, m.y); if (m.dead > 0) { g.rotate(m.dead * 6); g.globalAlpha = Math.max(0, 1 - m.dead); }
-  const f = Math.sin(m.a * 60) * .5 + .5;
-  g.fillStyle = `rgba(220,235,255,${.35 + f * .25})`; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * s * .55, -s * .35, s * .65, s * .22, sd * (.5 + f * .4), 0, 7); g.fill(); }
-  g.strokeStyle = "#1a120c"; g.lineWidth = Math.max(1, s * .07); g.lineCap = "round";
+  const f = Math.sin(m.a * 60) * .5 + .5, B = m.big;   // 大隻母蚊子：紫紅色身體、黃色條紋、粉紅翅膀，外面一圈紅光
+  if (B && !m.dead) { const gl = g.createRadialGradient(0, 0, s * .2, 0, 0, s * 1.5); gl.addColorStop(0, `rgba(255,60,120,${.35 + f * .15})`); gl.addColorStop(1, "rgba(255,60,120,0)"); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, s * 1.5, 0, 7); g.fill(); }
+  g.fillStyle = B ? `rgba(255,170,215,${.45 + f * .25})` : `rgba(220,235,255,${.35 + f * .25})`; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * s * .55, -s * .35, s * .65, s * .22, sd * (.5 + f * .4), 0, 7); g.fill(); }
+  g.strokeStyle = B ? "#5a0f3a" : "#1a120c"; g.lineWidth = Math.max(1, s * .07); g.lineCap = "round";
   for (const sd of [-1, 1]) for (const k of [-.3, .1, .45]) { g.beginPath(); g.moveTo(0, k * s); g.lineTo(sd * s * .8, k * s + s * .25); g.lineTo(sd * s * 1.05, k * s + s * .75); g.stroke(); }
-  g.fillStyle = "#2a1c12"; g.beginPath(); g.ellipse(0, -s * .2, s * .22, s * .3, 0, 0, 7); g.fill();
-  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#f2efe6" : "#1a120c"; g.beginPath(); g.ellipse(0, s * (.18 + i * .2), s * .2 * (1 - i * .12), s * .12, 0, 0, 7); g.fill(); }
-  g.fillStyle = "#1a120c"; g.beginPath(); g.arc(0, -s * .58, s * .17, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -s * .7); g.lineTo(0, -s * 1.2); g.stroke();
-  g.fillStyle = "#ff4d3d"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(sd * s * .09, -s * .62, s * .06, 0, 7); g.fill(); }
+  g.fillStyle = B ? (m.hpM < 2 ? "#ff5a7a" : "#9b1d5e") : "#2a1c12"; g.beginPath(); g.ellipse(0, -s * .2, s * .22, s * .3, 0, 0, 7); g.fill();
+  for (let i = 0; i < 4; i++) { g.fillStyle = B ? (i % 2 ? "#ffd23f" : "#7a1248") : i % 2 ? "#f2efe6" : "#1a120c"; g.beginPath(); g.ellipse(0, s * (.18 + i * .2), s * .2 * (1 - i * .12), s * .12, 0, 0, 7); g.fill(); }
+  g.fillStyle = B ? "#5a0f3a" : "#1a120c"; g.beginPath(); g.arc(0, -s * .58, s * .17, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -s * .7); g.lineTo(0, -s * 1.2); g.stroke();
+  g.fillStyle = B ? "#ffe94d" : "#ff4d3d"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(sd * s * .09, -s * .62, s * .06, 0, 7); g.fill(); }
+  if (B && !m.dead) { g.fillStyle = "#fff"; g.strokeStyle = "#7a1248"; g.lineWidth = 2; g.font = `bold ${Math.round(s * .45)}px sans-serif`; g.textAlign = "center"; g.strokeText("×" + m.hpM, s * .95, -s * .8); g.fillText("×" + m.hpM, s * .95, -s * .8); }
   g.restore();
+}
+// 老闆 Mike：灰綠色外套、白色內搭，舉著燈籠照亮這一排（頭用照片做成的小圓頭）
+function drawMike(c){
+  const t = performance.now() / 1000, x = c * W / 3 + W / 3 * .8, y = H - 58, sw = Math.sin(t * 2.2 + c) * .08;
+  const lx = x - 26 + Math.sin(t * 2.2 + c) * 3, ly = y - 78;
+  const gl = g.createRadialGradient(lx, ly, 4, lx, ly, W / 3 * .7); gl.addColorStop(0, "rgba(255,190,90,.35)"); gl.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = gl; g.fillRect(c * W / 3, 0, W / 3, H);
+  g.save(); g.translate(x, y);
+  g.fillStyle = "#0007"; g.beginPath(); g.ellipse(0, 30, 17, 5, 0, 0, 7); g.fill();
+  g.fillStyle = "#2f3a4d"; g.fillRect(-9, 14, 7, 16); g.fillRect(2, 14, 7, 16);   // 牛仔褲
+  g.fillStyle = "#222"; g.fillRect(-10, 28, 9, 4); g.fillRect(1, 28, 9, 4);
+  g.fillStyle = "#665f54"; g.beginPath(); g.roundRect(-14, -16, 28, 32, [9, 9, 4, 4]); g.fill();   // 灰綠色外套
+  g.fillStyle = "#f4f2ec"; g.beginPath(); g.moveTo(-3, -16); g.lineTo(3, -16); g.lineTo(2, 14); g.lineTo(-2, 14); g.fill();   // 白色內搭
+  g.strokeStyle = "#4a443b"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-3.5, -15); g.lineTo(-2.5, 15); g.moveTo(3.5, -15); g.lineTo(2.5, 15); g.stroke();
+  g.fillStyle = "#57514a"; g.fillRect(-14, 11, 28, 4);   // 外套下擺羅紋
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(-8, -7, 2.2, 0, 7); g.fill(); g.fillStyle = "#222"; g.beginPath(); g.arc(-8, -7, 1.3, 0, 7); g.fill();   // 胸前小徽章
+  g.fillStyle = "#665f54"; g.beginPath(); g.roundRect(8, -12, 7, 22, 3); g.fill();   // 右手
+  g.save(); g.translate(-12, -12); g.rotate(-1.05 + sw); g.beginPath(); g.roundRect(-3.5, -2, 7, 24, 3); g.fill(); g.restore();   // 左手舉起來提燈
+  g.restore();
+  g.strokeStyle = "#5b3a1e"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 30, y - 14); g.lineTo(lx, ly - 16); g.stroke();   // 燈桿
+  g.strokeStyle = "#333"; g.lineWidth = 1; g.beginPath(); g.moveTo(lx, ly - 16); g.lineTo(lx, ly - 10); g.stroke();
+  const lg = g.createRadialGradient(lx, ly, 1, lx, ly, 11); lg.addColorStop(0, "#fff3b0"); lg.addColorStop(.5, "#ff8a3d"); lg.addColorStop(1, "#c8281e");   // 紅燈籠
+  g.fillStyle = lg; g.beginPath(); g.ellipse(lx, ly, 9, 11, 0, 0, 7); g.fill();
+  g.fillStyle = "#e8b75f"; g.fillRect(lx - 5, ly - 12, 10, 3); g.fillRect(lx - 5, ly + 9, 10, 3);
+  g.strokeStyle = "#e8b75f"; g.beginPath(); g.moveTo(lx, ly + 12); g.lineTo(lx, ly + 17); g.stroke();
+  const hw = 30, hh = 40, hx = x, hy = y - 37, R = hh / 2;   // 頭：下巴剛好落在領口上
+  g.fillStyle = "#d9a585"; g.beginPath(); g.roundRect(x - 3.5, y - 20, 7, 6, 2); g.fill();   // 脖子：短短細細的，只露一點
+  if (mikeHead.complete && mikeHead.naturalWidth) g.drawImage(mikeHead, hx - hw / 2, hy - hh / 2, hw, hh);
+  g.fillStyle = "#f4f2ec"; g.beginPath(); g.moveTo(x - 5, y - 16); g.quadraticCurveTo(x, y - 12, x + 5, y - 16); g.lineTo(x + 3, y - 12); g.lineTo(x - 3, y - 12); g.fill();   // 白色內搭的圓領
+  g.fillStyle = "#57514a"; g.beginPath(); g.moveTo(x - 11, y - 16); g.quadraticCurveTo(x - 7, y - 18.5, x - 4.5, y - 16); g.lineTo(x - 2.5, y - 10); g.lineTo(x - 8, y - 13); g.fill();
+  g.beginPath(); g.moveTo(x + 11, y - 16); g.quadraticCurveTo(x + 7, y - 18.5, x + 4.5, y - 16); g.lineTo(x + 2.5, y - 10); g.lineTo(x + 8, y - 13); g.fill();   // 外套立領
+  g.fillStyle = "#ffe9b0"; g.font = "bold 11px sans-serif"; g.textAlign = "center"; g.fillText("Mike", hx, hy - R - 4);
 }
 function drawBottle(x, y, push){
   // 蚊不了我 派卡瑞丁防蚊液：白色瓶身、白色噴頭，綠字標籤、12H 長效綠色緞帶、德國國旗
@@ -358,10 +427,11 @@ function drawBottle(x, y, push){
   if (LV[lv].wind && G.wind) { const tt = performance.now() / 1000; g.strokeStyle = "rgba(220,235,255,.18)"; g.lineWidth = 2; for (let k = 0; k < 7; k++) { const yy = H * (.12 + k * .11), xx = ((tt * W * .5 * G.wind + k * W * .37) % W + W) % W; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - G.wind * 40, yy); g.stroke(); } g.fillStyle = "#cfe8ff"; g.font = "bold 15px sans-serif"; g.textAlign = "center"; g.fillText(`風往${G.wind > 0 ? "右" : "左"}吹 ${G.wind > 0 ? "→→" : "←←"}`, W / 2, 62); }
   // 黑夜模式：沒點蚊香的那一排是暗的，只看得到蚊子發亮的紅眼睛
   if (LV[lv].night) for (let c = 0; c < 3; c++) {
-    G.lit[c] += ((onCol(c) !== undefined ? 1 : 0) - G.lit[c]) * .12; const a = .94 * (1 - G.lit[c]) + .12 * G.lit[c];
+    G.lit[c] += ((onCol(c) !== undefined || G.mike[c] ? 1 : 0) - G.lit[c]) * .12; const a = .94 * (1 - G.lit[c]) + .12 * G.lit[c];
     g.fillStyle = `rgba(4,8,14,${a})`; g.fillRect(c * W / 3, 0, W / 3, H);
     if (G.lit[c] < .6) { g.fillStyle = `rgba(255,70,50,${(.6 - G.lit[c]) * 1.5})`; for (const m of G.mos) if (m.c === c && !m.dead && m.ph > 0) for (const sd of [-1, 1]) { g.beginPath(); g.arc(m.x + sd * m.s * .09, m.y - m.s * .62, Math.max(1.6, m.s * .07), 0, 7); g.fill(); } }
   }
+  if (G.mike) for (let c = 0; c < 3; c++) if (G.mike[c]) drawMike(c);
   if (ptr && !G.over) { g.strokeStyle = onCol(colOf(ptr.x)) !== undefined ? "#ff9b3d" : "#ffffff88"; g.lineWidth = 2; g.setLineDash([5, 5]); g.beginPath(); g.arc(ptr.x, ptr.y, Math.max(42, W * .12) * (LV[lv].r || 1), 0, 7); g.stroke(); g.setLineDash([]); drawBottle(ptr.x, ptr.y, G.puff); }
   else if (!G.over) drawBottle(W - 96, H - 140, 0);
 }
