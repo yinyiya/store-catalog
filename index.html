@@ -886,15 +886,17 @@ body:has(.burn:not([hidden])) .upd{display:none}
 {
 // 營業時間提醒：一律用台灣時間；結束營業（含午休）前 30 分鐘改成醒目的橘色提醒
 const HOURS = { 1: [[540,720],[780,1020]], 2: [[540,720],[780,1020]], 3: [[540,720],[780,1020]], 4: [[540,720],[780,1020]], 5: [[540,720],[780,1020]], 6: [[540,720],[780,1020]], 0: [] };
+const OFF_DAYS = ["2026-12-26"];   /* 臨時公休日（年-月-日），前 7 天開始提醒，當天顯示公休 */
 const WD = ["日","一","二","三","四","五","六"];
+const dayAt = (ymd, i) => { const d = new Date(ymd + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const k = d.toISOString().slice(0, 10), wd = d.getUTCDay(), off = OFF_DAYS.includes(k); return { wd, off, md: `${d.getUTCMonth() + 1}/${d.getUTCDate()}`, hrs: off ? [] : HOURS[wd] }; };
 const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const twNow = () => { const d = window.TEST_NOW ? new Date(window.TEST_NOW) : new Date();
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
-  return { wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday), min: +p.hour * 60 + +p.minute, md: `${+p.month}/${+p.day}` }; };
-const nextOpen = (wd, min) => { for (let i = 0; i < 8; i++) { const d = (wd + i) % 7, s = HOURS[d].find(r => i > 0 || r[0] > min); if (s) return (i === 0 ? "今天" : i === 1 ? "明天" : "星期" + WD[d]) + " " + hm(s[0]); } return ""; };
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
+  return { wd: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday), min: +p.hour * 60 + +p.minute, md: `${+p.month}/${+p.day}`, ymd: `${p.year}-${p.month.padStart(2, "0")}-${p.day.padStart(2, "0")}` }; };
+const nextOpen = (ymd, min) => { for (let i = 0; i < 14; i++) { const { wd: d, hrs } = dayAt(ymd, i), s = hrs.find(r => i > 0 || r[0] > min); if (s) return (i === 0 ? "今天" : i === 1 ? "明天" : "星期" + WD[d]) + " " + hm(s[0]); } return ""; };
 function updateHours(){
   const el = document.getElementById("hours"), day = document.getElementById("hoursDay"), txt = document.getElementById("hoursNow"); if (!el) return;
-  const { wd, min, md } = twNow(), today = HOURS[wd], cur = today.find(r => min >= r[0] && min < r[1]);
+  const { wd, min, md, ymd } = twNow(), today = dayAt(ymd, 0).hrs, cur = today.find(r => min >= r[0] && min < r[1]);
   const date = `今天 ${md}（${WD[wd]}）`;
   const span = "營業時間 " + today.map(r => hm(r[0]) + "–" + hm(r[1])).join("、");
   let head, msg, cls = "";
@@ -905,16 +907,17 @@ function updateHours(){
   } else {
     cls = "closed";
     const brk = today.length > 1 && min >= today[0][1] && min < today[1][0];
-    if (!today.length) { head = `${date} 公休`; msg = `${nextOpen(wd, min)} 開始營業`; }
+    if (!today.length) { head = `${date} 公休`; msg = `${nextOpen(ymd, min)} 開始營業`; }
     else if (brk) { head = `${date} 午休中`; msg = `${hm(today[1][0])} 繼續營業・${span}`; }
     else if (min < today[0][0]) { head = `${date} 尚未開門`; msg = span; }
-    else { head = `${date} 已打烊`; msg = `${nextOpen(wd, min)} 開始營業`; }
+    else { head = `${date} 已打烊`; msg = `${nextOpen(ymd, min)} 開始營業`; }
   }
-  el.className = "hours" + (cls ? " " + cls : ""); day.textContent = head; txt.textContent = msg;
+  el.className = "hours" + (cls ? " " + cls : ""); const offs = [1,2,3,4,5,6,7].map(i => dayAt(ymd, i)).filter(x => x.off).map(x => `${x.md}（${WD[x.wd]}）`);
+  day.textContent = head; txt.style.whiteSpace = "pre-line"; txt.textContent = msg + (offs.length ? `\n※ ${offs.join("、")} 公休一天` : "");
   // 登出畫面：從今天開始列一週營業時間，今天標亮
   const lh = document.getElementById("lockHours");
-  if (lh) lh.innerHTML = [0,1,2,3,4,5,6].map(i => { const d = (wd + i) % 7, r = HOURS[d];
-    return `<tr class="${i === 0 ? "today" : ""}${r.length ? "" : " off"}"><th>星期${WD[d]}${i === 0 ? "・今天" : ""}</th><td>${r.length ? r.map(x => hm(x[0]) + "–" + hm(x[1])).join("、") : "休息"}</td></tr>`; }).join("");
+  if (lh) lh.innerHTML = [0,1,2,3,4,5,6].map(i => { const { wd: d, hrs: r, off, md: m } = dayAt(ymd, i);
+    return `<tr class="${i === 0 ? "today" : ""}${r.length ? "" : " off"}"><th>星期${WD[d]}${i === 0 ? "・今天" : ""}</th><td>${r.length ? r.map(x => hm(x[0]) + "–" + hm(x[1])).join("、") : off ? `公休（${m}）` : "休息"}</td></tr>`; }).join("");
 }
 updateHours(); setInterval(updateHours, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) updateHours(); });
@@ -965,12 +968,18 @@ const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}cat
 try { if (navigator.storage && navigator.storage.persist && !/Firefox|FxiOS/.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch {}   // 請手機把清單和鈎絲收藏留著，空間不夠時也不要自動清掉（Firefox 會跳詢問視窗，所以不問）
 const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉","精油","佛珠","香具","原木藝品","蚊香","元寶香","蓮花香","倒流香","香篆","佛牌","保養用品","茶具","茶葉","樹脂","原料","其他"];
 
-let shapeF = "", hourF = "", label0 = "";
+let shapeF = "", hourF = "", moreF = "", label0 = "";
 // 時數按鈕（可以跟上面的分類按鈕、只看有貨一起選）
 const HOURS = {
   "盤香": [["2H", n => / 2(\.5)?H /.test(n)], ["4H", n => / 4H /.test(n)]],
   "臥香": [["精裝", n => / (20|30|50)g\//.test(n)], ["200克", n => / 200g\//.test(n)]],
-  "香粉": [["30克", n => / 30g\//.test(n)], ["600克", n => / 600g\//.test(n)]]
+  "香粉": [["30克", n => / 30g\//.test(n)], ["600克", n => / 600g\//.test(n)]],
+  "佛珠": [6, 8, 10, 12, 14, 15, 16, 18, 20].map(m => [m + "mm", n => n.includes(` ${m}mm `)]),   /* 只算圓珠尺寸，片珠 5x10mm、竹節 6x8mm 不算 */
+  "香具": [["銅製香爐", n => /純銅宣德爐|虎爺香爐|四海遊龍香爐|福祿吉祥香爐|隨身線香爐|三用小葫蘆香插/.test(n)]]   /* 使用者確認過的名單 */
+};
+// 第三排按鈕（可以跟上面兩排一起選）
+const MORE = {
+  "香具": [["2H專用", n => /楠竹盤香盒|白玉小盤香盒|琉璃微盤香爐|燃燒網 盤香2H款|福祿吉祥香爐/.test(n)]]   /* 使用者確認過的名單 */
 };
 // 分類頁的篩選按鈕（排在「只看有貨」左邊），一次只能選一個，再按一次取消
 const FILTERS = {
@@ -1008,11 +1017,12 @@ function fDraw(){
   const pills = (xs, k, on, cls) => `<div class="fr">${xs.map(x => `<button type="button" class="tg tshape${cls}" data-${k}="${esc(x[0])}" aria-pressed="${x[0] === on}">${esc(x[0])}</button>`).join("")}</div>`;
   const hs = HOURS[label] || [];
   $("fBox").innerHTML = (fs.length ? `<h4>${{ "無黏香": "款式", "香具": "適用" }[label] || "種類"}</h4>` + pills(fs, "f", shapeF, "") : "")
-    + (hs.length ? `<h4>${{ "盤香": "燃燒時間", "臥香": "包裝", "香粉": "重量" }[label] || "規格"}</h4>` + pills(hs, "h", hourF, " thour") : "");
+    + (hs.length ? `<h4>${{ "盤香": "燃燒時間", "臥香": "包裝", "香粉": "重量", "佛珠": "尺寸", "香具": "材質" }[label] || "規格"}</h4>` + pills(hs, "h", hourF, " thour") : "")
+    + (MORE[label] ? `<h4>燃燒時間</h4>` + pills(MORE[label], "m", moreF, "") : "");
 }
 /* 標題旁的「篩選」按鈕：固定在「兩排／一排」右邊；有選條件時變色並顯示選了幾個 */
 function filtDraw(){
-  const on = [shapeF, hourF, onlyStock ? "有貨" : ""].filter(Boolean), n = $("list").querySelectorAll(".tag").length;
+  const on = [shapeF, hourF, moreF, onlyStock ? "有貨" : ""].filter(Boolean), n = $("list").querySelectorAll(".tag").length;
   $("filtTxt").textContent = on.length ? "篩選 " + on.length : "篩選"; $("ttlFilt").setAttribute("aria-label", on.length ? "篩選，已選 " + on.join("、") : "篩選"); $("ttlFilt").classList.toggle("on", on.length > 0);
   $("filtOk").textContent = n ? `看 ${n} 種商品` : "沒有符合的商品"; $("filtClr").disabled = !on.length;
 }
@@ -1089,7 +1099,7 @@ let backToClass = false;
 function setBack(c){ backToClass = c; $("ttlBack").hidden = !c; }
 function show(items, text, use = null){
   shown = items; label = text; OPEN.clear(); guideUse = use;
-  if (text !== label0) { shapeF = ""; hourF = ""; } label0 = text; fDraw();
+  if (text !== label0) { shapeF = ""; hourF = ""; moreF = ""; } label0 = text; fDraw();
   $("ttlNote").textContent = use ? use.note : ""; $("ttlNote").hidden = !use; setBack(!!use);
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", !!use && b.dataset.u === use.name);
   $("list").classList.add("fresh"); render();
@@ -1360,6 +1370,7 @@ const BEAD_SCENT = {
 };
 const introOf = g => g.kind === "佛珠" && g.base === "小葉紫檀" ? "款式介紹" : "香味介紹";
 const scentOf = g => g.kind === "佛珠" ? BEAD_SCENT[g.base] || "" : SCENT_CATS.has(g.kind) ? SCENT[g.base] || "" : "";
+const JAR_OFF = new Map([["台灣檜木", "a1/a10a50dc07193fe703c89a8584ef447e.jpg"], ["古崖柏", "c2/c21d0c5d7e7497c698d5be701548f3b2.jpg"], ["台灣肖楠", "78/7892a3fa3e7a2f836c177f842d5b35f0.jpg"], ["越南肖楠", "36/3693b2525f28d04132b56661b474f745.jpg"], ["寮國香杉", "0f/0f004344d274ee90218fee1996e6fb91.jpg"], ["百年香柏", "08/08663f36273383f104af1f5ae8346038.jpg"], ["印尼沉水降真", "32/32269ce4baaffc54514da309e6e11609.jpg"], ["巴拉圭綠檀", "f4/f4761360dd5b45cca0df2ac51cb25803.jpg"], ["東非老山頭檀香", "fe/fe3dff07966a0bd7c369923868dfd6eb.jpg"], ["野生新山檀香", "5c/5c604b7c3468016aaefa6c7ccf136c57.png"], ["澳洲新山檀香官庄粉", "1d/1d15e41ea94830c804f75543ca4b746b.jpg"], ["安汶沉香", "cb/cb21ef2905d2fcf9c5fb3a1ece99f4a0.jpg"]].map(([b, f]) => ["香粉|" + b, "https://img.cloudimg.in/uploads/shops/6398/products/" + f]));   // 30 克香粉統一用罐子圖；同時有大包裝的，沒篩選 30 克時封面維持原本的圖
 const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "其他|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
 // 原木藝品：卡片封面用官網商品的封面圖
 [["Q版小媽祖", "53/53f93abbe875e6afdb3935da98aa549c"], ["Q版西遊記", "a8/a805a988e6e6b87c0565555a271ee771"], ["百年崖柏", "bb/bbcf108f9f15b49354515b2258b1b75e"], ["百年香柏", "71/713b5345cbdff173cbf81318ab1e6b70"], ["黃肉肖楠", "e5/e54fe692a69b16fda40f571c8f8b29c3"], ["三國志", "9b/9b1633d9296949dddcde671ca417933b"], ["檀香迷你公仔", "e3/e3db4fe30a2d4f829e5b8f99986041ce"]]
@@ -1411,6 +1422,7 @@ function render(){
     if (onlyStock && avail(it.s) === false) continue;
     if (shapeF && FILTERS[label]) { const f = FILTERS[label].find(x => x[0] === shapeF); if (f && !f[1](it.n, split(it.n).base)) continue; }
     if (hourF && HOURS[label]) { const h = HOURS[label].find(x => x[0] === hourF); if (h && !h[1](" " + it.n + " ")) continue; }
+    if (moreF && MORE[label]) { const h = MORE[label].find(x => x[0] === moreF); if (h && !h[1](" " + it.n + " ")) continue; }
     const p = split(it.n), key = p.kind + "|" + p.base;
     if (!groups.has(key)) groups.set(key, { key, kind: p.kind, base: p.base, specs: [] });
     groups.get(key).specs.push({ ...it, spec: p.spec });
@@ -1447,7 +1459,7 @@ function render(){
     g.specs.sort((a,b) => refill(a) - refill(b) || specFirst(g.key, b) - specFirst(g.key, a) || (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
     g.nOut = g.specs.filter(s => avail(s.s) === false).length;
     g.out = g.nOut === g.specs.length;
-    g.img = (shapeF === "祥雲" && label === "無黏香" && (g.specs.find(s => /^img\/xy\//.test(s.si || "")) || {}).si) || COVER[g.key] || (g.specs.find(s => s.i) || {}).i || (g.specs.find(s => s.si) || {}).si || "";   // 沒有封面就用第一個規格小圖
+    g.img = (shapeF === "祥雲" && label === "無黏香" && (g.specs.find(s => /^img\/xy\//.test(s.si || "")) || {}).si) || COVER[g.key] || (hourF === "30克" ? "" : JAR_OFF.get(g.key)) || (g.specs.find(s => s.i) || {}).i || (g.specs.find(s => s.si) || {}).si || "";   // 沒有封面就用第一個規格小圖
     const ps = g.specs.map(priceOf).filter(Boolean);
     g.lo = ps.length ? Math.min(...ps) : 0; g.hi = ps.length ? Math.max(...ps) : 0;
     // 盤香依燃燒時數排列（4小時→2小時），其他分類時數為 0 不受影響
@@ -1478,7 +1490,7 @@ function render(){
     </summary>
     <div class="specs">${specRows(g.specs)}</div>
     <button type="button" class="foldbtn" data-fold>收起 ▲</button>
-  </details>`).join("") : (shown.length ? `<div class="empty">${shapeF || hourF || onlyStock ? "沒有符合的商品，請按「篩選」換個條件。" : "您搜尋的品項沒有。"}</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
+  </details>`).join("") : (shown.length ? `<div class="empty">${shapeF || hourF || moreF || onlyStock ? "沒有符合的商品，請按「篩選」換個條件。" : "您搜尋的品項沒有。"}</div>` : (label ? `<div class="empty">找不到「${esc(label)}」，試試較短的關鍵字。</div>` : ""));
   filtDraw();
 }
 
@@ -1637,7 +1649,7 @@ function fillSub(){
     box.innerHTML = g.items.map(key => {
       const its = DATA.filter(it => keyOf(it) === key).map(it => ({ ...it, spec: split(it.n).spec })); if (!its.length) return "";
       its.sort((a, b) => (priceOf(a) || 1e9) - (priceOf(b) || 1e9) || a.spec.localeCompare(b.spec, "zh-Hant", { numeric: true }));
-      const [kind, base] = key.split("|"), ps = its.map(priceOf).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps), sc = scentOf({ kind, base }), img = COVER[key] || (its.find(s => s.i) || {}).i || (its.find(s => s.si) || {}).si || "";   // 圖片跟商品列表同一張
+      const [kind, base] = key.split("|"), ps = its.map(priceOf).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps), sc = scentOf({ kind, base }), img = COVER[key] || JAR_OFF.get(key) || (its.find(s => s.i) || {}).i || (its.find(s => s.si) || {}).si || "";   // 圖片跟商品列表同一張
       return `<details class="wi" data-key="${esc(key)}"${open.has(key) ? " open" : ""}><summary><span class="wph"${img ? ` style="background-image:url('${esc(img)}')"` : ""}>${img ? "" : esc(kind)}${g.rank ? `<i>${g.items.indexOf(key) + 1}</i>` : ""}</span><span><b>${subUse.kinds ? esc(kind) + " " : ""}${esc(base)}</b><em>${!ps.length ? "" : lo === hi ? money(lo) : money(lo) + " ~ " + money(hi)}${its.every(it => avail(it.s) === false) ? `<span class="all-out">缺貨</span>` : ""}</em>${sc ? `<small>${esc(sc)}</small>` : ""}</span></summary>
         <div class="specs">${its.map(specRow).join("")}</div></details>`;
     }).join("") || `<p class="todo">品項整理中</p>`;
@@ -2876,6 +2888,7 @@ $("cartclose").addEventListener("click", () => { $("cart").hidden = true; });
 $("fBox").addEventListener("click", e => {
   const b = e.target.closest(".tshape"); if (!b) return;
   if (b.dataset.h) hourF = hourF === b.dataset.h ? "" : b.dataset.h;
+  else if (b.dataset.m) moreF = moreF === b.dataset.m ? "" : b.dataset.m;
   else shapeF = shapeF === b.dataset.f ? "" : b.dataset.f;
   fDraw(); render();
   $("zod").hidden = label !== "盤香" || !!(shapeF || hourF); $("star").hidden = label !== "臥香" || !!(shapeF || hourF);
@@ -2884,7 +2897,7 @@ const filtClose = () => { if ($("filtbg").hidden) return; $("filtbg").hidden = t
 $("ttlFilt").addEventListener("click", () => { fDraw(); filtDraw(); $("filtbg").hidden = false; $("filt1").focus({ preventScroll: true }); });
 $("filtOk").addEventListener("click", filtClose); $("filtbg").addEventListener("click", e => { if (e.target === $("filtbg")) filtClose(); });
 addEventListener("keydown", e => { if (e.key === "Escape") filtClose(); });
-$("filtClr").addEventListener("click", () => { shapeF = ""; hourF = ""; onlyStock = false; store.set("onlyStock", false); $("tStock").setAttribute("aria-pressed", false); fDraw(); render(); $("zod").hidden = label !== "盤香"; $("star").hidden = label !== "臥香"; });
+$("filtClr").addEventListener("click", () => { shapeF = ""; hourF = ""; moreF = ""; onlyStock = false; store.set("onlyStock", false); $("tStock").setAttribute("aria-pressed", false); fDraw(); render(); $("zod").hidden = label !== "盤香"; $("star").hidden = label !== "臥香"; });
 $("tStock").addEventListener("click", () => { onlyStock = !onlyStock; store.set("onlyStock", onlyStock); $("tStock").setAttribute("aria-pressed", onlyStock); render(); });
 try { localStorage.removeItem("recent"); } catch {}   // 不留搜尋紀錄；以前存在手機裡的也清掉
 
