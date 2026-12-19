@@ -158,6 +158,27 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .cart .tot[hidden]{display:none}.cart .tot small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
 .cart .tot b{font-size:30px;color:var(--price)}
 .cart .hint{font-size:14px;color:var(--mute);margin:6px 4px 16px}
+.chosen{flex:1;align-self:center;font-size:15px;line-height:1.4;color:#1d7a46;font-weight:700;margin-right:10px}
+.copt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 4px}
+.copt b{font-size:17px;padding:3px 12px;border-radius:8px;background:#f2c98a;color:#2a1a11}
+.copt.no b{background:#fbe9e7;color:#b3261e}
+.copt button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--wood2txt);background:transparent;color:var(--wood2txt);font-size:15px;font-weight:700;cursor:pointer}
+.optbg{position:fixed;inset:0;z-index:30;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.optbg[hidden]{display:none}
+.opt1{width:100%;max-width:560px;max-height:90dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));outline:0}
+.opt1 h3{margin:0;font-size:23px;line-height:1.3}
+.opt1 p{margin:4px 0 14px;font-size:16px;color:var(--mute)}
+.optl{overflow:auto;overscroll-behavior:contain;display:grid;gap:10px}
+.optl button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font-size:20px;font-weight:700;text-align:left;cursor:pointer}
+.optl img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:#fff}
+.optl button>span:last-child{margin-left:auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:17px;line-height:1;color:transparent;flex:none}
+.optl button[aria-checked="true"]{border-color:#c98a2e}
+.optl button[aria-checked="true"]>span:last-child{background:#c98a2e;border-color:#c98a2e;color:#fff}
+.optb{display:flex;gap:10px;margin-top:16px}
+.optb button{min-height:52px;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer}
+.optb .no{flex:1;border:1.5px solid var(--wood2txt);background:transparent;color:var(--wood2txt)}
+.optb .ok{flex:2;border:0;background:#e8b86a;color:#2a1a11}
+.optb .ok:disabled{background:var(--line);color:var(--mute);cursor:default}
 .cart .clear{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--no);background:transparent;color:var(--no);font-size:15px;cursor:pointer}
 body.has-cart main{padding-bottom:110px}
 .note{font-size:13px;color:var(--mute);margin-top:24px}
@@ -832,6 +853,10 @@ body:has(.burn:not([hidden])) .upd{display:none}
   <div class="body" id="cartbody"></div>
   <div class="tot" id="carttot" hidden></div>
 </div>
+<div class="optbg" id="optbg" hidden><div class="opt1" id="opt1" role="dialog" aria-modal="true" aria-labelledby="optT" tabindex="-1">
+  <h3 id="optT"></h3><p id="optN"></p><div class="optl" id="optL" role="radiogroup" aria-labelledby="optT"></div>
+  <div class="optb"><button type="button" class="no" id="optNo">取消</button><button type="button" class="ok" id="optOk">加入清單</button></div>
+</div></div>
 <div class="lock" id="lock" hidden role="dialog" aria-labelledby="lockT">
   <h2 id="lockT"><svg class="logo" viewBox="0 0 1577 802" role="img" aria-label="原木香"><path fill="#dbae74" d="M7 357Q4 371 2 377 1 383 1 393 1 403 1 407 2 411 6 422 10 433 21 451 33 470 46 496 60 522 69 533 77 545 82 559 88 573 88 578 89 583 90 603 90 623 91 633 93 643 93 667 93 691 95 693 96 696 102 700 108 704 110 705 113 706 118 703 123 700 125 702 127 704 127 709 128 713 127 728 126 743 127 748 128 753 130 755 133 757 136 755 139 753 141 750 143 747 149 734 155 721 158 708 161 696 168 684 175 672 177 663 180 654 182 648 185 642 186 628 187 613 187 609 186 604 185 599 183 593 184 588 185 583 183 574 182 564 183 559 184 554 180 544 176 533 176 524 175 515 164 498 153 480 141 457 129 433 123 419 118 405 114 398 110 392 110 388 109 383 110 379 111 375 116 365 121 354 124 344 127 333 129 318 131 303 133 293 135 283 142 269 148 254 156 241 164 229 174 218 184 208 193 202 201 196 221 171 240 145 243 144 245 142 284 135 323 127 343 126 363 124 395 129 426 134 440 139 455 144 464 142 473 140 477 141 481 142 499 153 517 164 520 165 522 165 524 164 525 163 524 158 523 154 524 148 526 143 526 139 525 135 523 133 521 130 507 120 492 109 472 99 452 90 448 88 443 87 441 85 438 83 441 82 443 80 448 80 452 80 481 92 509 103 517 109 525 115 530 112 535 110 539 109 543 109 555 117 567 124 570 125 573 126 575 125 577 123 575 120 574 117 570 112 565 106 558 99 550 92 546 86 541 80 538 78 535 77 533 74 532 72 533 70 535 69 539 68 542 67 544 66 546 64 544 61 543 59 540 57 538 54 515 42 493 30 467 21 442 12 408 6 373 1 343 1 313 1 288 5 263 9 243 14 223 19 205 26 186 32 173 39 161 45 155 49 148 53 141 61 133 68 129 75 125 81 119 94 113 108 94 129 75 150 67 162 59 174 52 188 45 201 37 222 30 243 24 278 19 313 14 328 9 343 7 357ZM178 313Q174 331 171 352 167 373 167 383 166 393 166 403 167 413 168 423 170 433 177 446 183 459 190 467 197 475 213 489 230 502 249 513 268 524 287 529 306 534 325 535 343 535 348 536 352 537 355 540 358 544 362 554 366 564 381 605 395 646 413 679 431 711 439 722 448 733 451 736 455 738 463 739 472 740 478 743 484 745 487 743 489 742 488 738 488 734 485 727 482 721 478 709 474 696 470 685 466 675 453 653 441 631 438 618 435 605 429 588 422 571 420 562 418 553 419 549 419 545 421 543 424 542 429 543 433 543 435 543 436 543 449 540 462 537 472 531 481 526 489 519 497 512 506 501 515 491 526 471 536 452 538 433 540 413 540 398 539 383 544 363 549 343 549 333 549 323 547 309 545 295 537 275 528 254 520 242 513 229 503 218 494 208 481 196 468 184 459 178 450 172 440 167 430 163 416 158 401 152 392 151 383 149 363 148 343 147 333 148 323 149 294 160 266 171 260 175 255 179 252 182 249 185 240 200 231 216 215 235 199 255 194 264 189 274 185 284 181 295 178 313ZM227 621Q223 637 221 645 219 653 219 658 219 663 222 674 226 685 227 688 229 692 232 695 235 698 238 700 241 702 243 704 245 706 247 709 249 712 252 714 255 716 258 716 261 715 263 713 266 711 271 706 275 701 276 697 276 694 274 688 273 683 276 673 279 663 282 657 285 651 294 635 304 619 309 606 315 593 314 590 314 587 312 584 310 582 307 577 303 573 299 574 295 574 293 573 291 571 289 568 287 565 285 564 283 562 278 563 272 564 268 564 264 563 259 566 254 568 251 571 249 574 245 580 241 585 236 595 231 605 227 621ZM241 426Q239 424 242 421 244 418 249 416 253 413 254 419 254 424 258 423 262 422 273 425 283 428 303 438 324 448 328 448 332 448 334 445 336 443 335 439 335 435 331 419 327 403 325 393 323 382 323 374 324 366 321 355 318 343 318 328 318 313 319 309 319 305 321 304 322 302 324 304 325 305 328 319 331 333 335 343 339 353 341 364 343 375 346 370 348 365 351 363 353 361 355 363 357 365 360 384 364 404 369 402 374 401 378 399 382 398 384 395 386 392 390 385 393 377 403 363 413 349 421 337 429 325 437 317 445 309 449 306 454 303 455 304 455 306 456 309 456 312 449 323 443 334 444 339 445 345 444 351 443 357 426 386 410 415 401 435 392 456 391 460 390 463 390 473 390 483 395 498 400 513 399 518 398 522 395 524 392 526 383 527 373 528 369 527 364 527 361 524 358 522 356 510 354 497 352 495 350 493 342 489 335 485 324 482 313 479 307 476 300 473 279 458 258 444 250 437 242 429 241 426ZM340 319Q340 314 342 312 343 309 345 312 347 314 347 319 347 323 345 326 343 328 342 326 340 323 340 319ZM486 572Q483 579 483 581 482 584 483 586 483 589 486 596 489 602 498 614 506 625 515 632 523 639 529 643 535 647 555 655 576 664 583 664 591 664 602 661 612 657 618 653 623 648 628 638 633 628 634 625 635 623 635 620 634 617 632 615 630 612 626 610 623 608 609 608 594 607 585 601 576 596 560 577 543 558 539 552 535 546 533 544 531 543 523 541 514 540 511 542 508 544 507 548 506 552 504 554 502 557 498 558 494 560 491 562 488 565 486 572ZM683 477Q674 479 671 482 668 484 667 489 666 493 667 503 667 513 670 521 673 529 679 538 684 547 692 555 700 562 707 565 713 568 718 568 723 567 726 566 730 564 739 554 749 544 769 524 790 505 804 488 818 472 828 457 838 442 840 435 843 427 844 420 846 413 845 399 845 385 844 384 843 383 841 383 839 384 831 389 824 394 821 389 818 384 815 381 812 378 808 378 804 379 790 390 776 401 767 412 758 422 743 438 728 453 720 459 711 465 701 470 692 476 683 477ZM711 291Q704 300 704 302 703 304 703 306 703 309 705 311 706 314 710 316 713 319 729 327 745 336 755 340 765 345 784 348 803 351 809 353 816 354 834 354 853 354 858 355 862 356 865 360 868 363 868 418 868 473 867 493 866 513 863 528 860 543 860 553 860 563 861 567 862 571 867 581 871 591 876 596 881 601 883 603 886 604 890 605 893 606 898 606 902 606 906 605 909 604 916 596 924 589 928 581 931 574 933 563 936 553 936 544 935 534 933 524 931 513 930 503 929 493 928 428 927 363 928 359 928 354 931 351 934 347 938 346 941 344 960 339 980 334 992 331 1003 329 1018 328 1033 328 1036 326 1040 324 1042 322 1044 319 1045 316 1047 313 1049 303 1050 293 1050 283 1049 273 1047 265 1045 256 1040 246 1036 235 1030 227 1024 218 1017 210 1009 203 1000 198 991 192 987 192 983 191 979 191 975 191 972 193 969 194 959 204 948 213 945 215 942 217 938 217 933 217 930 215 926 212 925 208 924 203 920 174 916 144 915 140 914 137 909 129 904 121 900 126 897 132 895 133 893 135 888 132 884 130 882 132 880 134 877 150 873 166 870 199 867 233 865 236 862 240 858 241 853 243 838 244 823 245 798 242 773 239 753 242 732 245 728 247 724 249 720 252 717 255 716 259 715 263 717 273 718 282 711 291ZM958 394Q953 392 952 398 950 403 951 408 951 412 955 422 960 432 964 438 968 444 986 461 1003 478 1008 484 1012 490 1014 493 1016 495 1018 504 1020 512 1023 515 1025 518 1034 519 1043 520 1058 518 1073 517 1080 514 1086 512 1092 507 1098 502 1099 498 1100 493 1100 488 1100 483 1098 479 1097 475 1095 472 1092 469 1072 449 1053 429 1030 411 1008 394 995 387 981 381 978 381 975 381 973 383 971 385 969 388 968 392 965 394 963 396 958 394ZM1174 382Q1166 383 1163 384 1161 386 1160 389 1158 393 1158 398 1157 403 1158 413 1160 423 1166 436 1173 449 1180 456 1188 464 1191 464 1194 465 1197 465 1200 464 1208 457 1215 451 1234 439 1252 428 1274 410 1297 391 1300 386 1304 380 1309 367 1314 353 1304 350 1295 346 1293 344 1291 342 1293 337 1294 332 1293 331 1291 330 1288 330 1284 331 1270 336 1256 341 1241 352 1226 362 1214 369 1202 376 1192 379 1183 381 1174 382ZM1199 250Q1184 252 1182 254 1179 255 1179 259 1179 262 1182 268 1186 273 1183 278 1181 283 1183 285 1185 287 1210 296 1235 305 1257 309 1278 313 1286 316 1293 319 1303 319 1313 318 1323 319 1333 320 1336 322 1339 324 1341 326 1343 328 1344 332 1345 335 1347 359 1348 383 1348 388 1347 393 1346 397 1345 401 1343 403 1341 404 1322 411 1304 419 1292 427 1280 435 1271 450 1261 465 1256 485 1251 504 1251 523 1252 542 1256 552 1260 563 1265 572 1270 582 1274 588 1278 593 1283 598 1289 603 1295 607 1301 611 1318 619 1334 626 1349 628 1363 631 1373 634 1383 636 1388 636 1392 636 1398 632 1403 628 1405 625 1407 622 1409 618 1410 614 1412 611 1415 608 1420 606 1425 603 1420 601 1414 599 1411 597 1407 594 1403 589 1399 584 1396 581 1392 579 1388 578 1383 578 1373 578 1363 579 1353 578 1343 578 1339 577 1335 576 1332 574 1330 572 1326 568 1323 564 1328 562 1333 560 1348 559 1363 558 1372 556 1381 554 1393 548 1406 541 1414 534 1421 526 1423 523 1424 521 1425 517 1426 513 1425 509 1425 505 1424 502 1423 499 1418 494 1412 489 1406 486 1400 483 1392 481 1383 480 1373 480 1363 481 1359 481 1355 482 1339 488 1323 494 1322 493 1321 491 1321 488 1320 484 1322 481 1323 478 1329 473 1334 469 1344 464 1354 460 1374 456 1393 451 1403 450 1413 449 1422 450 1431 451 1434 453 1436 455 1438 459 1439 463 1441 473 1443 483 1443 503 1443 523 1441 538 1439 553 1439 572 1438 591 1440 593 1442 594 1449 589 1456 583 1459 583 1462 582 1467 583 1472 585 1474 583 1476 582 1482 562 1488 543 1492 523 1495 503 1496 493 1497 483 1497 473 1497 463 1495 455 1494 447 1490 436 1487 425 1483 419 1479 413 1473 408 1468 403 1461 400 1453 397 1447 395 1441 393 1427 393 1413 393 1409 392 1405 390 1403 387 1400 383 1400 378 1400 373 1400 349 1401 325 1403 322 1405 319 1409 317 1413 315 1418 316 1423 316 1427 319 1430 321 1432 324 1434 327 1435 330 1435 333 1432 339 1429 345 1429 349 1428 353 1430 357 1432 361 1438 369 1445 377 1460 387 1475 397 1498 410 1520 422 1529 428 1537 434 1540 436 1544 437 1548 437 1552 437 1558 433 1563 428 1568 418 1573 407 1575 400 1576 393 1575 385 1574 376 1573 374 1571 372 1558 369 1545 365 1535 361 1524 357 1498 343 1472 330 1460 327 1448 323 1445 321 1442 319 1440 317 1439 314 1441 313 1443 311 1458 309 1473 306 1487 301 1501 296 1504 294 1507 291 1511 286 1515 281 1517 272 1520 263 1520 258 1520 253 1519 249 1518 244 1515 241 1513 238 1507 235 1502 232 1488 231 1473 230 1466 232 1459 234 1450 240 1442 246 1438 248 1433 249 1428 250 1423 251 1418 250 1413 250 1410 247 1407 243 1406 238 1406 233 1406 228 1407 223 1408 219 1409 215 1412 212 1415 209 1434 203 1452 197 1456 195 1459 194 1466 185 1473 177 1475 175 1476 172 1478 163 1479 153 1478 148 1478 143 1475 138 1473 132 1468 135 1463 137 1459 137 1454 138 1439 129 1423 120 1408 120 1393 120 1373 118 1353 117 1329 111 1305 106 1295 102 1285 97 1279 94 1272 90 1269 90 1265 90 1262 92 1259 94 1254 100 1250 105 1245 115 1240 124 1239 134 1237 143 1237 153 1237 163 1237 173 1238 183 1239 188 1240 192 1244 197 1248 203 1251 205 1255 207 1259 207 1263 207 1273 206 1283 204 1288 204 1293 204 1308 205 1323 206 1328 207 1333 208 1336 211 1339 214 1340 219 1342 223 1342 233 1343 243 1342 248 1341 253 1337 257 1333 260 1328 261 1323 261 1298 259 1273 257 1253 253 1233 250 1223 250 1213 249 1199 250ZM1428 618Q1425 620 1424 622 1423 623 1427 624 1431 624 1434 623 1436 621 1439 619 1441 616 1442 615 1443 613 1440 613 1436 613 1433 614 1430 615 1428 618Z"/><path d="M645 728L672 758L699 728M672 758V790M784 790V728L814 764L844 728V790M979 737C968 723 932 724 933 743C934 762 982 754 981 775C980 795 940 795 930 779M1060 728L1080 790L1098 745L1116 790L1136 728M1209 759a31 32 0 1 0 62 0a31 32 0 1 0-62 0ZM1351 759a31 32 0 1 0 62 0a31 32 0 1 0-62 0ZM1497 728V790H1522Q1554 788 1554 759T1522 728Z" fill="none" stroke="#dbae74" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg></h2>
   <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%BD%B0%E5%8C%96%E5%B8%82%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5121%E5%B7%B7122%E8%99%9F" target="_blank" rel="noopener">彰化市中山路三段121巷122號<small>看地圖 ›</small></a>
@@ -1107,7 +1132,36 @@ let CART = store.get("cart", {});
 const qtyOf = sku => CART[sku] || 0;
 let redraw = false;   // 正在輸入數量時先不重畫，輸入完再一起更新
 function redrawIdle(){ if (redraw && !document.activeElement.closest(".qn")) { redraw = false; render(); renderCart(); } }
-function stepper(sku){
+// 可選顏色的套組（data.json 的 o：[選項名稱, [[顏色, 條碼], …], 品名]），清單裡存成「套組條碼|顏色條碼」，每個顏色各一列
+let optMap = null, optSrc = null;
+const optItem = sku => { if (optSrc !== DATA) { optSrc = DATA; optMap = new Map(DATA.filter(x => x.o).map(x => [x.s, x])); } return optMap.get(sku); };
+const optName = (it, c) => (it.o[1].find(x => x[1] === c) || [])[0] || "";
+function optButton(it){
+  const had = it.o[1].map(([n, c]) => [n, qtyOf(it.s + "|" + c)]).filter(x => x[1]); if (qtyOf(it.s)) had.push(["還沒選顏色", qtyOf(it.s)]);
+  return `${had.length ? `<span class="chosen">清單已有：${had.map(([n, q]) => `${esc(n)} ×${q}`).join("、")}</span>` : ""}<button type="button" class="btn-add" data-optpick="${esc(it.s)}">＋ ${had.length ? "再加一組" : "加入清單"}</button>`;
+}
+let optNow = null;   // { it, key: 要換顏色的那一列（新增時是空的）, c: 選到的顏色條碼 }
+function optOpen(key){
+  const [sku, c = ""] = key.split("|"), it = optItem(sku); if (!it) return;
+  const edit = key in CART && !$("cart").hidden; optNow = { it, key: edit ? key : "", c: edit ? c : "" };
+  $("optT").textContent = "請選" + it.o[0]; $("optN").textContent = `${split(it.n).base} ${split(it.n).spec.split("（")[0]}・${money(priceOf(it))}`;
+  $("optOk").textContent = edit ? "確定" : "加入清單"; optDraw(); $("optbg").hidden = false; $("opt1").focus({ preventScroll: true });
+}
+function optDraw(){
+  $("optL").innerHTML = optNow.it.o[1].map(([n, c]) => { const p = DATA.find(x => x.s === c) || {}, on = optNow.c === c;
+    return `<button type="button" role="radio" aria-checked="${on}" data-c="${esc(c)}">${p.si ? `<img src="${esc(p.si)}" alt="">` : ""}<span>${esc(n)}</span>${pill(c)}<span aria-hidden="true">✓</span></button>`; }).join("");
+  $("optOk").disabled = !optNow.c;
+}
+const optClose = () => { $("optbg").hidden = true; optNow = null; };
+function optSave(){
+  if (!optNow || !optNow.c) return;
+  const { it, key, c } = optNow, to = it.s + "|" + c; optClose();
+  if (!key) return setQty(to, Math.min(qtyOf(to) + 1, 999));
+  if (key === to) return;
+  const q = qtyOf(key); delete CART[key]; setQty(to, Math.min(qtyOf(to) + q, 999));
+}
+function stepper(sku, inCart){
+  if (!inCart) { const it = optItem(sku); if (it) return optButton(it); }
   const q = qtyOf(sku);
   return q ? `<span class="step"><button type="button" data-dec="${esc(sku)}" aria-label="減少">−</button><input class="qn" data-qty="${esc(sku)}" value="${q}" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" autocomplete="off" aria-label="數量，可直接輸入"><button type="button" data-inc="${esc(sku)}" aria-label="增加">＋</button></span>`
            : `<button type="button" class="btn-add" data-inc="${esc(sku)}">＋ 加入清單</button>`;
@@ -1148,17 +1202,17 @@ function starCart(sku, BY){
     return `${esc(nm)}${rows}<small class="ckit">・🎁 贈 ${esc(gift)}</small>`;
   } catch { return ""; }
 }
-function kitRows(it, BY){   /* 套組：清單裡把裡面的每一樣品項都列出來 */
+function kitRows(it, BY, c){   /* 套組：清單裡把裡面的每一樣品項都列出來 */
   try {
-    let rows = (it.w || []).map(w => w[0]);
+    let rows = (it.w || []).filter(w => !(it.o && Array.isArray(w[0]))).map(w => Array.isArray(w[0]) ? w.map(o => o[0]).join(" 或 ") + "（選 1 款）" : w[0]);
     if (!rows.length && it.k) rows = it.k.map(x => { const o = BY.get(x[0]); if (!o) return ""; const p = split(o.n); return `${p.base} ${p.spec === "單一規格" ? "" : p.spec}`.trim() + " ×1"; }).filter(Boolean);
-    const gift = ((it.c || "").match(/贈\s*(.+)$/) || [])[1];
+    if (it.o) rows.unshift(`${it.o[2]}${c ? " " + optName(it, c) : ""} ×1`); const gift = ((it.c || "").match(/贈\s*(.+)$/) || [])[1];
     return rows.map(r => `<small class="ckit">・${esc(r)}</small>`).join("") + (gift ? `<small class="ckit">・🎁 贈 ${esc(gift)}</small>` : "");
   } catch { return ""; }
 }
 function renderCart(){
   const BY = new Map(DATA.map(it => [it.s, it]));
-  const lines = Object.entries(CART).filter(([s]) => BY.has(s)).map(([s, q]) => ({ it: BY.get(s), q, best: bestPrice(BY.get(s), q) }));
+  const lines = Object.entries(CART).map(([key, q]) => { const [s, c = ""] = key.split("|"); return { key, c, q, it: BY.get(s) }; }).filter(l => l.it && (!l.c || (l.it.o && optName(l.it, l.c)))).map(l => ({ ...l, best: bestPrice(l.it, l.q) }));
   const kinds = lines.length, pcs = lines.reduce((a, l) => a + l.q, 0);
   const full = lines.reduce((a, l) => a + (priceOf(l.it) || 0) * l.q, 0), pair = pairSave(lines);
   const total = lines.reduce((a, l) => a + l.best.sum, 0) - pair, save = full - total;
@@ -1167,10 +1221,10 @@ function renderCart(){
   if (!$("subPage").hidden) fillSub();   // 小教室裡的品項同步數量與缺貨
   $("cartsum").innerHTML = `<small>${kinds} 項・${pcs} 件${save ? `・已省 ${money(save)}` : ""}</small>${total ? `<span>總金額 <b>${money(total)}</b></span>` : ""}`;
   $("carttot").hidden = !kinds; $("carttot").innerHTML = `<span>總金額<small>共 ${kinds} 項、${pcs} 件</small>${save ? `<small class="sv">已省 ${money(save)}</small>` : ""}</span><b>${money(total)}</b>`;
-  $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
+  $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best, key, c }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
     const kit = starCart(it.s, BY);
-    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${kitRows(it, BY)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
-      ${stepper(it.s)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
+    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${it.o ? `<span class="copt${c ? "" : " no"}"><b>${c ? `${esc(it.o[0])}：${esc(optName(it, c))}` : `還沒選${esc(it.o[0])}`}</b><button type="button" data-optpick="${esc(key)}">${c ? "換顏色" : "選顏色"}</button></span>` : ""}${kitRows(it, BY, c)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false || (c && avail(c) === false) ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
+      ${stepper(key, true)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
       (pair ? `<div class="cl"><span class="nm">茶王紅玉 甜香＋比賽級<small class="sv">搭配優惠</small></span><span class="lt">−${money(pair)}</span></div>` : "") +
       `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
        <button type="button" class="clear" id="cartclear">清空清單</button>`
@@ -1292,7 +1346,7 @@ const BEAD_SCENT = {
 };
 const introOf = g => g.kind === "佛珠" && g.base === "小葉紫檀" ? "款式介紹" : "香味介紹";
 const scentOf = g => g.kind === "佛珠" ? BEAD_SCENT[g.base] || "" : SCENT_CATS.has(g.kind) ? SCENT[g.base] || "" : "";
-const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
+const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "其他|DIY手串線組": "img/fz/diy.jpg", "香具|防火棉燃燒網": "img/xj/fire_all.jpg", "原木藝品|招財掛件": "img/ymy/zc_cover.jpg" };
 // 原木藝品：卡片封面用官網商品的封面圖
 [["Q版小媽祖", "53/53f93abbe875e6afdb3935da98aa549c"], ["Q版西遊記", "a8/a805a988e6e6b87c0565555a271ee771"], ["百年崖柏", "bb/bbcf108f9f15b49354515b2258b1b75e"], ["百年香柏", "71/713b5345cbdff173cbf81318ab1e6b70"], ["黃肉肖楠", "e5/e54fe692a69b16fda40f571c8f8b29c3"], ["三國志", "9b/9b1633d9296949dddcde671ca417933b"], ["檀香迷你公仔", "e3/e3db4fe30a2d4f829e5b8f99986041ce"]]
   .forEach(([b, f]) => COVER["原木藝品|" + b] = "https://img.cloudimg.in/uploads/shops/6398/products/" + f + ".jpg");
@@ -1305,7 +1359,7 @@ const COVER = { "佛珠|創意手串": "img/fz/cx_main.jpg", "佛珠|DIY手串�
  ["保養用品|盤珠棉手套", "28/28f152316191be9ddaa83ed2e20f62ca"], ["保養用品|精萃荷荷巴護木油", "ec/ec20cf3728a0b27115b4022091982cbd"], ["保養用品|天然超細分子蜂蠟護木油", "0f/0f67c09e07fe6d147ccf4d43e40fd111"], ["保養用品|台灣扁柏護木油", "93/93db3ee0c756817f04a4f243c171d470"]]
   .forEach(([k, f]) => COVER[k] = "https://img.cloudimg.in/uploads/shops/6398/products/" + f + ".jpg");
 // 佛珠：使用者指定前面幾張與最後兩張的順序，其餘照價格排在中間
-["DIY手串線組", "黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
+["黃金綠棋楠", "印度老山檀香", "老東加檀香樹頭", "澳洲老山檀香", "雪梨老山檀香", "百年香柏", "巴拉圭綠檀", "台灣肖楠", "越南肖楠 沉水級", "肖楠烏木"]
   .forEach((b, i) => SORT_AT["佛珠|" + b] = -100 + i);
 ["長壽柏", "黃肉肖楠", "創意手串"].forEach((b, i) => SORT_AT["佛珠|" + b] = 1e12 + i);
 SORT_AT["佛珠|越南肖楠手排"] = 2000;   // 緬甸小葉降真($1,980) 與 澳洲老山檀香手排 之間
@@ -1318,7 +1372,7 @@ const TOP = new Set(["擴香機|無水擴香機"]);   // 固定排在最上面�
 const keyOf = it => { const p = split(it.n); return p.kind + "|" + p.base; };
 const sortKey = g => SORT_AT[g.kind + "|" + g.base] ?? g.lo;
 // 有套組的卡片：先列「只買機器」，再依 h（套組類別）分段。w 是內容物：[名稱, 條碼]；多個 [名稱, 條碼] 包成一組代表「選 1 款」
-const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，結帳時跟門市人員說就可以"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，結帳時跟門市人員說就可以"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，結帳時跟門市人員說就可以"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，結帳時跟門市人員說就可以"], "除障": ["降真除障 套組", "3 款盤香：降香紫玉髓 2H、宣和內府降真香 2H、印尼沉水降真 4H"], "除障臥": ["降真除障 套組", "3 款臥香：降香紫玉髓 50g、宣和內府降真香 30g、印尼沉水降真 200g"], "星座": ["12 星座能量臥香 星座組", "同一象的 3 個星座臥香各 1 盒"], "綠棋楠": ["黃金綠棋楠 套組", "黃金綠棋楠沉香 小盤香、臥香 組合"], "慢生活": ["檀香・慢生活 套組", "3 款盤香：降香紫玉髓 2H、西澳新山老樹頭檀香 2H、野生西澳新山檀香 4H"], "慢生活臥": ["檀香・慢生活 套組", "3 款臥香：澳洲老山檀香 30g、降香紫玉髓 50g、西澳新山老樹頭檀香 30g"], "惠安": ["惠安沉香 優惠組", "整組買送香座"], "肖楠": ["越南肖楠 優惠組", "北越肖楠、中越肖楠 2 種一起買，再送香具"], "葫蘆盤": ["優惠套組", "三用小葫蘆香插＋仿鎚銀盤一起買"] };
+const SETH = { "精油": ["機器＋精油 套組", "機器顏色 3 選 1，加入清單時選顏色"], "花香": ["機器＋花香精油 套組", "機器顏色：玫瑰紅、薰衣草紫，加入清單時選顏色"], "降真": ["機器＋降真香精油 套組", "機器為玫瑰紅"], "虎爺": ["虎爺香爐 套組", "香爐顏色：黃、橘 2 選 1，加入清單時選顏色"], "遊龍": ["四海遊龍香爐 套組", "香爐顏色：青、金、黑 3 選 1，加入清單時選顏色"], "除障": ["降真除障 套組", "3 款盤香：降香紫玉髓 2H、宣和內府降真香 2H、印尼沉水降真 4H"], "除障臥": ["降真除障 套組", "3 款臥香：降香紫玉髓 50g、宣和內府降真香 30g、印尼沉水降真 200g"], "星座": ["12 星座能量臥香 星座組", "同一象的 3 個星座臥香各 1 盒"], "綠棋楠": ["黃金綠棋楠 套組", "黃金綠棋楠沉香 小盤香、臥香 組合"], "慢生活": ["檀香・慢生活 套組", "3 款盤香：降香紫玉髓 2H、西澳新山老樹頭檀香 2H、野生西澳新山檀香 4H"], "慢生活臥": ["檀香・慢生活 套組", "3 款臥香：澳洲老山檀香 30g、降香紫玉髓 50g、西澳新山老樹頭檀香 30g"], "惠安": ["惠安沉香 優惠組", "整組買送香座"], "肖楠": ["越南肖楠 優惠組", "北越肖楠、中越肖楠 2 種一起買，再送香具"], "蜜瓜": ["蜜瓜棋楠沉香 優惠組", "一次買多罐更划算"], "茶則": ["茶則＋茶葉 優惠組", "茶則顏色可自選（白色、咖啡色），加入清單時選顏色"], "玉壺春": ["香插＋臥香 優惠組", "香插顏色可自選（金色、銀色），加入清單時選顏色"], "葫蘆盤": ["優惠套組", "三用小葫蘆香插＋仿鎚銀盤一起買"] };
 const oil = o => `<span${avail(o[1]) === false ? ` class="no"` : ""}>${esc(o[0])}${avail(o[1]) === false ? "（缺貨）" : ""}</span>`;
 const oils = w => w.map(o => Array.isArray(o[0]) ? `<span class="pick">${o.map(oil).join("<i>或</i>")}<i>選 1 款</i></span>` : oil(o)).join("");
 const setRow = s => `<div class="sp set">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec.split("（")[0])}</b><span class="setc">${esc(s.c)}</span><span class="oils">${oils(s.w)}</span></span><span class="right"><span class="pr">${money(priceOf(s))}</span>${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
@@ -1970,7 +2024,7 @@ function wBalls(name, v, px = WSP){
 let wPhoto = null, wThumb = null, wView = null, wA = null, wB = null, wAdj = false, wName = Object.keys(WOOD)[0], wVarN = "", wMm = 12, wItem = null, wRaf = 0, wUrl = "", wBlob = null, wSet = [], wCur = 0, wLen = 0;   // wSet 手上戴的每一串 { name, v, item }，wCur 正在改哪一串
 // 這一款有哪些圓珠規格（片珠不列）：{ v 款式, mm, n 顆數 }
 const WSKIP = new Set(["佛珠 巴拉圭綠檀 10mm 108顆/串"]);   // 使用者指定不放進試戴、盤珠的規格
-const wSpecs = name => DATA.filter(it => keyOf(it) === "佛珠|" + name && !WSKIP.has(it.n)).map(it => { const sp = split(it.n).spec, m = sp.match(/(\d+)mm (\d+)顆/); return m && !/片珠/.test(sp) ? { it, v: sp.split(" ").filter(t => !/\d/.test(t)).join(" "), mm: +m[1], n: +m[2] } : null; }).filter(Boolean);
+const wSpecs = name => DATA.filter(it => keyOf(it) === "佛珠|" + name && !WSKIP.has(it.n)).map(it => { const sp = split(it.n).spec, m = sp.match(/(\d+)mm (\d+)顆/); return m && !/片珠|竹節|桶珠/.test(sp) ? { it, v: sp.split(" ").filter(t => !/\d/.test(t)).join(" "), mm: +m[1], n: +m[2] } : null; }).filter(Boolean);
 let wK = 0, wCoin = true;   // wK：用硬幣量出來的比例（照片上 1mm 是幾點），0 代表沒有硬幣、用一般手腕寬估算
 const wWr = () => wK && wA ? Math.max(36, Math.min(100, Math.hypot(wB.x - wA.x, wB.y - wA.y) / wK)) : WRIST;   // 這個人的手腕寬 mm
 const wLoops = s => { const R = s.mm / 2, q = wWr() / WRIST; return Math.max(1, Math.round(s.n * s.mm / (6.283 * Math.sqrt(((WRIST / 2 * q + R) ** 2 + (20 * q + R) ** 2) / 2)))); };
@@ -2798,6 +2852,11 @@ for (const el of [$("list"), $("cartbody"), $("subList")]) {
   });
 }
 $("cartbody").addEventListener("click", e => { if (e.target.id === "cartclear" && confirm("確定要清空清單嗎？")) { CART = {}; store.set("cart", CART); render(); renderCart(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-optpick]"); if (!b) return; e.preventDefault(); const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k); optOpen(b.dataset.optpick); });
+$("optL").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b && optNow) { optNow.c = b.dataset.c; optDraw(); $("optL").querySelector('[aria-checked="true"]').focus({ preventScroll: true }); } });
+$("optOk").addEventListener("click", optSave); $("optNo").addEventListener("click", optClose);
+$("optbg").addEventListener("click", e => { if (e.target === $("optbg")) optClose(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("optbg").hidden) optClose(); });
 $("cartopen").addEventListener("click", () => { renderCart(); $("cart").hidden = false; });
 $("cartclose").addEventListener("click", () => { $("cart").hidden = true; });
 $("fBox").addEventListener("click", e => {
@@ -2836,7 +2895,7 @@ $("ttlBack").addEventListener("click", () => { if (!backToClass) glide(0); else 
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; optClose(); $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
