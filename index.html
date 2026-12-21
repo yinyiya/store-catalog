@@ -1017,6 +1017,7 @@ const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉",
 let shapeF = "", hourF = "", moreF = "", label0 = "";
 // 時數按鈕（可以跟上面的分類按鈕、只看有貨一起選）
 const HOURS = {
+  "立香": ["一尺", "尺三", "尺六"].map(L => [L, n => n.includes(` ${L} `)]),
   "盤香": [["2H", n => / 2(\.5)?H /.test(n)], ["4H", n => / 4H /.test(n)]],
   "臥香": [["精裝", n => / (20|30|50)g\//.test(n)], ["200克", n => / 200g\//.test(n)]],
   "香粉": [["30克", n => / 30g\//.test(n)], ["600克", n => / 600g\//.test(n)]],
@@ -1063,7 +1064,7 @@ function fDraw(){
   const pills = (xs, k, on, cls) => `<div class="fr">${xs.map(x => `<button type="button" class="tg tshape${cls}" data-${k}="${esc(x[0])}" aria-pressed="${x[0] === on}">${esc(x[0])}</button>`).join("")}</div>`;
   const hs = HOURS[label] || [];
   $("fBox").innerHTML = (fs.length ? `<h4>${{ "無黏香": "款式", "香具": "適用" }[label] || "種類"}</h4>` + pills(fs, "f", shapeF, "") : "")
-    + (hs.length ? `<h4>${{ "盤香": "燃燒時間", "臥香": "包裝", "香粉": "重量", "佛珠": "尺寸", "香具": "材質" }[label] || "規格"}</h4>` + pills(hs, "h", hourF, " thour") : "")
+    + (hs.length ? `<h4>${{ "盤香": "燃燒時間", "臥香": "包裝", "香粉": "重量", "佛珠": "尺寸", "香具": "材質", "立香": "長度" }[label] || "規格"}</h4>` + pills(hs, "h", hourF, " thour") : "")
     + (MORE[label] ? `<h4>燃燒時間</h4>` + pills(MORE[label], "m", moreF, "") : "");
 }
 /* 標題旁的「篩選」按鈕：固定在「兩排／一排」右邊；有選條件時變色並顯示選了幾個 */
