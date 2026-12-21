@@ -2968,7 +2968,7 @@ const toTop = () => { $("totop").hidden = scrollY < innerHeight; };
 addEventListener("scroll", toTop, { passive: true }); addEventListener("resize", toTop);
 $("totop").addEventListener("click", () => glide(0));
 const setCols = two => { $("list").classList.toggle("two", two); const b = $("ttlCols"); b.textContent = two ? "☰ 一排" : "▦ 兩排"; b.setAttribute("aria-pressed", two); };
-setCols(localStorage.getItem("listTwo") === "1");
+setCols(localStorage.getItem("listTwo") !== "0");   /* 預設兩排；客人自己按成一排才記住一排 */
 $("ttlCols").addEventListener("click", () => { const two = !$("list").classList.contains("two"); localStorage.setItem("listTwo", two ? "1" : "0"); setCols(two); });
 $("ttlBack").addEventListener("click", () => { if (history.state && history.state.v === "items") history.back(); else enterClass(); });
 if (inClass()) syncGuide();
