@@ -956,7 +956,19 @@ addEventListener("hashchange", entry);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && location.hash !== QR_VIEW) check(); });
 setInterval(() => { if (location.hash !== QR_VIEW) check(); }, 15000);
 window.TEST_IDLE = () => { last = 0; check(); };
+const fromQR = location.hash === ENTRY;
 entry();
+/* 瀏覽統計：同一支手機一天只送一次（台灣日期），送出的只有這支手機自己產生的亂數和「是不是掃 QR Code 進來」；後台按過「這支手機不要算」就不送 */
+const VISIT_URL = "https://incense-room.qwe871126.workers.dev/visit";
+try {
+  const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  if (!localStorage.getItem("noCount") && localStorage.getItem("countDay") !== today && (location.origin === "https://yinyiya.github.io" || window.TEST_VISIT)) {
+    let id = localStorage.getItem("vid"); if (!/^[a-z0-9]{8,16}$/.test(id || "")) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); localStorage.setItem("vid", id); }
+    localStorage.setItem("countDay", today);
+    const body = JSON.stringify({ id, qr: fromQR });
+    (window.TEST_VISIT || (b => fetch(VISIT_URL, { method: "POST", headers: { "content-type": "application/json" }, body: b, keepalive: true }).catch(() => {})))(body);
+  }
+} catch {}
 }
 </script>
 <script>
