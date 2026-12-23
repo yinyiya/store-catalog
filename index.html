@@ -1012,7 +1012,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const money = n => "$" + Number(n).toLocaleString("en-US");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
 try { if (navigator.storage && navigator.storage.persist && !/Firefox|FxiOS/.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch {}   // 請手機把清單和鈎絲收藏留著，空間不夠時也不要自動清掉（Firefox 會跳詢問視窗，所以不問）
-const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉","精油","佛珠","香具","原木藝品","蚊香","元寶香","蓮花香","倒流香","香篆","佛牌","保養用品","茶具","茶葉","樹脂","原料","其他"];
+const MAIN = ["立香","香環","貢香","盤香","臥香","無黏香","香粉","精油","蚊香","原木藝品","佛珠","佛牌","元寶香","蓮花香","倒流香","香具","茶葉","茶具","香篆","樹脂","原料","保養用品","其他"];
 
 let shapeF = "", hourF = "", moreF = "", label0 = "";
 // 時數按鈕（可以跟上面的分類按鈕、只看有貨一起選）
@@ -2951,7 +2951,7 @@ try { localStorage.removeItem("recent"); } catch {}   // 不留搜尋紀錄；�
 
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   DATA = d; for (const it of DATA) if (it.k) NEED.set(it.s, it.k);
-  const cnt = {}; for (const it of DATA) { const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
+  const cnt = {}; for (const it of DATA) { if (it.x) continue; const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
   const cats = MAIN.filter(k => cnt[k]);
   $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
