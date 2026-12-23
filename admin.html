@@ -21,7 +21,12 @@ main{max-width:880px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 h2{font-size:17px;margin:0 0 10px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.wide{grid-column:1/-1}
+.eq{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin-top:4px}
+.eq div{text-align:center;flex:1}
+.eq small{display:block;font-size:14px;color:var(--ink)}
+.eq .op{flex:0 0 auto;font-size:22px;color:var(--sub);padding-bottom:4px}
+.eq .sum{background:#fff1a6;border-radius:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .tile .k{font-size:13px;color:var(--sub)}
 .tile .v{font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -90,7 +95,7 @@ th{font-size:13px;color:var(--sub);font-weight:500}
     <div class="card">
       <div class="calh"><h2 id="calT">每天明細</h2><button type="button" id="calPrev" aria-label="上個月">▲</button><button type="button" id="calNext" aria-label="下個月">▼</button></div>
       <div class="cal" id="cal"></div>
-      <p class="note">每格下面是當天來看的人數；按一下可以看其中有幾人是掃碼進來的。農曆、節氣、節日僅供參考。</p>
+      <p class="note">每格下面是當天來看的人數；按一下可以看幾人是掃碼進來的、幾人第一次來、幾人之前來過。農曆、節氣、節日僅供參考。</p>
     </div>
     <div class="card">
       <h2>這支手機</h2>
@@ -116,7 +121,7 @@ const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStor
 function fake(){   /* 測試用的假資料（網址加 ?test=1 才會用） */
   const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10), days = [];
   let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let i = 75; i >= 0; i--) { const d = addDay(today, -i), w = new Date(d + "T00:00:00Z").getUTCDay(); if (w === 0) continue; const uv = Math.round((w === 6 ? 45 : 25) + rnd() * 20); days.push({ day: d, uv, qr: Math.round(uv * 0.4) }); }
+  for (let i = 75; i >= 0; i--) { const d = addDay(today, -i), w = new Date(d + "T00:00:00Z").getUTCDay(); if (w === 0) continue; const uv = Math.round((w === 6 ? 45 : 25) + rnd() * 20), old = Math.round(uv * 0.3); days.push({ day: d, uv, qr: Math.round(uv * 0.4), ...(i < 10 ? { old, nw: uv - old } : {}) }); }
   const months = {}; for (const d of days) { const k = d.day.slice(0, 7); months[k] ??= { month: k, sum: 0, uv: 0, qr: 0, days: 0 }; months[k].sum += d.uv; months[k].uv += Math.round(d.uv * 0.7); months[k].qr += d.qr; months[k].days++; }
   return { today, days, months: Object.values(months) };
 }
@@ -133,12 +138,16 @@ function showLogin(msg){ $("app").hidden = true; $("out").hidden = true; $("logi
 $("login").addEventListener("submit", e => { e.preventDefault(); const c = $("code").value.trim(); if (!c) return; set("adminCode", c); set("noCount", "1"); $("code").value = ""; $("err").textContent = "登入中…"; load(); });
 $("out").addEventListener("click", () => { set("adminCode", null); showLogin("已登出。"); });
 
+/* 第一次來、之前來過；加上這個功能以前的人分不出來 */
+function kindsOf(d){ if (d.nw == null && d.old == null) return null; const n = d.nw || 0, o = d.old || 0, x = (d.uv || 0) - n - o; return [["第一次來", n], ["之前來過", o], ...(x > 0 ? [["分不出來", x]] : [])]; }
+const kinds = d => (kindsOf(d) || []).map(x => `${x[0]} ${fmt(x[1])} 人`).join("<br>");
 function draw(data){
   $("login").hidden = true; $("app").hidden = false; $("out").hidden = TEST; $("testNote").hidden = !TEST;
   const by = Object.fromEntries(data.days.map(d => [d.day, d])), today = data.today, mon = today.slice(0, 7);
   const t = by[today] || { uv: 0 }, y = by[addDay(today, -1)] || { uv: 0 }, m = data.months.find(x => x.month === mon) || { sum: 0, uv: 0 };
   const tile = (k, v, u) => `<div class="tile"><div class="k">${k}</div><div class="v">${fmt(v)}<span class="u">${u}</span></div></div>`;
-  $("tiles").innerHTML = tile(`今天 ${md(today)}`, t.uv, "人") + tile("昨天", y.uv, "人") + tile(`${+mon.slice(5)} 月累計`, m.sum, "人次") + tile(`${+mon.slice(5)} 月不重複`, m.uv, "人");
+  const eq = (k, d, sum) => { const p = kindsOf(d); if (!p) return `<div class="tile wide"><div class="k">${k}</div><div class="v">${fmt(d.uv)}<span class="u">人</span></div></div>`; const one = (n, v, c) => `<div class="${c}"><small>${n}</small><div class="v">${fmt(v)}<span class="u">人</span></div></div>`; return `<div class="tile wide"><div class="k">${k}</div><div class="eq">${p.map(x => one(x[0], x[1], "")).join(`<span class="op">＋</span>`)}<span class="op">＝</span>${one(sum, d.uv, "sum")}</div></div>`; };
+  $("tiles").innerHTML = eq(`今天 ${md(today)}`, t, "今天總共") + eq(`昨天 ${md(addDay(today, -1))}`, y, "昨天總共") + tile(`${+mon.slice(5)} 月累計`, m.sum, "人次") + tile(`${+mon.slice(5)} 月不重複`, m.uv, "人");
   /* 最近 30 天長條圖：沒資料的日子（例如公休）畫 0 */
   const list = Array.from({ length: 30 }, (_, i) => { const d = addDay(today, i - 29); return by[d] || { day: d, uv: 0, qr: 0 }; });
   const max = Math.max(10, ...list.map(d => d.uv)), step = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => max / s <= 4) || 10000, top = Math.ceil(max / step) * step;
@@ -147,7 +156,7 @@ function draw(data){
   $("chart").setAttribute("aria-label", "最近 30 天每天人數長條圖，數字在下面的每天明細");
   $("axis").innerHTML = [0, 10, 20, 29].map(i => `<span>${md(list[i].day)}</span>`).join("");
   const tip = $("tip");
-  const show = (el, x, y) => { const d = list[+el.dataset.i]; tip.innerHTML = `${md(d.day)}（${wd(d.day)}）<br>${fmt(d.uv)} 人<br>其中掃碼 ${fmt(d.qr)} 人`; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + "px"; };
+  const show = (el, x, y) => { const d = list[+el.dataset.i]; tip.innerHTML = `${md(d.day)}（${wd(d.day)}）<br>${fmt(d.uv)} 人<br>其中掃碼 ${fmt(d.qr)} 人${kinds(d) && "<br>" + kinds(d)}`; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + "px"; };
   $("chart").onpointermove = e => { const c = e.target.closest(".col"); if (c) show(c, e.clientX, e.clientY); else tip.hidden = true; };
   $("chart").onpointerdown = $("chart").onpointermove;
   $("chart").onpointerleave = () => { tip.hidden = true; };
@@ -194,7 +203,7 @@ function calDraw(){
 }
 $("calPrev").addEventListener("click", () => { calMon = monAdd(calMon, -1); calDraw(); });
 $("calNext").addEventListener("click", () => { calMon = monAdd(calMon, 1); calDraw(); });
-const calTip = c => { const d = calData.by[c.dataset.d], r = c.getBoundingClientRect(), tip = $("tip"); tip.innerHTML = `${md(c.dataset.d)}（${wd(c.dataset.d)}）<br>${fmt(d.uv)} 人<br>其中掃碼 ${fmt(d.qr)} 人`; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px"; };
+const calTip = c => { const d = calData.by[c.dataset.d], r = c.getBoundingClientRect(), tip = $("tip"); tip.innerHTML = `${md(c.dataset.d)}（${wd(c.dataset.d)}）<br>${fmt(d.uv)} 人<br>其中掃碼 ${fmt(d.qr)} 人${kinds(d) && "<br>" + kinds(d)}`; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px"; };
 $("cal").addEventListener("click", e => { const c = e.target.closest(".has"); if (c) calTip(c); else $("tip").hidden = true; });
 $("cal").addEventListener("focusin", e => { const c = e.target.closest(".has"); if (c) calTip(c); });
 $("cal").addEventListener("focusout", () => { $("tip").hidden = true; });
