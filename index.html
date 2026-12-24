@@ -1489,7 +1489,7 @@ function render(){
       g.specs.sort((a,b) => {
         if (flat(a) !== flat(b)) return flat(a) - flat(b); const va = variant(a), vb = variant(b);
         // 小葉紫檀固定順序：無星 → 多星 → 爆星 → 超爆星
-        const V_ORDER = { "無星款": 1, "多星款": 2, "爆星款": 3, "超爆星款": 4, "沉水級": 5, "一般級": 6, "B小花款": 11, "C幸運草款": 12, "D方塊花款": 13, "肖楠陰沉木貔貅款": 14 };
+        const V_ORDER = { "無星款": 1, "多星款": 2, "爆星款": 3, "超爆星款": 4, "沉水級": 5, "一般級": 6, "B小花款": 11, "C幸運草款": 12, "D方塊花款": 13, "肖楠陰沉木貔貅款": 14, "貔貅手繩款": 15 };
         if (va !== vb) return (V_ORDER[va] && V_ORDER[vb] ? V_ORDER[va] - V_ORDER[vb] : 0) || vMin.get(va) - vMin.get(vb) || va.localeCompare(vb, "zh-Hant");
         
         const na = nums(a), nb = nums(b);
