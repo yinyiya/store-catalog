@@ -517,6 +517,12 @@ body:has(.burn:not([hidden])) .upd{display:none}
 .cpbar i{flex:none;width:27px;height:27px;display:grid;place-items:center;transform:rotate(45deg);border-radius:4px;background:#c4262c;box-shadow:inset 0 0 0 1.5px #f2cf7a;font-style:normal}.cpbar i b{transform:rotate(-45deg);color:#ffe08a;font-size:15px;letter-spacing:0;line-height:1}
 #list[hidden],.cps[hidden]{display:none}.ttl.cpon #ttlCols,.ttl.cpon #ttlFilt{display:none}
 .cps{margin:6px 0 16px}.cps h3{margin:18px 0 2px;font-size:19px;color:light-dark(#b01e22,#ffb9b0)}.cps .cpsub{margin:0 0 10px;color:var(--mute);font-size:15px}
+.cps .cpadd{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:8px;background:light-dark(#fde8e4,#47221f);color:light-dark(#b01e22,#ffb9b0);font-size:16px;font-weight:700}.cpp p.cpadd{margin:8px 0 0}.cbuy{margin:12px 0;border:1.5px solid light-dark(#e79a90,#7d3d37);border-radius:14px;background:light-dark(#fde8e4,#47221f);overflow:hidden;scroll-margin:8px}
+.cbuyh{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 12px 8px 16px;border:0;background:none;color:light-dark(#b01e22,#ffb9b0);font:inherit;text-align:left;cursor:pointer}.cbt{flex:1;font-size:20px;font-weight:700}.cbt small{display:block;font-size:15px;font-weight:400;color:light-dark(#6e3a34,#e3aaa3)}.cbo{flex:none;padding:8px 12px;border-radius:99px;background:#b3242f;color:#fff;font-size:15px;font-weight:700}
+.cbi{flex:none;width:28px;height:28px;display:grid;place-items:center;transform:rotate(45deg);border-radius:4px;background:#c4262c;box-shadow:inset 0 0 0 1.5px #f2cf7a}.cbi b{transform:rotate(-45deg);color:#ffe08a;font-size:15px;line-height:1}
+.cbr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid light-dark(#f0c4bd,#6b342f);background:var(--card)}.cbr img{flex:none;width:58px;height:58px;border-radius:8px;object-fit:cover}.cbn{flex:1;min-width:0}.cbn>b{display:block;font-size:17px}.cbn s{color:var(--mute);font-size:15px}.cbn strong{color:light-dark(#b01e22,#ffb9b0);font-size:18px}
+@media(prefers-reduced-motion:no-preference){.cbuy.pop{animation:cbin .5s ease-out}@keyframes cbin{from{transform:translateY(14px);opacity:0}}}
+.cl .nm small.cadd{color:light-dark(#b01e22,#ffb9b0);font-weight:700}
 .cpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cpt{padding:0 0 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer;overflow:hidden}
 .cpt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#8f0d12;margin-bottom:6px}.cpt b{display:block;font-size:16px;line-height:1.3;padding:0 2px}.cpt small{display:block;color:var(--price);font-weight:700;font-size:15px;margin-top:2px}.cpt .st{margin-top:3px}
@@ -1219,6 +1225,8 @@ function search(q){
 }
 
 // 我的清單：{條碼: 數量}，存在這支手機；只給門市人員看，不能結帳
+/* 春聯加購：對聯以外的商品（優惠後）滿 888 元，對聯每副改算 250 元 */
+const ADDON = { min: 888, price: 250, skus: new Set(["3453", "3454", "3455", "3456", "3457"]) };
 let CART = store.get("cart", {});
 const qtyOf = sku => CART[sku] || 0;
 let redraw = false;   // 正在輸入數量時先不重畫，輸入完再一起更新
@@ -1301,23 +1309,32 @@ function kitRows(it, BY, c){   /* 套組：清單裡把裡面的每一樣品項�
     return rows.map(r => `<small class="ckit">・${esc(r)}</small>`).join("") + (gift ? `<small class="ckit">・🎁 贈 ${esc(gift)}</small>` : "");
   } catch { return ""; }
 }
+/* 滿 888 元時，清單下面跳出「加購春聯」，點開可以直接選 */
+let addOpen = false, addWas = false;
+function addBox(on){
+  const pop = on && !addWas; addWas = on; if (!on) { addOpen = false; return ""; }   /* 剛滿額那一次才有跳出動畫 */
+  const xs = CPS[0][2].filter(x => DATA.some(d => d.s === x[0]));
+  return !xs.length ? "" : `<div class="cbuy${pop ? " pop" : ""}"><button type="button" class="cbuyh" data-cbuy aria-expanded="${addOpen}"><span class="cbi" aria-hidden="true"><b>春</b></span><span class="cbt">加購春聯<small>已滿 ${money(ADDON.min)}，每副 <s>${money(280)}</s> <b>${money(ADDON.price)}</b></small></span><span class="cbo">${addOpen ? "收起 ▲" : "選款式 ▼"}</span></button>${addOpen ? xs.map(x => `<div class="cbr"><img src="${CPB}${x[3][1][1]}.jpg" alt=""><span class="cbn"><b>${esc(x[1])}</b><span><s>${money(280)}</s> <strong>${money(ADDON.price)}</strong> ${pill(x[0])}</span></span>${stepper(x[0])}</div>`).join("") : ""}</div>`;
+}
 function renderCart(){
   const BY = new Map(DATA.map(it => [it.s, it]));
   const lines = Object.entries(CART).map(([key, q]) => { const [s, c = ""] = key.split("|"); return { key, c, q, it: BY.get(s) }; }).filter(l => l.it && (!l.c || (l.it.o && optName(l.it, l.c)))).map(l => ({ ...l, best: bestPrice(l.it, l.q) }));
   const kinds = lines.length, pcs = lines.reduce((a, l) => a + l.q, 0);
   const full = lines.reduce((a, l) => a + (priceOf(l.it) || 0) * l.q, 0), pair = pairSave(lines);
+  const adds = lines.filter(l => ADDON.skus.has(l.it.s)), other = lines.reduce((a, l) => a + (ADDON.skus.has(l.it.s) ? 0 : l.best.sum), 0) - pair;
+  for (const l of adds) { if (other >= ADDON.min) l.best = { sum: Math.min(l.best.sum, ADDON.price * l.q), used: [`滿 ${money(ADDON.min)} 加購價 ${money(ADDON.price)}`] }; else l.more = ADDON.min - other; }
   const total = lines.reduce((a, l) => a + l.best.sum, 0) - pair, save = full - total;
   document.body.classList.toggle("has-cart", kinds > 0);
   $("cartbar").hidden = kinds === 0;
   if (!$("subPage").hidden) fillSub();   // 小教室裡的品項同步數量與缺貨
   $("cartsum").innerHTML = `<small>${kinds} 項・${pcs} 件${save ? `・已省 ${money(save)}` : ""}</small>${total ? `<span>總金額 <b>${money(total)}</b></span>` : ""}`;
   $("carttot").hidden = !kinds; $("carttot").innerHTML = `<span>總金額<small>共 ${kinds} 項、${pcs} 件</small>${save ? `<small class="sv">已省 ${money(save)}</small>` : ""}</span><b>${money(total)}</b>`;
-  $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best, key, c }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
+  $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best, key, c, more }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
     const kit = starCart(it.s, BY);
-    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${it.o ? `<span class="copt${c ? "" : " no"}"><b>${c ? `${esc(it.o[0])}：${esc(optName(it, c))}` : `還沒選${esc(it.o[0])}`}</b><button type="button" data-optpick="${esc(key)}">${c ? "換顏色" : "選顏色"}</button></span>` : ""}${kitRows(it, BY, c)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false || (c && avail(c) === false) ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}</span>
+    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${it.o ? `<span class="copt${c ? "" : " no"}"><b>${c ? `${esc(it.o[0])}：${esc(optName(it, c))}` : `還沒選${esc(it.o[0])}`}</b><button type="button" data-optpick="${esc(key)}">${c ? "換顏色" : "選顏色"}</button></span>` : ""}${kitRows(it, BY, c)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false || (c && avail(c) === false) ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}${more ? `<small class="cadd">其他商品再買 ${money(more)}，加購價 ${money(ADDON.price)}</small>` : ""}</span>
       ${stepper(key, true)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
       (pair ? `<div class="cl"><span class="nm">茶王紅玉 甜香＋比賽級<small class="sv">搭配優惠</small></span><span class="lt">−${money(pair)}</span></div>` : "") +
-      `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
+      addBox(other >= ADDON.min) + `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
        <button type="button" class="clear" id="cartclear">清空清單</button>`
     : `<div class="empty">清單是空的。點商品規格旁的「＋ 加入清單」就會加進來。</div>`;
 }
@@ -1586,10 +1603,10 @@ function cpDraw(){
       const { x, it } = list[at], v = x[3][cpV] || x[3][0];
       tiles.splice(Math.min(tiles.length, (Math.floor(at / 3) + 1) * 3), 0, `<div class="cpp" id="cpPick"><img class="cpbig" src="${CPB}${v[1]}.jpg" alt="${esc(x[1])} ${esc(v[0])}">
         ${x[3].length > 1 ? `<div class="cpv">${x[3].map((p, i) => `<button type="button" data-cpv="${i}" aria-pressed="${p === v}">${esc(p[0])}</button>`).join("")}</div>` : ""}
-        <h4>${esc(x[1])}</h4><p>${esc(x[2])}</p><div class="cpbuy"><span><span class="pr">${money(it.p)}</span> ${pill(x[0])}</span><span class="add">${stepper(x[0])}</span></div>
+        <h4>${esc(x[1])}</h4><p>${esc(x[2])}</p>${ADDON.skus.has(x[0]) ? `<p class="cpadd">滿 ${money(ADDON.min)} 加購價 ${money(ADDON.price)}</p>` : ""}<div class="cpbuy"><span><span class="pr">${money(it.p)}</span> ${pill(x[0])}</span><span class="add">${stepper(x[0])}</span></div>
         <button type="button" class="cpx" data-cpx>收起 ▲</button></div>`);
     }
-    return list.length ? `<h3>${esc(h)}</h3>${sub ? `<p class="cpsub">${esc(sub)}</p>` : ""}<div class="cpgrid">${tiles.join("")}</div>` : "";
+    return list.length ? `<h3>${esc(h)}</h3>${sub ? `<p class="cpsub">${esc(sub)}</p>` : ""}${xs.some(x => ADDON.skus.has(x[0])) ? `<p class="cpadd">全館消費滿 ${money(ADDON.min)}，加購價每副 ${money(ADDON.price)}</p>` : ""}<div class="cpgrid">${tiles.join("")}</div>` : "";
   }).join("");
 }
 $("cps").addEventListener("click", e => {
@@ -2960,6 +2977,7 @@ $("guide").addEventListener("click", e => { const b = e.target.closest("[data-ca
   leaveForItems(); c.click(); setBack(true); });
 $("guideUses").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const u = GUIDE.find(x => x.name === b.dataset.u); if (u.groups) return enterSub(u); leaveForItems();
   setCat(null); $("q").value = ""; show(DATA.filter(it => u.cats.includes(catOf(it))), u.name, u); });
+$("cartbody").addEventListener("click", e => { if (!e.target.closest("[data-cbuy]")) return; addOpen = !addOpen; renderCart(); const b = $("cartbody").querySelector("[data-cbuy]"); if (b) { b.focus({ preventScroll: true }); if (addOpen) b.parentElement.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); } });
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
 for (const el of [$("list"), $("cartbody"), $("subList"), $("starPick"), $("cps")]) el.addEventListener("click", e => {
   const b = e.target.closest("[data-inc],[data-dec]"); if (!b) return;
