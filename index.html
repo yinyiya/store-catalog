@@ -1007,7 +1007,7 @@ addEventListener("hashchange", entry);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && location.hash !== QR_VIEW) check(); });
 setInterval(() => { if (location.hash !== QR_VIEW) check(); }, 15000);
 window.TEST_IDLE = () => { last = 0; check(); };
-const fromQR = location.hash === ENTRY;
+const fromQR = window.FROM_QR = location.hash === ENTRY;
 entry();
 /* 瀏覽統計：同一支手機一天只送一次（台灣日期），送出的只有這支手機自己產生的亂數和「是不是掃 QR Code 進來」；後台按過「這支手機不要算」就不送 */
 const VISIT_URL = "https://incense-room.qwe871126.workers.dev/visit";
@@ -3039,6 +3039,68 @@ window.goHome = () => {
 loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
 setInterval(() => { if (!document.hidden) loadStock(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(); });
+}
+</script>
+<!-- 春聯優惠紅包：打開網頁時中間有紅包搖晃，點開跳出海報 -->
+<style>
+.rpk{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:#1a0706c7;animation:rpkIn .3s ease-out}
+.rpk[hidden],.rpk [hidden]{display:none}
+.rpk button{font:inherit;cursor:pointer}
+.rpkE{position:relative;width:124px;height:171px;padding:0;border:0;background:none;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.rpkE svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px #0009)}
+.rpkE .flap{transform-origin:74px 0;transform-box:view-box}
+.rpkT{margin:0;color:#ffe3a3;font-size:21px;font-weight:700;letter-spacing:.06em;text-align:center}
+.rpkP{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rpkP img{display:block;width:min(88vw,440px,calc((100vh - 130px)*.714));width:min(88vw,440px,calc((100dvh - 130px)*.714));height:auto;border-radius:14px;box-shadow:0 0 0 2px #f2cf7a,0 14px 40px #000a}
+.rpkX{position:absolute;right:-8px;top:-14px;width:46px;height:46px;border:2px solid #f2cf7a;border-radius:50%;background:#7a1015;color:#fff;font-size:22px;line-height:1}
+.rpkG{min-height:50px;padding:0 28px;border:0;border-radius:99px;background:#f2cf7a;color:#7a1015;font-size:19px;font-weight:700}
+.rpk button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes rpkIn{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+.rpkE{animation:rpkS 1.7s ease-in-out infinite}
+.rpk.open .rpkE{animation:rpkO .6s ease-in forwards}.rpk.open .rpkE .flap{animation:rpkF .3s ease-out forwards}
+.rpkP{animation:rpkU .5s cubic-bezier(.2,1.3,.4,1)}
+}
+@keyframes rpkS{0%,100%{transform:rotate(0)}10%{transform:rotate(-9deg)}22%{transform:rotate(9deg)}34%{transform:rotate(-7deg)}46%{transform:rotate(6deg)}58%{transform:rotate(-3deg)}68%{transform:rotate(0)}}
+@keyframes rpkF{to{transform:scaleY(-.75)}}
+@keyframes rpkO{45%{transform:scale(1.12);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes rpkU{from{transform:translateY(60px) scale(.35);opacity:0}}
+</style>
+<div class="rpk" id="rpk" role="dialog" aria-modal="true" aria-label="新春春聯優惠" hidden>
+  <button type="button" class="rpkE" id="rpkE" aria-label="點開紅包看新春春聯優惠">
+    <svg viewBox="0 0 148 204" aria-hidden="true"><rect width="148" height="204" rx="13" fill="#c9252c"/><rect x="6" y="6" width="136" height="192" rx="9" fill="none" stroke="#f2cf7a" stroke-width="1.5"/>
+      <g fill="none" stroke="#f2cf7a" stroke-width="1.6" opacity=".75"><path d="M20 176q9-12 18 0q9-12 18 0q9-12 18 0q9-12 18 0q9-12 18 0q9-12 18 0"/><path d="M29 186q9-12 18 0q9-12 18 0q9-12 18 0q9-12 18 0q9-12 18 0"/></g>
+      <g class="flap"><path d="M0 13Q0 0 13 0H135Q148 0 148 13V62Q74 116 0 62Z" fill="#a8171e"/><path d="M0 62Q74 116 148 62" fill="none" stroke="#f2cf7a" stroke-width="2"/></g>
+      <circle cx="74" cy="90" r="29" fill="#f2cf7a"/><circle cx="74" cy="90" r="24.5" fill="none" stroke="#b9822b" stroke-width="1.5"/><text x="74" y="102" text-anchor="middle" font-size="33" font-weight="700" fill="#a8171e" font-family="'Noto Serif TC','Noto Sans TC',serif">春</text></svg>
+  </button>
+  <p class="rpkT" id="rpkT">點開紅包看新春優惠</p>
+  <div class="rpkP" id="rpkP" hidden>
+    <img id="rpkI" width="511" height="716" alt="2027 新春燙金絨布春聯：全館消費滿 $888 即可優惠加購，滿 $2500 即贈絨布春聯一副（隨機）">
+    <button type="button" class="rpkX" id="rpkX" aria-label="關閉">✕</button>
+    <button type="button" class="rpkG" id="rpkG">看春聯款式</button>
+  </div>
+</div>
+<script>
+{
+/* 只在剛掃 QR Code、或新開分頁打開首頁時出現；同一個分頁重新整理、從小教室或遊戲回來都不再出現（記號存在分頁裡，分頁關掉就清掉） */
+const $r = id => document.getElementById(id), box = $r("rpk"); let seen = false; try { seen = !!sessionStorage.getItem("rpk"); sessionStorage.setItem("rpk", "1"); } catch {}
+let busy = false;
+const shut = () => { box.hidden = true; document.documentElement.style.overflow = ""; };
+if (window.FROM_QR || (!seen && !location.hash && !/[?&]find=/.test(location.search) && !/mosq\.html/.test(document.referrer))) {
+  $r("rpkI").src = "img/cp/poster2027.webp";
+  box.hidden = false; document.documentElement.style.overflow = "hidden"; $r("rpkE").focus({ preventScroll: true });
+}
+$r("rpkE").addEventListener("click", () => {
+  if (busy) return; busy = true; box.classList.add("open"); $r("rpkT").hidden = true;
+  setTimeout(() => { $r("rpkE").hidden = true; $r("rpkP").hidden = false; $r("rpkX").focus({ preventScroll: true }); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 520);
+});
+$r("rpkX").addEventListener("click", shut);
+box.addEventListener("click", e => { if (e.target === box && !$r("rpkP").hidden) shut(); });   /* 海報打開後，點旁邊也能關 */
+addEventListener("keydown", e => {
+  if (box.hidden) return; if (e.key === "Escape") return shut();
+  if (e.key === "Tab") { const b = [...box.querySelectorAll("button")].filter(x => x.offsetParent !== null || x.getClientRects().length), i = b.indexOf(document.activeElement); e.preventDefault(); if (b.length) b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); }
+});
+$r("rpkG").addEventListener("click", () => { shut(); const b = document.querySelector(".cpbar"); if (b) b.click(); });
 }
 </script>
 <script>
