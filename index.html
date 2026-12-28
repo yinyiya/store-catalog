@@ -510,6 +510,22 @@ body:has(.burn:not([hidden])) .upd{display:none}
 .zodback{display:block;width:100%;margin:6px 0 10px;padding:12px;border:0;border-radius:12px;background:var(--wood2);color:#fff;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.zodback[hidden]{display:none}
 .zod{margin:6px 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .zod h2{margin:0;font-size:19px}
+/* 春聯：分類最上面的長條，和裡面的每一款大圖 */
+.cat.cpbar{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;min-height:66px;background:light-dark(#fde8e4,#47221f);border:1.5px solid light-dark(#efb9b0,#7d3d37);color:light-dark(#b01e22,#ffb9b0);font-size:21px;letter-spacing:.12em}
+.cat.cpbar small{color:light-dark(#8a4a42,#e3aaa3);letter-spacing:0;font-size:14px}
+.cat.cpbar[aria-pressed=true]{background:#b3242f;border-color:#b3242f;color:#fff}.cat.cpbar[aria-pressed=true] small{color:#ffe3e3}
+.cpbar i{flex:none;width:27px;height:27px;display:grid;place-items:center;transform:rotate(45deg);border-radius:4px;background:#c4262c;box-shadow:inset 0 0 0 1.5px #f2cf7a;font-style:normal}.cpbar i b{transform:rotate(-45deg);color:#ffe08a;font-size:15px;letter-spacing:0;line-height:1}
+#list[hidden],.cps[hidden]{display:none}.ttl.cpon #ttlCols,.ttl.cpon #ttlFilt{display:none}
+.cps{margin:6px 0 16px}.cps h3{margin:18px 0 2px;font-size:19px;color:light-dark(#b01e22,#ffb9b0)}.cps .cpsub{margin:0 0 10px;color:var(--mute);font-size:15px}
+.cpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cpt{padding:0 0 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer;overflow:hidden}
+.cpt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#8f0d12;margin-bottom:6px}.cpt b{display:block;font-size:16px;line-height:1.3;padding:0 2px}.cpt small{display:block;color:var(--price);font-weight:700;font-size:15px;margin-top:2px}.cpt .st{margin-top:3px}
+.cpt[aria-pressed=true]{border-color:#c4262c;box-shadow:0 0 0 2px #c4262c inset}.cpt[aria-pressed=true] b{color:#c4262c}
+.cpp{grid-column:1/-1;padding:10px;border:1.5px solid #c4262c;border-radius:14px;background:var(--card);scroll-margin:12px}
+.cpp .cpbig{display:block;width:100%;height:auto;border-radius:10px;background:#8f0d12}
+.cpv{display:flex;gap:6px;margin-top:10px}.cpv button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;white-space:nowrap;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.cpv button[aria-pressed=true]{border-color:#c4262c;background:#c4262c;color:#fff}
+.cpp h4{margin:12px 0 2px;font-size:20px}.cpp p{margin:0;color:var(--mute);font-size:15px;line-height:1.6}.cpbuy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.cpbuy .pr{font-size:21px;font-weight:700;color:var(--price)}
+.cpx{display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--wood2);font:inherit;font-weight:700;cursor:pointer}
 /* 生肖、星座區塊：按標題展開／收起，平常收起 */
 .zod{padding:0}
 .zfold{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
@@ -596,6 +612,7 @@ html.xmas .lock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <button type="button" class="zodback" id="zodBack" hidden></button>
   <section class="zod" id="star" hidden aria-labelledby="starT"><h2 id="starT"><button type="button" class="zfold" aria-expanded="false">12 星座能量臥香<span class="zchev" aria-hidden="true"></span></button></h2><p class="zsub">點你的星座，看適合你的臥香香氣</p><div class="stgrid" id="starGrid"></div><div class="zpick" id="starPick" hidden></div></section>
   <section class="zod" id="zod" hidden aria-labelledby="zodT"><h2 id="zodT"><button type="button" class="zfold" aria-expanded="false">12 生肖小盤香<span class="zchev" aria-hidden="true"></span></button></h2><p class="zsub">點你的生肖，依五行對應推薦 3 款：利學業、利財富、利健康</p><div class="zgrid" id="zodGrid"></div><div class="zpick" id="zodPick" hidden></div></section>
+  <section class="cps" id="cps" hidden aria-label="春聯"></section>
   <div class="list" id="list"></div>
   <p class="note">價格為官網售價。缺貨狀態定時更新，實際現貨以門市現場為準。</p>
 </main>
@@ -1146,7 +1163,7 @@ const OPEN = new Set();   // 使用者點開的商品，重新整理庫存/價�
 let backToClass = false;
 function setBack(c){ backToClass = c; $("ttlBack").hidden = !c; }
 function show(items, text, use = null){
-  shown = items; label = text; OPEN.clear(); guideUse = use;
+  shown = items; label = text; OPEN.clear(); guideUse = use; cpOn = ""; cpV = 0;
   if (text !== label0) { shapeF = ""; hourF = ""; moreF = ""; } label0 = text; fDraw();
   $("ttlNote").textContent = use ? use.note : ""; $("ttlNote").hidden = !use; setBack(!!use);
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", !!use && b.dataset.u === use.name);
@@ -1465,6 +1482,7 @@ const specRows = ss => {
   return (a.length || sub ? `<h4 class="sech">${/擴香機/.test(ss[0].n) ? "單買機器、配件" : /香爐/.test(ss[0].n) ? "只買香爐" : "單買"}</h4>${a.map(specRow).join("")}${sub}` : "") + setsOf(ss); };
 const specRow = s => `<div class="sp">${s.si ? `<img class="spi" src="${esc(s.si)}" alt="" loading="lazy">` : ""}<span class="spn"><b>${esc(s.spec)}</b>${s.m && s.m.length ? `<span class="deal">${s.m.map(d => `<span>${esc(d[0])} ${money(d[1])}</span>`).join("")}</span>` : ""}</span><span class="right">${priceOf(s) ? `<span class="pr">${money(priceOf(s))}</span>` : ""}${pill(s.s)}</span><span class="add">${stepper(s.s)}</span></div>`;
 function render(){
+  cpDraw();
   const groups = new Map();
   for (const it of shown) {
     if (onlyStock && avail(it.s) === false) continue;
@@ -1542,6 +1560,44 @@ function render(){
   filtDraw();
 }
 
+/* 春聯：每一款點開都有大圖；[條碼, 名稱, 說明, 圖片 [[按鈕, 圖], …], 小圖] */
+const CPB = "https://img.cloudimg.in/uploads/shops/6398/products/", CPD = "約 16×110cm・左聯＋右聯＋橫批・全背膠";
+const CPS = [
+  ["對聯", "左聯、右聯、橫批一組，撕開背膠就能貼", [
+    ["3454", "瑞獅迎春", CPD, [["貼門上", "33/331475256e2f36d6bf57017c392fc786"], ["整組", "0d/0d445a3bd1dc19d3a8f51879a9a337ed"], ["細節", "d8/d81f8985ff52fc98824a8d5d4bbfa993"]]],
+    ["3453", "花開富貴", CPD, [["貼門上", "dd/dd8f3bd5335e20936d503d7004ba814a"], ["整組", "8f/8f2b540a60cd0b56353d9b65fe661670"], ["細節", "80/804aedea2ab341ffdcfc07b8f72e772d"]]],
+    ["3455", "福祿滿堂", CPD, [["貼門上", "2c/2c35222d34dacfa287d8218d113629cb"], ["整組", "f5/f5b781046dcdd38d816853bb00163199"], ["細節", "49/490f89d40b707372195331ba3dc2d43e"]]],
+    ["3456", "金樹生財", CPD, [["貼門上", "60/6000095ee45e316f54067c6cf1bb633b"], ["整組", "0d/0dc52bdcf0ce45ce69aaa9a41a89e53e"], ["細節", "7a/7a8695055fbe729bca6ddb2601215253"]]],
+    ["3457", "財神臨門", CPD + "・適合做生意", [["貼門上", "ee/ee857f378db73f845807ce6a434a314b"], ["整組", "6f/6f6cbb6ffcfb809b89dce94450bee1fd"], ["細節", "86/86f5117de4d8c31a7fc4b2b36371bfd0"]]]]],
+  ["門聯", "單張，貼在門上、店面都好看", [
+    ["3458", "開市大吉", "約 11×34cm・單張・全背膠", [["", "c6/c6608b93fb2e9f8289f5e865aa933186"]]],
+    ["3459", "錢進對我", "約 11×39cm・單張・全背膠", [["", "59/5903f7eaa12a4a55d3b4560d59ca7054"]]],
+    ["3460", "八方來財", "約 11×34cm・單張・全背膠", [["", "ea/ea0ea5b18532e0659581f1d9a13dd841"]]],
+    ["3461", "日進招財", "約 11×34cm・單張・全背膠", [["", "7f/7fdc5e2b9034877cfd3af8cecd250f6a"]]],
+    ["3462", "錢進我家", "約 11×34cm・單張・全背膠", [["", "a4/a432a8ba158775715e601b205c3a9b72"]]]]]
+];
+let cpOn = "", cpV = 0;
+function cpDraw(){
+  const on = label === "春聯"; $("cps").hidden = !on; $("list").hidden = on; $("ttl").classList.toggle("cpon", on); if (!on) return;
+  $("cps").innerHTML = CPS.map(([h, sub, xs]) => {
+    const list = xs.map(x => ({ x, it: DATA.find(d => d.s === x[0]) })).filter(o => o.it), at = list.findIndex(o => o.x[0] === cpOn);
+    const tiles = list.map(({ x, it }) => `<button type="button" class="cpt" data-cp="${esc(x[0])}" aria-pressed="${x[0] === cpOn}"><img src="${CPB}${x[4] || (x[3][1] && x[3].length === 3 ? x[3][1] : x[3][0])[1]}.jpg" alt="" loading="lazy"><b>${esc(x[1])}</b><small>${money(it.p)}</small>${pill(x[0])}</button>`);
+    if (at >= 0) {
+      const { x, it } = list[at], v = x[3][cpV] || x[3][0];
+      tiles.splice(Math.min(tiles.length, (Math.floor(at / 3) + 1) * 3), 0, `<div class="cpp" id="cpPick"><img class="cpbig" src="${CPB}${v[1]}.jpg" alt="${esc(x[1])} ${esc(v[0])}">
+        ${x[3].length > 1 ? `<div class="cpv">${x[3].map((p, i) => `<button type="button" data-cpv="${i}" aria-pressed="${p === v}">${esc(p[0])}</button>`).join("")}</div>` : ""}
+        <h4>${esc(x[1])}</h4><p>${esc(x[2])}</p><div class="cpbuy"><span><span class="pr">${money(it.p)}</span> ${pill(x[0])}</span><span class="add">${stepper(x[0])}</span></div>
+        <button type="button" class="cpx" data-cpx>收起 ▲</button></div>`);
+    }
+    return list.length ? `<h3>${esc(h)}</h3>${sub ? `<p class="cpsub">${esc(sub)}</p>` : ""}<div class="cpgrid">${tiles.join("")}</div>` : "";
+  }).join("");
+}
+$("cps").addEventListener("click", e => {
+  const v = e.target.closest("[data-cpv]"); if (v) { cpV = +v.dataset.cpv; cpDraw(); return; }
+  if (e.target.closest("[data-cpx]")) { const s = cpOn; cpOn = ""; cpDraw(); const b = $("cps").querySelector(`[data-cp="${s}"]`); if (b) b.scrollIntoView({ block: "center" }); return; }
+  const b = e.target.closest("[data-cp]"); if (!b) return; cpOn = cpOn === b.dataset.cp ? "" : b.dataset.cp; cpV = 0; cpDraw();
+  if (cpOn) { headHold(); glide(Math.max(0, Math.round($("cpPick").getBoundingClientRect().top + scrollY - 10 - (headSoon() ? $("hours").offsetHeight + 16 : 0)))); }
+});
 // 12 生肖小盤香：照官網「適合你的生肖盤香」五行對應表；每個生肖 [學業, 財富, 健康]，每款 [條碼, 五行]
 const ZW = { "水": "zx", "木": "zm", "火": "zh", "土": "zt", "金": "zj" };
 const ZOD = [
@@ -2905,14 +2961,14 @@ $("guide").addEventListener("click", e => { const b = e.target.closest("[data-ca
 $("guideUses").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const u = GUIDE.find(x => x.name === b.dataset.u); if (u.groups) return enterSub(u); leaveForItems();
   setCat(null); $("q").value = ""; show(DATA.filter(it => u.cats.includes(catOf(it))), u.name, u); });
 $("list").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); }, true);
-for (const el of [$("list"), $("cartbody"), $("subList"), $("starPick")]) el.addEventListener("click", e => {
+for (const el of [$("list"), $("cartbody"), $("subList"), $("starPick"), $("cps")]) el.addEventListener("click", e => {
   const b = e.target.closest("[data-inc],[data-dec]"); if (!b) return;
   e.preventDefault();
   const det = b.closest("details"); if (det && det.dataset.k) OPEN.add(det.dataset.k);
   if (b.dataset.inc) setQty(b.dataset.inc, qtyOf(b.dataset.inc) + 1); else setQty(b.dataset.dec, qtyOf(b.dataset.dec) - 1);
 });
 // 點中間的數字可以直接輸入數量：按「完成」或點別的地方就生效；空白＝維持原本，0＝移出清單，最多 999
-for (const el of [$("list"), $("cartbody"), $("subList")]) {
+for (const el of [$("list"), $("cartbody"), $("subList"), $("cps")]) {
   el.addEventListener("focusin", e => { const i = e.target.closest(".qn"); if (i) { i.placeholder = i.value; i.value = ""; } });   // 點進去先清空，原本的數字淡淡顯示
   el.addEventListener("input", e => { const i = e.target.closest(".qn"); if (i && !e.isComposing) i.value = i.value.normalize("NFKC").replace(/\D/g, ""); });
   el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".qn")) { e.preventDefault(); e.target.blur(); } });
@@ -2952,8 +3008,8 @@ try { localStorage.removeItem("recent"); } catch {}   // 不留搜尋紀錄；�
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   DATA = d; for (const it of DATA) if (it.k) NEED.set(it.s, it.k);
   const cnt = {}; for (const it of DATA) { if (it.x) continue; const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
-  const cats = MAIN.filter(k => cnt[k]);
-  $("cats").innerHTML = cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
+  const cats = MAIN.filter(k => cnt[k] && k !== "春聯");   /* 春聯是上面那個長條 */
+  $("cats").innerHTML = (cnt["春聯"] ? `<button class="cat cpbar" data-k="春聯" aria-pressed="false"><i aria-hidden="true"><b>春</b></i><span>春聯<small>對聯、門聯</small></span><i aria-hidden="true"><b>福</b></i></button>` : "") + cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
   status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText(); if (!$("sealPage").hidden && !sg) sealPickShow();
   const fq = new URLSearchParams(location.search).get("find"); if (fq) { try { history.replaceState(null, "", location.pathname + location.hash); } catch {} $("q").value = fq; search(fq); }   // 從遊戲點商品過來：直接查這個商品
@@ -2975,7 +3031,7 @@ $("ttlBack").addEventListener("click", () => { if (history.state && history.stat
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; optClose(); $("filtbg").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); cpDraw(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; optClose(); $("filtbg").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
   if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
   scrollTo(0, 0);
