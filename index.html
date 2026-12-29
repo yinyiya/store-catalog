@@ -3104,7 +3104,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 const $r = id => document.getElementById(id), box = $r("rpk"); let seen = false; try { seen = !!sessionStorage.getItem("rpk"); sessionStorage.setItem("rpk", "1"); } catch {}
 let busy = false;
 const shut = () => { box.hidden = true; document.documentElement.style.overflow = ""; };
-if (window.FROM_QR || (!seen && !location.hash && !/[?&]find=/.test(location.search) && !/mosq\.html/.test(document.referrer))) {
+/* 活動到台灣時間 2027-01-14 為止，01-15 零點起紅包和海報都不再出現；網址加 ?rpkday=2027-01-15 可預覽那一天 */
+const rpkDay = (/[?&]rpkday=(\d{4}-\d\d-\d\d)/.exec(location.search) || [])[1] || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+if (rpkDay < "2027-01-15" && (window.FROM_QR || (!seen && !location.hash && !/[?&]find=/.test(location.search) && !/mosq\.html/.test(document.referrer)))) {
   $r("rpkI").src = "img/cp/poster2027.webp";
   box.hidden = false; document.documentElement.style.overflow = "hidden"; $r("rpkE").focus({ preventScroll: true });
 }
