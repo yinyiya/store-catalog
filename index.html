@@ -943,9 +943,10 @@ html.xmas .lock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 {
 // 營業時間提醒：一律用台灣時間；結束營業（含午休）前 30 分鐘改成醒目的橘色提醒
 const HOURS = { 1: [[540,720],[780,1020]], 2: [[540,720],[780,1020]], 3: [[540,720],[780,1020]], 4: [[540,720],[780,1020]], 5: [[540,720],[780,1020]], 6: [[540,720],[780,1020]], 0: [] };
-const OFF_DAYS = ["2026-12-26"];   /* 臨時公休日（年-月-日），前 7 天開始提醒，當天顯示公休 */
+const OPEN_DAYS = ["2027-01-01"];   /* 國定假日但照常營業（只提醒，時間不變） */
+const OFF_DAYS = { "2026-12-26": "聖誕節", "2027-01-02": "元旦連假" };   /* 臨時公休日（年-月-日: 名稱，沒有名稱寫 ""），前 7 天開始提醒，當天顯示公休 */
 const WD = ["日","一","二","三","四","五","六"];
-const dayAt = (ymd, i) => { const d = new Date(ymd + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const k = d.toISOString().slice(0, 10), wd = d.getUTCDay(), off = OFF_DAYS.includes(k); return { wd, off, md: `${d.getUTCMonth() + 1}/${d.getUTCDate()}`, hrs: off ? [] : HOURS[wd] }; };
+const dayAt = (ymd, i) => { const d = new Date(ymd + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + i); const k = d.toISOString().slice(0, 10), wd = d.getUTCDay(), off = k in OFF_DAYS; return { wd, off, why: OFF_DAYS[k] || "", open: OPEN_DAYS.includes(k), md: `${d.getUTCMonth() + 1}/${d.getUTCDate()}`, hrs: off ? [] : HOURS[wd] }; };
 const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const twNow = () => { const d = window.TEST_NOW ? new Date(window.TEST_NOW) : new Date();
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
@@ -964,17 +965,17 @@ function updateHours(){
   } else {
     cls = "closed";
     const brk = today.length > 1 && min >= today[0][1] && min < today[1][0];
-    if (!today.length) { head = `${date} 公休`; msg = `${nextOpen(ymd, min)} 開始營業`; }
+    if (!today.length) { head = `${date} ${dayAt(ymd, 0).why}公休`; msg = `${nextOpen(ymd, min)} 開始營業`; }
     else if (brk) { head = `${date} 午休中`; msg = `${hm(today[1][0])} 繼續營業・${span}`; }
     else if (min < today[0][0]) { head = `${date} 尚未開門`; msg = span; }
     else { head = `${date} 已打烊`; msg = `${nextOpen(ymd, min)} 開始營業`; }
   }
-  el.className = "hours" + (cls ? " " + cls : ""); const offs = [1,2,3,4,5,6,7].map(i => dayAt(ymd, i)).filter(x => x.off).map(x => `${x.md}（${WD[x.wd]}）`);
-  day.textContent = head; txt.style.whiteSpace = "pre-line"; txt.textContent = msg + (offs.length ? `\n※ ${offs.join("、")} 公休一天` : "");
+  el.className = "hours" + (cls ? " " + cls : ""); const days = [1,2,3,4,5,6,7].map(i => dayAt(ymd, i)), names = f => days.filter(f).map(x => `${x.md}（${WD[x.wd]}）`).join("、"), opens = names(x => x.open), offs = days.filter(x => x.off).map(x => `${x.md}（${WD[x.wd]}） ${x.why ? x.why + "公休" : "公休一天"}`).join("、"), note = [opens && `${opens} 照常營業`, offs].filter(Boolean).join("，");
+  day.textContent = head; txt.style.whiteSpace = "pre-line"; txt.textContent = msg + (note ? `\n※ ${note}` : "");
   // 登出畫面：從今天開始列一週營業時間，今天標亮
   const lh = document.getElementById("lockHours");
-  if (lh) lh.innerHTML = [0,1,2,3,4,5,6].map(i => { const { wd: d, hrs: r, off, md: m } = dayAt(ymd, i);
-    return `<tr class="${i === 0 ? "today" : ""}${r.length ? "" : " off"}"><th>星期${WD[d]}${i === 0 ? "・今天" : ""}</th><td>${r.length ? r.map(x => hm(x[0]) + "–" + hm(x[1])).join("、") : off ? `${m === "12/26" ? "聖誕節" : ""}公休（${m}）` : "休息"}</td></tr>`; }).join("");
+  if (lh) lh.innerHTML = [0,1,2,3,4,5,6].map(i => { const { wd: d, hrs: r, off, why, md: m } = dayAt(ymd, i);
+    return `<tr class="${i === 0 ? "today" : ""}${r.length ? "" : " off"}"><th>星期${WD[d]}${i === 0 ? "・今天" : ""}</th><td>${r.length ? r.map(x => hm(x[0]) + "–" + hm(x[1])).join("、") : off ? `${m} ${why}公休` : "休息"}</td></tr>`; }).join("");
 }
 updateHours(); setInterval(updateHours, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) updateHours(); });
