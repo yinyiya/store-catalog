@@ -151,7 +151,8 @@ main.picked{min-height:calc(100vh + var(--pick,0px))}
 .cart header button{min-height:44px;padding:0 16px;border:1px solid #ffffff60;border-radius:12px;background:transparent;color:#f6ede3;font-size:16px;cursor:pointer}
 .cart .body{flex:1;overflow:auto;padding:12px max(4vw,16px) 20px;max-width:800px;width:100%;margin:0 auto}
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
-.cl .nm{flex:1 1 60%;font-size:18px;font-weight:700;line-height:1.35}
+.cl .cph{flex:none;align-self:flex-start;width:76px;height:76px;border-radius:10px;object-fit:cover;background:#f3efe8}.cl span.cph{display:grid;place-items:center;font-size:14px;font-weight:700;color:#5b3a26;text-align:center;line-height:1.2}
+.cl .nm{flex:1 1 calc(100% - 90px);min-width:0;font-size:18px;font-weight:700;line-height:1.35}
 .cl .nm small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 .cl .lt s{font-size:15px;font-weight:400;color:var(--mute)}.cart small.sv{color:#1d7a46!important;font-weight:700!important}
 .cl .lt{font-weight:700;color:var(--price);font-size:18px;white-space:nowrap}
@@ -1317,6 +1318,11 @@ function addBox(on){
   const xs = CPS[0][2].filter(x => DATA.some(d => d.s === x[0]));
   return !xs.length ? "" : `<div class="cbuy${pop ? " pop" : ""}"><button type="button" class="cbuyh" data-cbuy aria-expanded="${addOpen}"><span class="cbi" aria-hidden="true"><b>春</b></span><span class="cbt">加購春聯<small>已滿 ${money(ADDON.min)}，每副 <s>${money(280)}</s> <b>${money(ADDON.price)}</b></small></span><span class="cbo">${addOpen ? "收起 ▲" : "選款式 ▼"}</span></button>${addOpen ? xs.map(x => `<div class="cbr"><img src="${CPB}${x[3][1][1]}.jpg" alt=""><span class="cbn"><b>${esc(x[1])}</b><span><s>${money(280)}</s> <strong>${money(ADDON.price)}</strong> ${pill(x[0])}</span></span>${stepper(x[0])}</div>`).join("") : ""}</div>`;
 }
+/* 清單裡每一項的照片：先用選好的顏色，再用這個規格自己的圖，最後用商品封面 */
+function cartPic(it, c, BY){
+  const p = split(it.n), k = `${p.kind}|${p.base}`, u = (c && (BY.get(c) || {}).si) || it.si || it.i || COVER[k] || JAR_OFF.get(k) || (DATA.find(d => { if (!(d.i || d.si)) return false; const x = split(d.n); return x.kind === p.kind && x.base === p.base; }) || {}).i || "";
+  return u ? `<img class="cph" src="${esc(u)}" alt="">` : `<span class="cph" aria-hidden="true">${esc(p.kind)}</span>`;
+}
 function renderCart(){
   const BY = new Map(DATA.map(it => [it.s, it]));
   const lines = Object.entries(CART).map(([key, q]) => { const [s, c = ""] = key.split("|"); return { key, c, q, it: BY.get(s) }; }).filter(l => l.it && (!l.c || (l.it.o && optName(l.it, l.c)))).map(l => ({ ...l, best: bestPrice(l.it, l.q) }));
@@ -1332,7 +1338,7 @@ function renderCart(){
   $("carttot").hidden = !kinds; $("carttot").innerHTML = `<span>總金額<small>共 ${kinds} 項、${pcs} 件</small>${save ? `<small class="sv">已省 ${money(save)}</small>` : ""}</span><b>${money(total)}</b>`;
   $("cartbody").innerHTML = kinds ? lines.map(({ it, q, best, key, c, more }) => { const p = split(it.n), pr = priceOf(it), cut = pr * q - best.sum;
     const kit = starCart(it.s, BY);
-    return `<div class="cl"><span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${it.o ? `<span class="copt${c ? "" : " no"}"><b>${c ? `${esc(it.o[0])}：${esc(optName(it, c))}` : `還沒選${esc(it.o[0])}`}</b><button type="button" data-optpick="${esc(key)}">${c ? "換顏色" : "選顏色"}</button></span>` : ""}${kitRows(it, BY, c)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false || (c && avail(c) === false) ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}${more ? `<small class="cadd">其他商品再買 ${money(more)}，加購價 ${money(ADDON.price)}</small>` : ""}</span>
+    return `<div class="cl">${cartPic(it, c, BY)}<span class="nm">${kit ? kit : `${esc(p.base)} ${esc(p.spec === "單一規格" ? "" : p.spec)}${it.o ? `<span class="copt${c ? "" : " no"}"><b>${c ? `${esc(it.o[0])}：${esc(optName(it, c))}` : `還沒選${esc(it.o[0])}`}</b><button type="button" data-optpick="${esc(key)}">${c ? "換顏色" : "選顏色"}</button></span>` : ""}${kitRows(it, BY, c)}`}<small>${esc(p.kind)}${pr ? `・單價 ${money(pr)}` : ""}${avail(it.s) === false || (c && avail(c) === false) ? "・缺貨" : ""}</small>${cut > 0 ? `<small class="sv">已套用優惠 ${esc(best.used.join("、"))}</small>` : ""}${more ? `<small class="cadd">其他商品再買 ${money(more)}，加購價 ${money(ADDON.price)}</small>` : ""}</span>
       ${stepper(key, true)}<span class="lt">${pr ? `${cut > 0 ? `<s>${money(pr * q)}</s> ` : ""}${money(best.sum)}` : ""}</span></div>`; }).join("") +
       (pair ? `<div class="cl"><span class="nm">茶王紅玉 甜香＋比賽級<small class="sv">搭配優惠</small></span><span class="lt">−${money(pair)}</span></div>` : "") +
       addBox(other >= ADDON.min) + `<p class="hint">這是您挑選的清單，請把手機拿給門市人員，由門市人員為您結帳。金額已自動套用多量優惠，實際金額以門市結帳為準。</p>
