@@ -28,11 +28,13 @@ button,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6ede3;padding:12px max(4vw,16px) 14px;box-shadow:0 2px 10px #0003}
 #head{clip-path:inset(0 -20px -20px);transition:transform .22s ease-out,clip-path .22s ease-out}
 @media(prefers-reduced-motion:reduce){#head{transition:none}}
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#head{padding-top:8px;padding-bottom:4px}.top{display:flex;align-items:center;gap:10px}
+.qbtn{flex:none;margin-left:auto;margin-right:-6px;width:48px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:#f6ede3;display:grid;place-items:center;cursor:pointer}.qbtn svg{width:28px;height:28px}.qbtn .qx,.qbtn[aria-expanded=true] .qm{display:none}.qbtn[aria-expanded=true] .qx{display:block}
+#f{position:relative;margin:4px 0 0}#f[hidden]{display:none}#f .qgo{position:absolute;right:2px;top:2px;width:48px;height:48px;padding:0;border:0;border-radius:10px;background:#fff;color:#5b3a26;display:grid;place-items:center;cursor:pointer}
 h1{font:700 clamp(22px,5vw,30px)/1.1 "Noto Serif TC",serif;margin:0}
 .wh{font-size:14px;color:#e8d6bb}
 form{display:flex;gap:8px;margin-top:10px}
-#q{flex:1;height:52px;border-radius:12px;border:0;padding:0 14px;font-size:18px;background:#fff;color:#22170f}
+#q{flex:1;min-width:0;height:52px;border-radius:12px;border:0;padding:0 54px 0 14px;font-size:18px;background:#fff;color:#22170f}
 #q:focus-visible,button:focus-visible{outline:3px solid #f2b356;outline-offset:2px}
 .go{height:52px;padding:0 20px;border:0;border-radius:12px;background:#e8b86a;color:#2a1a11;font-weight:700;cursor:pointer}
 main{padding:14px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
@@ -593,12 +595,12 @@ html.xmas .lock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 </head>
 <body>
 <header id="head">
-  <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh"></span></div>
-  <div class="hours" id="hours"><b id="hoursDay">營業時間</b><span id="hoursNow"></span></div>
-  <form id="f" autocomplete="off">
+  <div class="top"><h1>門市商品查詢</h1><span class="wh" id="wh"></span><button type="button" class="qbtn" id="qBtn" aria-label="搜尋商品" aria-expanded="false" aria-controls="f"><svg class="qm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><svg class="qx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <form id="f" autocomplete="off" hidden>
     <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="輸入品名，例：西澳 立香" aria-label="搜尋商品">
-    <button class="go" type="submit">查詢</button>
+    <button class="qgo" type="submit" aria-label="開始搜尋"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
   </form>
+  <div class="hours" id="hours"><b id="hoursDay">營業時間</b><span id="hoursNow"></span></div>
 </header>
 <main>
   <div class="duo">
@@ -1188,13 +1190,13 @@ function show(items, text, use = null){
 const glide = y => scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 // 上方深色區塊：往下看商品時收起來，往回滑就出現。
 // 有「即將打烊／午休」提醒時：往下看商品也會把提醒那一格留在最上面，往回滑整塊出現。
-// 平常：往下看全部收起來，往回滑只出現搜尋列，滑回最上面才看得到標題和營業時間。
+// 平常：往下看全部收起來，往回滑只出現標題和放大鏡（搜尋框開著就一起出現），滑回最上面才看得到營業時間。
 let headY = 0, headOff = false, headWait = 0, headH = 0;
 const headSoon = () => $("hours").classList.contains("soon");
 function headDraw(){
   const el = $("head"), hr = $("hours"), soon = headSoon(), y = Math.max(0, scrollY), all = el.offsetHeight;
-  const up = Math.min(y, headOff ? (soon ? hr.offsetTop - 8 : all + 14) : soon ? 0 : $("f").offsetTop - 12);
-  const cut = headOff && soon ? Math.min(all - hr.offsetTop - hr.offsetHeight - 8, y - up) : 0;   // 提醒下面的搜尋列切掉
+  const up = Math.min(y, headOff ? (soon ? hr.offsetTop - 8 : all + 14) : 0);
+  const cut = headOff && soon ? Math.max(0, Math.min(all - hr.offsetTop - hr.offsetHeight - 8, y - up)) : !headOff && !soon ? Math.min(y, all - hr.offsetTop) : 0;   // 往回滑時，營業時間那一格切掉
   el.style.transform = up > 0 ? `translateY(${-up}px)` : "";
   el.style.clipPath = cut > 0 ? `inset(0 0 ${cut}px 0)` : "";
 }
@@ -1736,8 +1738,12 @@ foldBar.addEventListener("click", () => { if (foldOn) foldCard(foldOn); });
 $("list").addEventListener("click", e => { const b = e.target.closest("[data-fold]"); if (!b) return; e.preventDefault(); foldCard(b.closest("details")); });
 function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttribute("aria-pressed", c === b); }
 
-$("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
-$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; const k = b.dataset.k; show(DATA.filter(it => !it.x && catOf(it) === k), CAT_NAME[k] || k); });
+/* 右上角放大鏡：點開才有搜尋框，搜尋完或選分類就自動收起來 */
+function qShow(on){ $("f").hidden = !on; $("qBtn").setAttribute("aria-expanded", on); $("qBtn").setAttribute("aria-label", on ? "關閉搜尋" : "搜尋商品"); headDraw(); if (on) { $("q").focus({ preventScroll: true }); $("q").select(); } }
+$("qBtn").addEventListener("click", () => qShow($("f").hidden));
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { qShow(false); $("qBtn").focus(); } });
+$("f").addEventListener("submit", e => { e.preventDefault(); if (!$("q").value.trim()) { $("q").focus(); return; } $("q").blur(); qShow(false); search($("q").value); });
+$("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; qShow(false); const k = b.dataset.k; show(DATA.filter(it => !it.x && catOf(it) === k), CAT_NAME[k] || k); });
 $("guideUses").innerHTML = GUIDE.map(u => `<button type="button" data-u="${esc(u.name)}" aria-pressed="false">${esc(u.name)}</button>`).join("");
 // 小教室是獨立的一頁（#class）：畫面上的返回鍵和手機的返回鍵都能回來
 const CLASS = "#class", plain = () => location.pathname + location.search;
@@ -3035,7 +3041,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const cnt = {}; for (const it of DATA) { if (it.x) continue; const c = catOf(it); cnt[c] = (cnt[c]||0) + 1; }
   const cats = MAIN.filter(k => cnt[k] && k !== "春聯");   /* 春聯是上面那個長條 */
   $("cats").innerHTML = (cnt["春聯"] ? `<button class="cat cpbar" data-k="春聯" aria-pressed="false"><i aria-hidden="true"><b>春</b></i><span>春聯<small>對聯、門聯</small></span><i aria-hidden="true"><b>福</b></i></button>` : "") + cats.map(k => `<button class="cat${CAT_NAME[k] ? " long" : ""}" data-k="${esc(k)}" aria-pressed="false">${esc(CAT_NAME[k] || k)}<small>${cnt[k]} 項</small></button>`).join("");
-  status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
+  status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或按右上角放大鏡搜尋。`);
   renderCart(); if (wPhoto) wearText(); if (!$("rollPage").hidden) rollText(); if (!$("sealPage").hidden && !sg) sealPickShow();
   const fq = new URLSearchParams(location.search).get("find"); if (fq) { try { history.replaceState(null, "", location.pathname + location.hash); } catch {} $("q").value = fq; search(fq); }   // 從遊戲點商品過來：直接查這個商品
 }).catch(() => status("商品清單載入失敗，請重新整理。", true));
@@ -3056,9 +3062,9 @@ $("ttlBack").addEventListener("click", () => { if (history.state && history.stat
 if (inClass()) syncGuide();
 // 待機畫面點掉後回到分類選單（清單保留）
 window.goHome = () => {
-  $("q").value = ""; setCat(null); shown = []; label = ""; OPEN.clear(); cpDraw(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; optClose(); $("filtbg").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
+  $("q").value = ""; qShow(false); setCat(null); shown = []; label = ""; OPEN.clear(); cpDraw(); $("list").innerHTML = ""; burnReset(); tossReset(); wearReset(); rollReset(); sealReset(); hookReset(); $("cart").hidden = true; optClose(); $("filtbg").hidden = true; $("ttl").hidden = true; $("ttlNote").hidden = true; guideUse = null; mainY = 0; openGuide(false); if (inClass()) history.replaceState(null, "", plain());
   for (const b of document.querySelectorAll("#guideUses button")) b.setAttribute("aria-pressed", false); document.querySelector("main").classList.remove("picked");
-  if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或輸入品名查詢。`);
+  if (DATA.length) status(`共 ${new Set(DATA.map(d => d.s)).size} 項零售品。點分類，或按右上角放大鏡搜尋。`);
   scrollTo(0, 0);
 };
 loadStock();   // 價格一律用 data.json（2026-12-09 停用暢流價格覆蓋）
