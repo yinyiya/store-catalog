@@ -1741,6 +1741,12 @@ function setCat(b){ for (const c of document.querySelectorAll(".cat")) c.setAttr
 /* 右上角放大鏡：點開才有搜尋框，搜尋完或選分類就自動收起來 */
 function qShow(on){ $("f").hidden = !on; $("qBtn").setAttribute("aria-expanded", on); $("qBtn").setAttribute("aria-label", on ? "關閉搜尋" : "搜尋商品"); headDraw(); if (on) { $("q").focus({ preventScroll: true }); $("q").select(); } }
 $("qBtn").addEventListener("click", () => qShow($("f").hidden));
+/* 搜尋框開著時，手指在畫面上滑動就把搜尋框和鍵盤一起收起來（打到一半的字會留著） */
+let qTouch = null;
+function qAway(){ qTouch = null; $("q").blur(); qShow(false); }
+addEventListener("touchstart", e => { const p = e.touches[0]; qTouch = !$("f").hidden && e.touches.length === 1 && !$("f").contains(e.target) ? [p.clientX, p.clientY] : null; }, { passive: true });
+addEventListener("touchmove", e => { const p = e.touches[0]; if (qTouch && !$("f").hidden && Math.hypot(p.clientX - qTouch[0], p.clientY - qTouch[1]) > 10) qAway(); }, { passive: true });
+addEventListener("wheel", e => { if (!$("f").hidden && Math.abs(e.deltaY) > 2 && !$("f").contains(e.target)) qAway(); }, { passive: true });
 $("q").addEventListener("keydown", e => { if (e.key === "Escape") { qShow(false); $("qBtn").focus(); } });
 $("f").addEventListener("submit", e => { e.preventDefault(); if (!$("q").value.trim()) { $("q").focus(); return; } $("q").blur(); qShow(false); search($("q").value); });
 $("cats").addEventListener("click", e => { const b = e.target.closest(".cat"); if (!b) return; setCat(b); $("q").value = ""; qShow(false); const k = b.dataset.k; show(DATA.filter(it => !it.x && catOf(it) === k), CAT_NAME[k] || k); });
